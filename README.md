@@ -8,7 +8,7 @@
 
 ## Overview
 
-- Website structure: Home page
+- Website structure: Home, About pages
 - Python Flask backend running the server
 
 ## Development Notes

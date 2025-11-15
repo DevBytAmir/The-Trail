@@ -283,6 +283,51 @@ header .container {
 }
 
 /* =======================================
+    About Page
+======================================= */
+.page-content-card h1 {
+    font-size: 3rem;
+    font-weight: 900;
+    border-bottom: 3px solid var(--color-accent);
+    padding-bottom: 0.5rem;
+    margin-bottom: 2.5rem;
+    color: var(--color-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.page-content-card h2 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-top: 2.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--color-text);
+}
+
+.page-content-card h2::before {
+    content: '/// ';
+    color: var(--color-accent);
+}
+
+.page-content-card p {
+    margin-bottom: 1.5rem;
+    line-height: 1.75;
+    text-align: left;
+    font-size: 1.05rem;
+}
+
+.page-content-card p.intro {
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--color-text);
+}
+
+.page-content-card p.mission {
+    font-style: italic;
+    color: var(--color-text-muted);
+}
+
+/* =======================================
     Footer
 ======================================= */
 footer {
