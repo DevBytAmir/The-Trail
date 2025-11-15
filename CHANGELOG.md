@@ -11,5 +11,6 @@ All notable changes to The Trail are listed here. The format follows
 - MIT license and Git ignore rules.
 - Flask server with the home page, the site styles and the icon, and a README on how to run it.
 - About page with the idea behind the game.
+- `GET /api/leaderboard` with sample players, sorted by score.
 
 [Unreleased]: https://github.com/DevBytAmir/The-Trail/commits/main

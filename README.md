@@ -9,7 +9,7 @@
 ## Overview
 
 - Website structure: Home, About pages
-- Python Flask backend running the server
+- Python Flask backend running the server and providing API endpoints
 
 ## Development Notes
 
@@ -27,6 +27,8 @@
    ```
 3. **Access the project**
    Open your browser and go to `http://localhost:5000/` to view the website.
+4. **API Access**
+   - Leaderboard JSON endpoint: [http://localhost:5000/api/leaderboard](http://localhost:5000/api/leaderboard)
 
 ## License
 
