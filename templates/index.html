@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Trail | Race the Clock, Find the Evidence</title>
+    <meta name="description" content="The Trail: A high-stakes, top-down detective game where you solve varied airport crises before the time limit expires.">
+
+    <meta property="og:title" content="The Trail | Race the Clock, Find the Evidence">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url_for('index') }}">
+    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png') }}">
+    <meta property="og:description" content="Solve airport crises before the critical cycle ends. Begin the investigation now.">
+    <meta property="og:locale" content="en_US">
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
+    <meta name="theme-color" content="#121212">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+    <header>
+        <div class="container nav-grid">
+            <div class="nav-left">
+                <a href="{{ url_for('index') }}"><h1 class="site-title">The Trail</h1></a>
+            </div>
+
+            <div class="nav-center">
+                <nav aria-label="Main site navigation">
+                    <ul class="nav-list">
+                        <li><a href="{{ url_for('index') }}" class="nav-link current-page" aria-current="page">Play Game</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="nav-right">
+            </div>
+        </div>
+    </header>
+
+    <main class="game-main container">
+        <div class="page-content-card game-intro">
+            <h1 id="game-introduction">Begin the Investigation</h1>
+
+            <p class="intro">
+                <b>The Trail</b> is a high-stakes, top-down detective game. You are tasked with solving varied airport crises before the time limit expires. Gather evidence, interrogate witnesses, and race the clock to bring the perpetrators to justice.
+            </p>
+
+            <hr>
+            <section class="game-features" aria-labelledby="game-features-title">
+                <h2 id="game-features-title">Core Detective Features</h2>
+                <ul class="feature-list">
+                    <li><p><b>Evidence Matching:</b> Cross-reference passenger manifests, cargo logs, and biometric scans to identify anomalies.</p></li>
+                    <li><p><b>Time Trials:</b> Race against a strict cycle clock. Faster resolutions earn higher scores and global rank placement.</p></li>
+                    <li><p><b>Dynamic Cases:</b> Play on multiple difficulty settings, each introducing more complexity, red herrings, and strict time limits.</p></li>
+                    <li><p><b>Global Leaderboard:</b> Track your score and time against the world's best agents on the official rankings page.</p></li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <section class="game-instructions" aria-labelledby="game-instructions-title">
+                <h2 id="game-instructions-title">System Requirements & Instructions</h2>
+                <div class="instructions-content">
+                    <p>
+                        This game requires a desktop browser (Chrome, Firefox, Edge) for the best experience. <b>No downloads needed.</b>
+                    </p>
+                    <p>
+                        <b>Ready to Play?</b> Select your difficulty (in-game) and hit the 'Start Cycle' button when the game loads below.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            &copy; 2025 The Trail Project. All Rights Reserved. Code licensed under
+            <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a>.
+        </div>
+    </footer>
+
+</body>
+</html>

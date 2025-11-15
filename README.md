@@ -1,0 +1,33 @@
+# The Trail
+
+![Python](https://img.shields.io/badge/python-backend-27496D?style=for-the-badge&logo=python&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-388E3C?style=for-the-badge)
+
+
+*The Trail* is an investigative puzzle game project featuring a structured web interface and support for future interactive gameplay.
+
+## Overview
+
+- Website structure: Home page
+- Python Flask backend running the server
+
+## Development Notes
+
+- Modular front-end and backend architecture for future features and gameplay expansion
+
+## Usage
+
+1. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Run the Flask server**
+   ```bash
+   python app.py
+   ```
+3. **Access the project**
+   Open your browser and go to `http://localhost:5000/` to view the website.
+
+## License
+
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.

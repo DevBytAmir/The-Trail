@@ -9,5 +9,6 @@ All notable changes to The Trail are listed here. The format follows
 ### Added
 
 - MIT license and Git ignore rules.
+- Flask server with the home page, the site styles and the icon, and a README on how to run it.
 
 [Unreleased]: https://github.com/DevBytAmir/The-Trail/commits/main
