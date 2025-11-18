@@ -13,5 +13,6 @@ All notable changes to The Trail are listed here. The format follows
 - About page with the idea behind the game.
 - `GET /api/leaderboard` with sample players, sorted by score.
 - Leaderboard page that filters by difficulty and sorts by score, time or cases solved.
+- Light and dark theme switch that remembers the choice.
 
 [Unreleased]: https://github.com/DevBytAmir/The-Trail/commits/main
