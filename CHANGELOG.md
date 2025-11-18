@@ -6,6 +6,8 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2025-11-18
+
 ### Added
 
 - MIT license and Git ignore rules.
@@ -16,4 +18,5 @@ All notable changes to The Trail are listed here. The format follows
 - Light and dark theme switch that remembers the choice.
 - Phaser 3 on the home page, with a first placeholder scene.
 
-[Unreleased]: https://github.com/DevBytAmir/The-Trail/commits/main
+[Unreleased]: https://github.com/DevBytAmir/The-Trail/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/DevBytAmir/The-Trail/releases/tag/v0.1.0
