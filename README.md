@@ -2,6 +2,7 @@
 
 ![Python](https://img.shields.io/badge/python-backend-27496D?style=for-the-badge&logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/javascript-frontend-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white)
+![Phaser](https://img.shields.io/badge/phaser-game_engine-1B75BB?style=for-the-badge&logo=phaser&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-388E3C?style=for-the-badge)
 
 
@@ -12,6 +13,7 @@
 - Website structure: Home, Leaderboard, About pages
 - Leaderboard with filtering and sorting
 - Python Flask backend running the server and providing API endpoints
+- Placeholder for Phaser-based game module
 
 ## Development Notes
 

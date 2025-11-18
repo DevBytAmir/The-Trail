@@ -17,6 +17,8 @@
     <meta name="theme-color" content="#121212">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <script src="{{ url_for('static', filename='vendor/phaser.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/game/main.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </head>
 
@@ -75,6 +77,10 @@
                     </p>
                 </div>
             </section>
+
+            <div id="game-container" class="game-container" role="application" aria-label="The Trail Game">
+                <div id="loading-message" class="loading-message">Initializing Game Engine...</div>
+            </div>
         </div>
     </main>
 
