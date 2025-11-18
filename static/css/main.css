@@ -328,6 +328,285 @@ header .container {
 }
 
 /* =======================================
+    Leaderboard Page
+======================================= */
+#leaderboard-title {
+    font-size: 3rem;
+    font-weight: 900;
+    border-bottom: 3px solid var(--color-accent);
+    padding-bottom: 0.5rem;
+    margin-bottom: 2.5rem;
+    color: var(--color-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+}
+
+.page-content-card .intro-text {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+}
+
+.leaderboard-controls {
+    margin: 2rem 0 3rem;
+    padding: 1.5rem;
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-subtle);
+}
+
+.leaderboard-controls h2 {
+    font-size: 1.5rem;
+    color: var(--color-text);
+    margin-top: 0;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 0.5rem;
+}
+
+.leaderboard-controls h2::before {
+    content: '';
+}
+
+.controls-grid {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.leaderboard-controls label {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.leaderboard-controls select {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background-color: var(--color-bg-alt);
+    color: var(--color-text);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 150px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23e0e0f0' d='M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7em top 50%;
+    background-size: 0.65em auto;
+}
+
+[data-theme="light"] .leaderboard-controls select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%232c2c3e' d='M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z'/%3E%3C/svg%3E");
+}
+
+.leaderboard-controls select:hover,
+.leaderboard-controls select:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px var(--color-focus-outline);
+    outline: none;
+}
+
+.loading-state {
+    padding: 2rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--color-accent);
+    margin: 3rem auto;
+    border: 2px solid var(--color-accent);
+    border-radius: 8px;
+    background-color: var(--color-bg-card);
+    animation: pulse 1.5s infinite alternate;
+    text-align: center;
+}
+
+#leaderboard-table-wrapper {
+    margin-top: 2.5rem;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    margin: 0 auto 1.5rem auto;
+}
+
+#leaderboard-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: var(--color-bg-alt);
+    border-radius: 12px;
+    box-shadow: var(--shadow-deep);
+    overflow: hidden;
+    font-size: 0.95rem;
+    transition: background-color var(--transition-speed);
+}
+
+#leaderboard-table caption {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: left;
+    margin-bottom: 0.5rem;
+}
+
+#leaderboard-table thead {
+    background-color: var(--color-bg-card);
+    color: var(--color-text);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+#leaderboard-table thead th {
+    padding: 1rem 1rem 0.8rem 1rem;
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 2px solid var(--color-border);
+}
+
+#leaderboard-table thead th:first-child {
+    border-top-left-radius: 12px;
+}
+
+#leaderboard-table thead th:last-child {
+    border-top-right-radius: 12px;
+}
+
+#leaderboard-table th.rank-col { width: 8%; text-align: center; }
+#leaderboard-table td:nth-child(1) { text-align: center; }
+
+#leaderboard-table th.player-col { width: 25%; }
+#leaderboard-table th.score-col { width: 12%; text-align: right; }
+#leaderboard-table td:nth-child(3) { text-align: right; font-weight: 700; }
+
+#leaderboard-table th.time-col { width: 12%; text-align: right; }
+#leaderboard-table td:nth-child(4) { text-align: right; }
+
+#leaderboard-table th.cases-col { width: 10%; text-align: center; }
+#leaderboard-table td:nth-child(5) { text-align: center; }
+
+#leaderboard-table th.difficulty-col { width: 10%; text-align: center; }
+#leaderboard-table td:nth-child(6) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+#leaderboard-table th.achievements-col { width: 15%; }
+#leaderboard-table th.date-col { width: 8%; font-size: 0.85rem; }
+
+#leaderboard-table tbody tr {
+    border-bottom: 1px solid var(--color-border);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#leaderboard-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+#leaderboard-table tbody tr:nth-child(even) {
+    background-color: var(--color-bg-card);
+}
+
+#leaderboard-table tbody tr:hover {
+    background-color: rgba(var(--color-accent-rgb), 0.1);
+    transform: scale(1.005);
+}
+
+#leaderboard-table tbody td,
+#leaderboard-table tbody th {
+    padding: 1rem 1rem;
+    vertical-align: middle;
+}
+
+#leaderboard-table tbody tr:nth-child(1) td:first-child,
+#leaderboard-table tbody tr:nth-child(2) td:first-child,
+#leaderboard-table tbody tr:nth-child(3) td:first-child {
+    color: var(--color-accent);
+    font-weight: 900;
+    font-size: 1.15rem;
+    position: relative;
+}
+
+#leaderboard-table tbody tr:nth-child(1) {
+    background-color: rgba(255, 215, 0, 0.1);
+    border-color: var(--color-accent);
+}
+
+.difficulty-label {
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    display: block;
+    width: 80px;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+    text-transform: uppercase;
+}
+
+.difficulty-easy {
+    background-color: rgba(0, 150, 0, 0.2);
+    color: var(--color-easy);
+}
+
+.difficulty-medium {
+    background-color: rgba(255, 165, 0, 0.2);
+    color: var(--color-medium);
+}
+
+.difficulty-hard {
+    background-color: rgba(255, 0, 0, 0.2);
+    color: var(--color-hard);
+}
+
+.difficulty-expert {
+    background-color: rgba(138, 43, 226, 0.2);
+    color: var(--color-expert);
+}
+
+.achievement-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.8rem 0.6rem;
+    min-width: 100%;
+}
+
+.achievement-list li {
+    line-height: 1;
+}
+
+#leaderboard-table th.achievements-col {
+    width: 25%;
+}
+
+.achievement-badge {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.achievement-list .more-achievements {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    align-self: flex-end;
+}
+
+/* =======================================
     Footer
 ======================================= */
 footer {

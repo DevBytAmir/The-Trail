@@ -38,6 +38,15 @@ def index() -> str:
     """
     return render_template('index.html')
 
+@app.route('/leaderboard')
+def leaderboard() -> str:
+    """Render the global leaderboard page.
+
+    Returns:
+        str: Rendered HTML template for leaderboard page.
+    """
+    return render_template('leaderboard.html')
+
 @app.route('/about')
 def about() -> str:
     """Render the about page.
