@@ -6,6 +6,10 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The site scripts live in `static/js/site`, apart from the game.
+
 ## [0.1.0] - 2025-11-18
 
 ### Added
