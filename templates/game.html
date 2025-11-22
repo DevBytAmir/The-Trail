@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Trail | Active Game Session</title>
+
+    <meta name="description" content="Begin an active session of The Trail, a high-stakes investigative experience with real-time decision-making.">
+
+    <meta property="og:title" content="The Trail | Active Game Session">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url_for('game') }}">
+    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png') }}">
+    <meta property="og:description" content="Play The Trail - an immersive, real-time detective game where every decision shapes the investigation.">
+    <meta property="og:locale" content="en_US">
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
+    <meta name="theme-color" content="#121212">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
+    <script src="{{ url_for('static', filename='vendor/phaser.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/game/GameConfig.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/game/BootLoader.js') }}" defer></script>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" id="game-body">
+    <div id="game-container" class="game-container" role="application" aria-label="The Trail - Active Game Session">
+        <div id="loading-message">
+            <h2>Preparing Game Environment...</h2>
+            <p>Initializing core systems, loading assets, and configuring your session.</p>
+        </div>
+    </div>
+</body>
+</html>

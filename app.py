@@ -38,6 +38,15 @@ def index() -> str:
     """
     return render_template('index.html')
 
+@app.route('/game')
+def game() -> str:
+    """Render the minimal game launch page for full-screen play.
+
+    Returns:
+        str: Rendered HTML template for the minimal game launch page ('game.html').
+    """
+    return render_template('game.html')
+
 @app.route('/leaderboard')
 def leaderboard() -> str:
     """Render the global leaderboard page.

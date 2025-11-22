@@ -6,6 +6,11 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Full-window game page at `/game` with a boot loader that loads the scenes in order.
+- Main menu with the theme music and background, and a settings screen with music and sound volume.
+
 ### Changed
 
 - The site scripts live in `static/js/site`, apart from the game.

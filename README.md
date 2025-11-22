@@ -11,14 +11,90 @@
 
 ## Overview
 
-- Website structure: Home, Leaderboard, About pages
-- Leaderboard with filtering and sorting
-- Python Flask backend running the server and providing API endpoints
-- Placeholder for Phaser-based game module
+- Website pages: Home, Leaderboard, About, Game
+- Flask backend serving dynamic content and API endpoints
+- Modular Phaser-based game scenes.
 
 ## Development Notes
 
 - Modular front-end and backend architecture for future features and gameplay expansion
+
+## Development Checklist
+
+### Completed
+- [x] **Backend**
+  - [x] Flask backend setup
+  - [x] `/api/leaderboard` endpoint
+  - [x] `/game` endpoint in `app.py`
+- [x] **Website Pages**
+  - [x] `index.html`
+  - [x] `about.html`
+  - [x] `leaderboard.html`
+  - [x] `game.html` (main gameplay page)
+- [x] **Leaderboard Functionality**
+  - [x] Sorting by score, time, cases solved
+  - [x] Filtering by difficulty levels
+- [x] **Phaser Game Integration**
+  - [x] Centralized loading system (`BootLoader.js`)
+  - [x] Centralized configuration (`GameConfig.js`)
+  - [x] Common helper functions (`GameUtils.js`)
+- [x] **Scenes Implemented**
+  - [x] `MenuScene.js` (main menu)
+- [x] **Options / Settings**
+  - [x] Audio sliders for music and SFX implemented
+- [x] **Game Assets**
+  - [x] Theme song playback
+  - [x] Background image integration
+- [x] **UI / CSS**
+  - [x] Basic styling and layout for containers
+  - [x] Consistent visual design across implemented pages
+
+### To Do
+- [ ] **Integrate Airport Database & API handling**
+  - [ ] Set up airport database
+  - [ ] Implement API endpoints for airport data
+  - [ ] Integrate database queries into game logic
+  - [ ] Test airport data retrieval and display
+- [ ] **Implement full gameplay logic in `GameScene.js`**
+  - [ ] Player movement and controls
+  - [ ] Game rules and objectives
+  - [ ] Scoring system and progress tracking
+  - [ ] Audio and visual feedback for actions
+- [ ] **Complete level selection in `SelectLevelScene.js`**
+  - [ ] Display available levels
+  - [ ] Highlight unlocked/locked levels
+  - [ ] Transition to selected level
+- [ ] **Implement `MapScene.js` logic**
+  - [ ] Map rendering and navigation
+  - [ ] Player progress indicators
+  - [ ] Interactive map elements
+- [ ] **Complete `OptionsScene.js` functionality**
+  - [ ] Controls configuration
+  - [ ] Gameplay settings
+  - [ ] UI polish and responsiveness
+- [ ] **Implement `ShopScene.js` and inventory mechanics**
+  - [ ] Display items for purchase
+  - [ ] Handle currency and inventory updates
+  - [ ] Purchase feedback (animations/sounds)
+- [ ] **Implement `SupportScene.js` content**
+  - [ ] Help / FAQ section
+  - [ ] Contact links or feedback mechanism
+- [ ] **Implement puzzles `Puzzle1.js` - `Puzzle6.js`**
+  - [ ] Individual puzzle logic
+  - [ ] Integrate puzzles into gameplay flow
+  - [ ] Puzzle-specific UI and feedback
+- [ ] **Further optimize UI/UX across all scenes**
+  - [ ] Consistent visual design
+  - [ ] Responsive layouts for multiple resolutions
+  - [ ] Smooth animations and transitions
+- [ ] **Test game flow, audio, and interactions**
+  - [ ] Functional testing of all scenes
+  - [ ] Audio volume and playback checks
+  - [ ] Interaction testing (buttons, sliders, puzzles)
+- [ ] **Deploy and document final release**
+  - [ ] Final version release notes
+  - [ ] Hosting and deployment setup
+  - [ ] Update README and changelog
 
 ## Usage
 

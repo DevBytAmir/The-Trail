@@ -282,6 +282,31 @@ header .container {
     z-index: 10;
 }
 
+#loading-message {
+    text-align: center;
+    padding: 24px 32px;
+    background: rgba(20, 20, 24, 0.85);
+    border: 1px solid #50557a;
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 0 18px rgba(0,0,0,0.4);
+    max-width: 320px;
+}
+
+#loading-message h2 {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+}
+
+#loading-message p {
+    font-size: 0.85rem;
+    opacity: 0.75;
+}
+
+#loading-message {
+    animation: fadePulse 2.2s ease-in-out infinite;
+}
+
 /* =======================================
     About Page
 ======================================= */
@@ -620,6 +645,35 @@ footer {
 }
 
 /* =======================================
+    Game Page
+======================================= */
+
+#game-body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    background-color: #0c0c10;
+    color: #ffffff;
+}
+
+.game-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0c0c10;
+    position: relative;
+}
+
+.game-container canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* =======================================
     Keyframe Animations
 ======================================= */
 @keyframes fadeInDown {
@@ -657,6 +711,18 @@ footer {
     }
     to {
         opacity: 1;
+    }
+}
+
+@keyframes fadePulse {
+    0%   {
+         opacity: 0.8;
+        }
+    50%  {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.8;
     }
 }
 
