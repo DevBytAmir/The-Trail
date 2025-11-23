@@ -31,6 +31,7 @@ const GameConfig = {
      */
     LOAD_SCRIPTS: [
         'js/game/GameUtils.js',
+        'js/game/scenes/IntroScene.js',
         'js/game/scenes/MenuScene.js',
         'js/game/scenes/OptionsScene.js',
     ],
@@ -40,9 +41,18 @@ const GameConfig = {
      * @type {Object<string,string>}
      */
     SCENES: {
+        INTRO: 'IntroScene',
         MENU: 'MenuScene',
         OPTIONS: 'OptionsScene',
-        START_SCENE: 'MenuScene'
+        START_SCENE: (() => {
+            try {
+                const path = window?.location?.pathname ?? '';
+                return path.includes('/game') ? 'MenuScene' : 'IntroScene';
+            } catch {
+                console.warn('[GameConfig] Failed to determine START_SCENE, defaulting to IntroScene', err);
+                return 'IntroScene';
+            }
+        })()
     },
 
     /**

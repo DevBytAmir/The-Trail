@@ -18,7 +18,8 @@
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <script src="{{ url_for('static', filename='vendor/phaser.min.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/game/main.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/game/GameConfig.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/game/BootLoader.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/site/app.js') }}" defer></script>
 </head>
 
@@ -70,16 +71,20 @@
                 <h2 id="game-instructions-title">System Requirements & Instructions</h2>
                 <div class="instructions-content">
                     <p>
-                        This game requires a desktop browser (Chrome, Firefox, Edge) for the best experience. <b>No downloads needed.</b>
+                        For the best experience, play this game on a <b>desktop browser</b> (Chrome, Firefox, or Edge).
+                        <b>No downloads are required.</b>
                     </p>
                     <p>
-                        <b>Ready to Play?</b> Select your difficulty (in-game) and hit the 'Start Cycle' button when the game loads below.
+                        <b>Ready to play?</b> Click the <b>'Start Game'</b> button below to open the game menu in a new tab.
                     </p>
                 </div>
             </section>
 
-            <div id="game-container" class="game-container" role="application" aria-label="The Trail Game">
-                <div id="loading-message" class="loading-message">Initializing Game Engine...</div>
+            <div id="game-container" class="intro-container" role="application" aria-label="The Trail">
+                <div id="loading-message" class="loading-message">
+                    <h2>Preparing Game Environment...</h2>
+                    <p>Initializing core systems, loading assets, and configuring your session.</p>
+                </div>
             </div>
         </div>
     </main>

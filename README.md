@@ -40,6 +40,7 @@
   - [x] Common helper functions (`GameUtils.js`)
 - [x] **Scenes Implemented**
   - [x] `MenuScene.js` (main menu)
+  - [x] `IntroScene.js` (initial transition into the game)
 - [x] **Options / Settings**
   - [x] Audio sliders for music and SFX implemented
 - [x] **Game Assets**
