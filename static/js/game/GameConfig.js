@@ -34,6 +34,9 @@ const GameConfig = {
         'js/game/scenes/IntroScene.js',
         'js/game/scenes/MenuScene.js',
         'js/game/scenes/OptionsScene.js',
+        'js/game/scenes/ShopScene.js',
+        'js/game/scenes/MapScene.js',
+        'js/game/scenes/SelectLevelScene.js',
         'js/game/scenes/SupportScene.js',
     ],
 
@@ -45,7 +48,10 @@ const GameConfig = {
         INTRO: 'IntroScene',
         MENU: 'MenuScene',
         OPTIONS: 'OptionsScene',
+        SHOP: 'ShopScene',
+        LEVEL_SELECT: 'LevelSelectScene',
         SUPPORT: 'SupportScene',
+        MAP: 'MapScene',
         START_SCENE: (() => {
             try {
                 const path = window?.location?.pathname ?? '';

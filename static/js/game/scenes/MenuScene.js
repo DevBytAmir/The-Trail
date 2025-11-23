@@ -109,12 +109,14 @@ class MenuScene extends Phaser.Scene {
         const buttonWidth = 380;
         const buttonHeight = 65;
         const spacing = 20;
-        const totalButtons = 2;
+        const totalButtons = 4;
 
         const groupHeight = totalButtons * buttonHeight + (totalButtons - 1) * spacing;
         const startY = height / 2 - groupHeight / 2 + buttonHeight / 2 + 20;
 
         const buttonsData = [
+            { label: "START NEW RUN", sceneKey: GameConfig.SCENES.LEVEL_SELECT, action: 'start' },
+            { label: "EQUIPMENT & SHOP", sceneKey: GameConfig.SCENES.SHOP, action: 'launch' },
             { label: "SETTINGS", sceneKey: GameConfig.SCENES.OPTIONS, action: 'launch' },
             { label: "HELP & CREDITS", sceneKey: GameConfig.SCENES.SUPPORT, action: 'launch' }
         ];

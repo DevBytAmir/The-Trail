@@ -12,6 +12,7 @@ All notable changes to The Trail are listed here. The format follows
 - Main menu with the theme music and background, and a settings screen with music and sound volume.
 - Intro scene on the home page with a button that opens the game page.
 - Help and credits screen, opened from the menu.
+- Level select, map and shop screens, reached from the menu, as first drafts.
 
 ### Changed
 
