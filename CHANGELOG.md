@@ -6,6 +6,8 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2025-11-25
+
 ### Added
 
 - Full-window game page at `/game` with a boot loader that loads the scenes in order.
@@ -35,5 +37,6 @@ All notable changes to The Trail are listed here. The format follows
 - Light and dark theme switch that remembers the choice.
 - Phaser 3 on the home page, with a first placeholder scene.
 
-[Unreleased]: https://github.com/DevBytAmir/The-Trail/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/DevBytAmir/The-Trail/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/DevBytAmir/The-Trail/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DevBytAmir/The-Trail/releases/tag/v0.1.0
