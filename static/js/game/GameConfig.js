@@ -34,10 +34,17 @@ const GameConfig = {
         'js/game/scenes/IntroScene.js',
         'js/game/scenes/MenuScene.js',
         'js/game/scenes/OptionsScene.js',
+        'js/game/scenes/GameScene.js',
         'js/game/scenes/ShopScene.js',
         'js/game/scenes/MapScene.js',
         'js/game/scenes/SelectLevelScene.js',
         'js/game/scenes/SupportScene.js',
+        'js/game/scenes/puzzles/Puzzle1.js',
+        'js/game/scenes/puzzles/Puzzle2.js',
+        'js/game/scenes/puzzles/Puzzle3.js',
+        'js/game/scenes/puzzles/Puzzle4.js',
+        'js/game/scenes/puzzles/Puzzle5.js',
+        'js/game/scenes/puzzles/Puzzle6.js',
     ],
 
     /**
@@ -48,10 +55,19 @@ const GameConfig = {
         INTRO: 'IntroScene',
         MENU: 'MenuScene',
         OPTIONS: 'OptionsScene',
+        GAME: 'GameScene',
         SHOP: 'ShopScene',
         LEVEL_SELECT: 'LevelSelectScene',
         SUPPORT: 'SupportScene',
         MAP: 'MapScene',
+        PUZZLES: {
+            P1: 'Puzzle1',
+            P2: 'Puzzle2',
+            P3: 'Puzzle3',
+            P4: 'Puzzle4',
+            P5: 'Puzzle5',
+            P6: 'Puzzle6'
+        },
         START_SCENE: (() => {
             try {
                 const path = window?.location?.pathname ?? '';
