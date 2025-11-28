@@ -8,11 +8,12 @@
 
     <meta property="og:title" content="The Trail | Race the Clock, Find the Evidence">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url_for('index') }}">
-    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png') }}">
+    <meta property="og:url" content="{{ url_for('pages.index', _external=True) }}">
+    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png', _external=True) }}">
     <meta property="og:description" content="Solve airport crises before the critical cycle ends. Begin the investigation now.">
     <meta property="og:locale" content="en_US">
 
+    <link rel="canonical" href="{{ url_for('pages.index', _external=True) }}">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
     <meta name="theme-color" content="#121212">
 
@@ -27,15 +28,15 @@
     <header>
         <div class="container nav-grid">
             <div class="nav-left">
-                <a href="{{ url_for('index') }}"><h1 class="site-title">The Trail</h1></a>
+                <a href="{{ url_for('pages.index') }}"><h1 class="site-title">The Trail</h1></a>
             </div>
 
             <div class="nav-center">
                 <nav aria-label="Main site navigation">
                     <ul class="nav-list">
-                        <li><a href="{{ url_for('index') }}" class="nav-link current-page" aria-current="page">Play Game</a></li>
-                        <li><a href="{{ url_for('leaderboard') }}" class="nav-link">Leaderboard</a></li>
-                        <li><a href="{{ url_for('about') }}" class="nav-link">About</a></li>
+                        <li><a href="{{ url_for('pages.index') }}" class="nav-link current-page" aria-current="page">Play Game</a></li>
+                        <li><a href="{{ url_for('pages.leaderboard') }}" class="nav-link">Leaderboard</a></li>
+                        <li><a href="{{ url_for('pages.about') }}" class="nav-link">About</a></li>
                     </ul>
                 </nav>
             </div>

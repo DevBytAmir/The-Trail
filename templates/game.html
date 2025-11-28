@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Trail | Active Game Session</title>
-
-    <meta name="description" content="Begin an active session of The Trail, a high-stakes investigative experience with real-time decision-making.">
+    <meta name="description" content="Begin an active session of The Trail - a high-stakes investigative experience with real-time decision-making.">
 
     <meta property="og:title" content="The Trail | Active Game Session">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url_for('game') }}">
-    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png') }}">
+    <meta property="og:url" content="{{ url_for('pages.game', _external=True) }}">
+    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png', _external=True) }}">
     <meta property="og:description" content="Play The Trail - an immersive, real-time detective game where every decision shapes the investigation.">
     <meta property="og:locale" content="en_US">
 
+    <link rel="canonical" href="{{ url_for('pages.game', _external=True) }}">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
     <meta name="theme-color" content="#121212">
 

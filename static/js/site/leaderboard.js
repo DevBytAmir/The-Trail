@@ -49,13 +49,16 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch('/api/leaderboard');
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            rawPlayerRanks = await response.json();
+            const jsonData = await response.json();
+            if (jsonData.status !== 'success') throw new Error('API returned error');
+
+            rawPlayerRanks = jsonData.leaderboard || [];
 
             processedPlayerRanks = rawPlayerRanks.map(player => ({
                 ...player,
                 score: Number(player.score) || 0,
                 casesSolved: Number(player.casesSolved) || 0,
-                completionTimeSeconds: timeToSeconds(player.time),
+                completionTimeSeconds: timeToSeconds(player.time || ''),
                 difficulty: player.difficulty || 'N/A',
                 achievements: Array.isArray(player.achievements) ? player.achievements : [],
                 date: player.date || ''
@@ -66,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Failed to load leaderboard data:', error);
             if (loadingIndicator) loadingIndicator.style.display = 'none';
             if (leaderboardNote) {
-                leaderboardNote.textContent = 'Error loading leaderboard data. Please check the JSON file.';
+                leaderboardNote.textContent = 'Error loading leaderboard data. Please try again later.';
                 leaderboardNote.style.display = 'block';
             }
         }

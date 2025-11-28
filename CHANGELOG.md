@@ -6,6 +6,11 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The server is a `backend` package with one blueprint for the pages and one for the leaderboard.
+- `GET /api/leaderboard` reads through a JSON store and returns `status` and `leaderboard`.
+
 ## [0.2.0] - 2025-11-25
 
 ### Added
