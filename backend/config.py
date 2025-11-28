@@ -42,6 +42,7 @@ DATA_DIR: Path = PROJECT_ROOT / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 LEADERBOARD_FILE: Path = DATA_DIR / "leaderboard.json"
+PASSENGERS_FILE: Path = DATA_DIR / "passengers.json"
 
 # ---------------------------------------------------------------------------
 # External API Endpoints

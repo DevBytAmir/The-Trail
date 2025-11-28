@@ -27,7 +27,8 @@
   - [x] `/api/leaderboard` endpoint
   - [x] `/game` endpoint in `app.py`
   - [x] Airport API module (`backend/airport`)
-  - [x] Leaderboard and Airport service layers implemented
+  - [x] Passenger API module (`backend/passenger`)
+  - [x] Leaderboard, Airport, and Passenger service layers implemented
   - [x] Database utility modules (`database_manager.py`, `json_storage.py`)
   - [x] Centralized configuration system (`config.py`)
 - [x] **Integrate Airport Database & API handling**

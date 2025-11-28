@@ -11,6 +11,7 @@ All notable changes to The Trail are listed here. The format follows
 - Airport database loaded from `data/airport.sql`, with a MySQL connection set in `.env`.
 - `GET /api/airport/random` with airports grouped by continent and the current weather from Open-Meteo.
 - `.env.example` with the database settings.
+- `GET /api/passenger/random` with passenger records for the cases.
 
 ### Changed
 
