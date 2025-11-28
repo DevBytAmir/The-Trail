@@ -7,11 +7,13 @@ runs the development server.
 
 from flask import Flask
 from backend.leaderboard import leaderboard_api
+from backend.airport import airport_api
 from backend.pages import pages
 
 app = Flask(__name__)
 
 app.register_blueprint(leaderboard_api)
+app.register_blueprint(airport_api)
 app.register_blueprint(pages)
 
 if __name__ == "__main__":

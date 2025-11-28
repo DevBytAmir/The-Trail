@@ -26,6 +26,13 @@
   - [x] Flask backend setup
   - [x] `/api/leaderboard` endpoint
   - [x] `/game` endpoint in `app.py`
+  - [x] Airport API module (`backend/airport`)
+  - [x] Leaderboard and Airport service layers implemented
+  - [x] Database utility modules (`database_manager.py`, `json_storage.py`)
+  - [x] Centralized configuration system (`config.py`)
+- [x] **Integrate Airport Database & API handling**
+  - [x] Set up airport database
+  - [x] Implement API endpoints for airport data
 - [x] **Website Pages**
   - [x] `index.html`
   - [x] `about.html`
@@ -51,11 +58,6 @@
   - [x] Consistent visual design across implemented pages
 
 ### To Do
-- [ ] **Integrate Airport Database & API handling**
-  - [ ] Set up airport database
-  - [ ] Implement API endpoints for airport data
-  - [ ] Integrate database queries into game logic
-  - [ ] Test airport data retrieval and display
 - [ ] **Implement full gameplay logic in `GameScene.js`**
   - [ ] Player movement and controls
   - [ ] Game rules and objectives
@@ -99,17 +101,19 @@
 
 ## Usage
 
-1. **Install dependencies**
+1. **Update Environment Variables**
+   - Copy `.env.example` to `.env` and set your database credentials there.
+2. **Install dependencies**
    ```bash
    pip install -r requirements.txt
    ```
-2. **Run the Flask server**
+3. **Run the Flask server**
    ```bash
    python app.py
    ```
-3. **Access the project**
-   Open your browser and go to `http://localhost:5000/` to view the website.
-4. **API Access**
+4. **Access the project**
+   - Open your browser and go to `http://localhost:5000/` to view the website.
+5. **API Access**
    - Leaderboard JSON endpoint: [http://localhost:5000/api/leaderboard](http://localhost:5000/api/leaderboard)
 
 ## License

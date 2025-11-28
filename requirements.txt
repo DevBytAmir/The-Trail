@@ -1,2 +1,11 @@
 # Web Framework
 Flask>=3.1
+
+# Database Connector
+mysql-connector-python>=9.5
+
+# Environment Variable Management
+python-dotenv>=1.2
+
+# HTTP Requests
+requests>=2.32

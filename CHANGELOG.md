@@ -6,6 +6,12 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Airport database loaded from `data/airport.sql`, with a MySQL connection set in `.env`.
+- `GET /api/airport/random` with airports grouped by continent and the current weather from Open-Meteo.
+- `.env.example` with the database settings.
+
 ### Changed
 
 - The server is a `backend` package with one blueprint for the pages and one for the leaderboard.
