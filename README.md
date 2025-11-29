@@ -34,6 +34,8 @@
 - [x] **Integrate Airport Database & API handling**
   - [x] Set up airport database
   - [x] Implement API endpoints for airport data
+  - [x] Integrate database queries into game logic
+  - [x] Test airport data retrieval and display
 - [x] **Website Pages**
   - [x] `index.html`
   - [x] `about.html`
@@ -49,6 +51,7 @@
 - [x] **Scenes Implemented**
   - [x] `MenuScene.js` (main menu)
   - [x] `IntroScene.js` (initial transition into the game)
+  - [x] `SelectMissionScene.js` (mission map replacement for MapScene)
 - [x] **Options / Settings**
   - [x] Audio sliders for music and SFX implemented
 - [x] **Game Assets**
@@ -64,14 +67,10 @@
   - [ ] Game rules and objectives
   - [ ] Scoring system and progress tracking
   - [ ] Audio and visual feedback for actions
-- [ ] **Complete level selection in `SelectLevelScene.js`**
-  - [ ] Display available levels
+- [ ] **Complete level selection in `SelectMissionScene.js`**
+  - [x] Display available levels
   - [ ] Highlight unlocked/locked levels
   - [ ] Transition to selected level
-- [ ] **Implement `MapScene.js` logic**
-  - [ ] Map rendering and navigation
-  - [ ] Player progress indicators
-  - [ ] Interactive map elements
 - [ ] **Complete `OptionsScene.js` functionality**
   - [ ] Controls configuration
   - [ ] Gameplay settings

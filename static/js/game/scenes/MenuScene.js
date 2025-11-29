@@ -28,7 +28,7 @@ class MenuScene extends Phaser.Scene {
      */
     preload() {
         GameUtils.logger.info(`[MenuScene] Preloading assets...`);
-        const bgAsset = GameConfig.ASSETS.IMAGES.MAIN_BACKGROUND;
+        const bgAsset = GameConfig.ASSETS.IMAGES.MENU_BACKGROUND;
         this.load.image(bgAsset.key, bgAsset.file);
 
         if (!this.sound.get(GameConfig.ASSETS.AUDIO.MAIN_THEME.key)) {
@@ -50,7 +50,7 @@ class MenuScene extends Phaser.Scene {
 
         // ------------------ Background ------------------
         this.cameras.main.setBackgroundColor(P.BACKGROUND.DEFAULT);
-        GameUtils.setBackgroundImage(this, A.IMAGES.MAIN_BACKGROUND.key, 0.7);
+        GameUtils.setBackgroundImage(this, A.IMAGES.MENU_BACKGROUND.key, 0.7);
         GameUtils.logger.debug(`[MenuScene] Background set.`);
 
         // ------------------ Ambient Glow ------------------
@@ -115,7 +115,7 @@ class MenuScene extends Phaser.Scene {
         const startY = height / 2 - groupHeight / 2 + buttonHeight / 2 + 20;
 
         const buttonsData = [
-            { label: "START NEW RUN", sceneKey: GameConfig.SCENES.LEVEL_SELECT, action: 'start' },
+            { label: "START NEW RUN", sceneKey: GameConfig.SCENES.MISSION_SELECT, action: 'start' },
             { label: "EQUIPMENT & SHOP", sceneKey: GameConfig.SCENES.SHOP, action: 'launch' },
             { label: "SETTINGS", sceneKey: GameConfig.SCENES.OPTIONS, action: 'launch' },
             { label: "HELP & CREDITS", sceneKey: GameConfig.SCENES.SUPPORT, action: 'launch' }

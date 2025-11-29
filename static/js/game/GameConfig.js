@@ -9,6 +9,7 @@
  *  - Engine and renderer configuration (canvas size, scaling, physics)
  *  - Color palette definitions
  *  - Asset keys and file paths
+ *  - Mission definitions and mission-related calculations
  */
 
 /**
@@ -36,8 +37,7 @@ const GameConfig = {
         'js/game/scenes/OptionsScene.js',
         'js/game/scenes/GameScene.js',
         'js/game/scenes/ShopScene.js',
-        'js/game/scenes/MapScene.js',
-        'js/game/scenes/SelectLevelScene.js',
+        'js/game/scenes/SelectMissionScene.js',
         'js/game/scenes/SupportScene.js',
         'js/game/scenes/puzzles/Puzzle1.js',
         'js/game/scenes/puzzles/Puzzle2.js',
@@ -57,9 +57,8 @@ const GameConfig = {
         OPTIONS: 'OptionsScene',
         GAME: 'GameScene',
         SHOP: 'ShopScene',
-        LEVEL_SELECT: 'LevelSelectScene',
+        MISSION_SELECT: 'SelectMissionScene',
         SUPPORT: 'SupportScene',
-        MAP: 'MapScene',
         PUZZLES: {
             P1: 'Puzzle1',
             P2: 'Puzzle2',
@@ -88,7 +87,8 @@ const GameConfig = {
             MAIN_THEME: { key: 'music_main_theme', file: '/static/assets/audio/music/theme.ogg' }
         },
         IMAGES: {
-            MAIN_BACKGROUND: { key: 'bg_main', file: '/static/assets/images/backgrounds/main.png' }
+            MENU_BACKGROUND: { key: 'bg_menu', file: '/static/assets/images/backgrounds/menu.png' },
+            WORLD_MAP: { key: 'world_map', file: 'static/assets/images/maps/world_map.png' }
         },
         FONT: {
             PRIMARY: 'Arial, Verdana, sans-serif'
@@ -183,6 +183,74 @@ const GameConfig = {
         DEFAULT: 'color: inherit; font-weight: normal;'
     },
 
+    /**
+     * Central configuration for all mission-related data.
+     * @type {Object}
+      */
+    MISSIONS: {
+        /**
+         * Master list of all missions and their active status.
+         * @type {Array<{name: string, type: string, active: boolean}>}
+         */
+        LIST: [
+            { name: 'Murder Mystery', type: 'Murder', active: true },
+            { name: 'Luggage Mystery', type: 'Luggage', active: true },
+            { name: 'Espionage', type: 'Spy', active: false },
+            { name: 'Cargo Heist', type: 'Heist', active: false },
+            { name: 'Rescue Operation', type: 'Rescue', active: false },
+            { name: 'Smuggling Case', type: 'Smuggling', active: false }
+        ],
+
+        /**
+         * Color values used to represent each mission type.
+         * @type {Object<string, number>}
+         */
+        PIN_COLORS: {
+            Murder: 0xff5555,
+            Luggage: 0xffd369,
+            Spy: 0x6fb1fc,
+            Heist: 0x9b59b6,
+            Rescue: 0x2ecc71,
+            Smuggling: 0xe67e22
+        },
+
+        /**
+         * Standard difficulty levels for all missions.
+         * @type {string[]}
+         */
+        DIFFICULTIES: ['Easy', 'Medium', 'Hard', 'Expert'],
+
+        /**
+         * Fixed number of continents for API calls.
+         * @type {number}
+         */
+        NUMBER_OF_CONTINENTS: 7,
+
+        /**
+         * Returns a list of all active missions.
+         * @returns {Array<{name: string, type: string, active: boolean}>} Active mission objects
+         */
+        getActiveMissions() {
+            return this.LIST.filter(mission => mission.active);
+        },
+
+        /**
+         * Calculates the total number of airports needed based on active missions and difficulties.
+         * @returns {number} Total number of airports needed
+         */
+        totalAirportsNeeded() {
+            const activeMissionCount = this.getActiveMissions().length;
+            return activeMissionCount * this.DIFFICULTIES.length;
+        },
+
+        /**
+         * Calculates the number of airports needed per continent.
+         * @returns {number} Number of airports per continent
+         */
+        airportsPerContinent() {
+            return Math.ceil(this.totalAirportsNeeded() / this.NUMBER_OF_CONTINENTS);
+        }
+    }
 };
 
 /**

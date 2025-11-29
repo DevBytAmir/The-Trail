@@ -8,6 +8,8 @@
  *  - `logger`: Environment-aware logging with debug/info/warn/error levels
  *  - `createButton`: Creates a flexible and stylized interactive Phaser button
  *  - `createSlider`: Creates a professional, draggable slider with fill and handle
+ *  - `createMapPinTexture`: Generates a polished teardrop map-pin texture with optional
+ *    glossy highlight
  *  - `playSound`: Plays Phaser sound objects with volume management
  *  - `formatTime`: Converts seconds into "MM:SS" formatted string
  *  - `setBackgroundImage`: Adds a background image and automatically scales it using aspect-ratio.
@@ -208,6 +210,73 @@ class GameUtils {
         handle.on('pointerdown', (pointer) => pointer.event.stopPropagation());
 
         return { container, setValue: updateValue };
+    }
+
+    /**
+     * Generates a professional, smooth teardrop map-pin texture.
+     *
+     * @param {Phaser.Scene} scene - The Phaser scene to attach the graphics to.
+     * @param {string} key - Unique key for the generated texture.
+     * @param {Object} [options] - Optional configuration overrides.
+     * @param {number} [options.size=64] - Total size (width & height) of the texture in pixels.
+     * @param {number} [options.fillColor=0xff0000] - Fill color of the pin body (hex).
+     * @param {number} [options.outlineColor=0xffffff] - Color of the pin outline (hex).
+     * @param {number} [options.outlineWidth=3] - Width of the outline stroke.
+     * @param {number} [options.innerDotColor=0xffffff] - Color of the inner circle dot (hex).
+     * @param {boolean} [options.innerDot=true] - Whether to render the inner circle dot.
+     * @returns {string|null} The texture key if successfully created, or `null` on error.
+     */
+    static createMapPinTexture(scene, key, options = {}) {
+        try {
+            const {
+                size = 64,
+                fillColor = 0xff0000,
+                outlineColor = 0xffffff,
+                outlineWidth = 3,
+                innerDotColor = 0xffffff,
+                innerDot = true
+            } = options;
+
+            if (scene.textures.exists(key)) scene.textures.remove(key);
+
+            const g = scene.add.graphics();
+            const cx = size / 2;
+            const cy = size * 0.35;
+            const radius = size * 0.25;
+            const tipY = size * 0.88;
+
+            g.clear();
+            g.lineStyle(outlineWidth, outlineColor, 1);
+            g.fillStyle(fillColor, 1);
+            g.fillCircle(cx, cy, radius);
+            g.strokeCircle(cx, cy, radius);
+
+            const leftX = cx - radius * 0.55;
+            const rightX = cx + radius * 0.55;
+            const topY = cy + radius * 0.25;
+
+            g.beginPath();
+            g.moveTo(leftX, topY);
+            g.lineTo(cx, tipY);
+            g.lineTo(rightX, topY);
+            g.closePath();
+            g.fillPath();
+            g.strokePath();
+
+            if (innerDot) {
+                g.fillStyle(innerDotColor, 1);
+                g.fillCircle(cx, cy, radius * 0.45);
+            }
+
+            g.generateTexture(key, size, size);
+            g.destroy();
+
+            GameUtils.logger.debug(`[GameUtils] Map pin texture created: ${key}`);
+            return key;
+        } catch (err) {
+            GameUtils.logger.error(`[GameUtils] Failed to create map pin texture "${key}":`, err);
+            return null;
+        }
     }
 
     /**

@@ -32,7 +32,7 @@ class IntroScene extends Phaser.Scene {
         graphics.strokePath();
         graphics.generateTexture('raindrop', 2, 20);
 
-        const bgAsset = GameConfig.ASSETS.IMAGES.MAIN_BACKGROUND;
+        const bgAsset = GameConfig.ASSETS.IMAGES.MENU_BACKGROUND;
         this.load.image(bgAsset.key, bgAsset.file);
         GameUtils.logger.debug(`[IntroScene] Assets loaded and generated.`);
     }
@@ -47,7 +47,7 @@ class IntroScene extends Phaser.Scene {
 
         // ------------------ Background ------------------
         this.cameras.main.setBackgroundColor(P.BACKGROUND.DEFAULT);
-        GameUtils.setBackgroundImage(this, A.IMAGES.MAIN_BACKGROUND.key, 0.7);
+        GameUtils.setBackgroundImage(this, A.IMAGES.MENU_BACKGROUND.key, 0.7);
         GameUtils.logger.debug(`[IntroScene] Background set.`);
 
         // ------------------ Rain Effect ------------------

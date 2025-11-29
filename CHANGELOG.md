@@ -12,11 +12,16 @@ All notable changes to The Trail are listed here. The format follows
 - `GET /api/airport/random` with airports grouped by continent and the current weather from Open-Meteo.
 - `.env.example` with the database settings.
 - `GET /api/passenger/random` with passenger records for the cases.
+- Mission map with real airports on a world map, their weather, and the difficulty for each mission.
 
 ### Changed
 
 - The server is a `backend` package with one blueprint for the pages and one for the leaderboard.
 - `GET /api/leaderboard` reads through a JSON store and returns `status` and `leaderboard`.
+
+### Removed
+
+- The level select and map placeholders.
 
 ## [0.2.0] - 2025-11-25
 
