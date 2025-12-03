@@ -13,6 +13,7 @@ All notable changes to The Trail are listed here. The format follows
 - `.env.example` with the database settings.
 - `GET /api/passenger/random` with passenger records for the cases.
 - Mission map with real airports on a world map, their weather, and the difficulty for each mission.
+- API documentation page at `/api/docs`, linked from the site menu.
 
 ### Changed
 

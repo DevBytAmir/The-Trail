@@ -4,7 +4,7 @@ Frontend Pages Blueprint.
 Defines the blueprint responsible for rendering all user-facing HTML templates.
 """
 
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, redirect
 
 pages = Blueprint("pages", __name__)
 
@@ -47,3 +47,23 @@ def about() -> str:
         str: Rendered 'about.html' template.
     """
     return render_template("about.html")
+
+@pages.route("/api")
+def api_redirect():
+    """
+    Redirect /api to /api/docs.
+
+    Returns:
+        Response: HTTP redirect to the API documentation.
+    """
+    return redirect("/api/docs")
+
+@pages.route("/api/docs")
+def api_docs() -> str:
+    """
+    Render the API documentation page.
+
+    Returns:
+        str: Rendered 'docs.html' template.
+    """
+    return render_template("docs.html")

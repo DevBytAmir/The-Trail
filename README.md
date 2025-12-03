@@ -41,6 +41,7 @@
   - [x] `about.html`
   - [x] `leaderboard.html`
   - [x] `game.html` (main gameplay page)
+  - [x] `docs.html` (API documentation)
 - [x] **Leaderboard Functionality**
   - [x] Sorting by score, time, cases solved
   - [x] Filtering by difficulty levels
@@ -114,7 +115,7 @@
 4. **Access the project**
    - Open your browser and go to `http://localhost:5000/` to view the website.
 5. **API Access**
-   - Leaderboard JSON endpoint: [http://localhost:5000/api/leaderboard](http://localhost:5000/api/leaderboard)
+   - API documentation: [http://localhost:5000/api/docs](http://localhost:5000/api/docs)
 
 ## License
 

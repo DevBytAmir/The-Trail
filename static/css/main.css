@@ -666,6 +666,180 @@ footer {
 }
 
 /* =======================================
+    API Documentation
+======================================= */
+.api-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0 2rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.api-jump li {
+    margin: 0;
+}
+
+.api-jump li a {
+    display: inline-block;
+    padding: 0.5rem 1.2rem;
+    background-color: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 24px;
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: all 0.25s ease;
+    box-shadow: var(--shadow-subtle);
+    position: relative;
+}
+
+.api-jump li a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background-color: var(--color-accent);
+    border-radius: 2px;
+    transition: all 0.25s ease;
+    transform: translateX(-50%);
+}
+
+.api-jump li a:hover {
+    background-color: var(--color-accent);
+    color: var(--color-bg-alt);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(var(--color-accent-rgb), 0.35);
+}
+
+.api-jump li a:hover::after {
+    width: 50%;
+}
+
+.api-jump li a.active {
+    background-color: var(--color-accent);
+    color: var(--color-bg-alt);
+}
+
+.api-jump li a.active::after {
+    width: 60%;
+}
+
+.endpoint {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-subtle);
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.endpoint h3 {
+    font-size: 1.5rem;
+    color: var(--color-accent);
+    margin-bottom: 1rem;
+}
+
+.endpoint p {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+}
+
+.endpoint table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.endpoint table th,
+.endpoint table td {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    text-align: left;
+    font-size: 0.95rem;
+    transition: background-color var(--transition-speed);
+}
+
+.endpoint table th {
+    background-color: var(--color-bg-alt);
+    color: var(--color-text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.endpoint table tbody tr:nth-child(even) {
+    background-color: var(--color-bg-card);
+}
+
+.endpoint table tbody tr:hover {
+    background-color: rgba(var(--color-accent-rgb), 0.1);
+}
+
+.endpoint pre {
+    background-color: var(--color-bg-card);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    overflow-x: auto;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-subtle);
+    transition: background-color var(--transition-speed);
+}
+
+.endpoint code {
+    background-color: var(--color-bg-alt);
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.95rem;
+    color: var(--color-accent);
+}
+
+.endpoint table thead th {
+    background-color: var(--color-bg-card);
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.api-section h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--color-accent);
+    padding-bottom: 0.25rem;
+}
+
+.endpoint .table-responsive {
+    overflow-x: auto;
+}
+
+.endpoint strong {
+    color: var(--color-accent);
+}
+
+.endpoint small {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    display: block;
+    margin-top: 0.25rem;
+}
+
+.endpoint:hover h3 {
+    color: var(--color-accent-hover);
+}
+
+/* =======================================
     Keyframe Animations
 ======================================= */
 @keyframes fadeInDown {

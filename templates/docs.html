@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Trail | API Documentation</title>
+    <meta name="description" content="Full API documentation for The Trail, including Airport and Leaderboard endpoints with parameters, example requests, and detailed response structures.">
+
+    <meta property="og:title" content="The Trail | API Documentation">
+    <meta property="og:description" content="Explore the full API for The Trail, including airport data, weather details, leaderboard endpoints, and realistic example responses.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url_for('pages.api_docs', _external=True) }}">
+    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png', _external=True) }}">
+    <meta property="og:locale" content="en_US">
+
+    <link rel="canonical" href="{{ url_for('pages.api_docs', _external=True) }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
+    <meta name="theme-color" content="#121212">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <script src="{{ url_for('static', filename='js/site/app.js') }}" defer></script>
+</head>
+<body itemscope itemtype="http://schema.org/WebPage">
+
+    <header>
+        <div class="container nav-grid">
+            <div class="nav-left">
+                <a href="{{ url_for('pages.index') }}"><h1 class="site-title">The Trail</h1></a>
+            </div>
+            <div class="nav-center">
+                <nav aria-label="Main site navigation">
+                    <ul class="nav-list">
+                        <li><a href="{{ url_for('pages.index') }}" class="nav-link">Play Game</a></li>
+                        <li><a href="{{ url_for('pages.leaderboard') }}" class="nav-link">Leaderboard</a></li>
+                        <li><a href="{{ url_for('pages.api_docs') }}" class="nav-link current-page" aria-current="page">API</a></li>
+                        <li><a href="{{ url_for('pages.about') }}" class="nav-link">About</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="nav-right">
+                <button type="button" class="theme-toggle" aria-label="Toggle light/dark theme">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container game-main">
+        <div class="page-content-card">
+            <h1>API Documentation</h1>
+            <p class="intro">Welcome to <b>The Trail</b> API documentation. Here you will find detailed information about our <b>Airport</b>, <b>Passenger</b>, and <b>Leaderboard</b> endpoints, including parameters, requests, and example responses.</p>
+            <h2>Jump to API Section:</h2>
+            <ul class="api-jump">
+                <li><a href="#airport-api-title">Airport API</a></li>
+                <li><a href="#passenger-api-title">Passenger API</a></li>
+                <li><a href="#leaderboard-api-title">Leaderboard API</a></li>
+            </ul>
+
+            <hr>
+
+            <section class="api-section" aria-labelledby="airport-api-title">
+                <h2 id="airport-api-title">Airport API</h2>
+
+                <div class="endpoint">
+                    <h3>GET /api/airport/</h3>
+                    <p>Retrieve a list of all airports. You can limit the number of results using the <code>limit</code> query parameter. <b>Note:</b> All airport responses include detailed <b>geographical data</b> and current <b>weather data</b>.</p>
+                    <strong>Query Parameters:</strong>
+                    <table>
+                        <thead>
+                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>limit</td><td>integer</td><td>No</td><td>Maximum number of airports to return. Defaults to all airports.</td></tr>
+                        </tbody>
+                    </table>
+                    <strong>Example Request:</strong>
+                    <pre>GET /api/airport/?limit=1</pre>
+                    <strong>Example Response (illustrating full data structure):</strong>
+                    <pre>[
+  {
+    "name": "John F. Kennedy International Airport",
+    "category": "large",
+    "iata_code": "JFK",
+    "latitude": 40.6413,
+    "longitude": -73.7781,
+    "country": "USA",
+    "continent": "NA",
+    "weather": {
+      "temperature": 15.5,
+      "temperature_unit": "°C",
+      "wind_speed": 10.2,
+      "wind_direction": 270.0,
+      "wind_unit": "km/h",
+      "humidity": 65.0,
+      "pressure": 1012.5,
+      "cloud_cover": 40.0,
+      "precipitation": 0.0,
+      "weather_code": 3,
+      "sunrise": "2025-12-02T07:01",
+      "sunset": "2025-12-02T16:30"
+    }
+  }
+  // ... more airports if limit > 1 ...
+]</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>GET /api/airport/iata/&lt;iata_code&gt;</h3>
+                    <p>Retrieve details for a specific airport using its <b>IATA code</b>. The response includes <b>geographic metadata</b> and current <b>weather information</b>.</p>
+                    <strong>Example Request:</strong>
+                    <pre>GET /api/airport/iata/JFK</pre>
+                    <strong>Example Response:</strong>
+                    <pre>{
+  "name": "John F. Kennedy International Airport",
+  "category": "large",
+  "iata_code": "JFK",
+  "latitude": 40.6413,
+  "longitude": -73.7781,
+  "country": "USA",
+  "continent": "NA",
+  "weather": {
+    "temperature": 15.5,
+    "temperature_unit": "°C",
+    "wind_speed": 10.2,
+    "wind_direction": 270.0,
+    "wind_unit": "km/h",
+    "humidity": 65.0,
+    "pressure": 1012.5,
+    "cloud_cover": 40.0,
+    "precipitation": 0.0,
+    "weather_code": 3,
+    "sunrise": "2025-12-02T07:01",
+    "sunset": "2025-12-02T16:30"
+  }
+}</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>GET /api/airport/name/&lt;name&gt;</h3>
+                    <p>Retrieve details for a specific airport using its <b>full name</b> (e.g., "Heathrow Airport"). Response includes <b>geographic metadata</b> and current <b>weather information</b>.</p>
+                    <strong>Example Request:</strong>
+                    <pre>GET /api/airport/name/Heathrow Airport</pre>
+                    <strong>Example Response:</strong>
+                    <pre>{
+  "name": "Heathrow Airport",
+  "category": "large",
+  "iata_code": "LHR",
+  "latitude": 51.4700,
+  "longitude": -0.4543,
+  "country": "UK",
+  "continent": "EU",
+  "weather": {
+    "temperature": 8.1,
+    "temperature_unit": "°C",
+    "wind_speed": 5.8,
+    "wind_direction": 180.0,
+    "wind_unit": "km/h",
+    "humidity": 85.0,
+    "pressure": 1020.1,
+    "cloud_cover": 90.0,
+    "precipitation": 0.1,
+    "weather_code": 61,
+    "sunrise": "2025-12-02T07:50",
+    "sunset": "2025-12-02T16:00"
+  }
+}</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>GET /api/airport/random</h3>
+                    <p>Get a random selection of airports. You can optionally define <code>total</code> and <code>per_continent</code> parameters. Includes weather information for each airport.</p>
+                    <strong>Query Parameters:</strong>
+                    <table>
+                        <thead>
+                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>total</td><td>integer</td><td>No</td><td>Total number of random airports to return. Used only if <code>per_continent</code> is not set.</td></tr>
+                            <tr><td>per_continent</td><td>integer | string</td><td>No</td><td>
+                                - If integer: number of airports to select from <b>each continent</b>.<br>
+                                - If string (comma-separated): specific counts per continent. Example: <code>NA=2,EU=1</code>.
+                            </td></tr>
+                        </tbody>
+                    </table>
+                    <strong>Example Requests:</strong>
+                    <pre>GET /api/airport/random?total=3
+GET /api/airport/random?per_continent=2
+GET /api/airport/random?per_continent=NA=2,EU=1</pre>
+                    <strong>Example Response (Full response includes the `weather` object):</strong>
+                    <pre>[
+  {
+    "name": "Charles de Gaulle Airport",
+    "category": "large_airport",
+    "iata_code": "CDG",
+    "latitude": 49.012798,
+    "longitude": 2.550000,
+    "country": "France",
+    "continent": "EU",
+    "weather": {...}
+  },
+  {
+    "name": "Narita International Airport",
+    "category": "large_airport",
+    "iata_code": "NRT",
+    "latitude": 35.7656,
+    "longitude": 140.3861,
+    "country": "Japan",
+    "continent": "AS",
+    "weather": {...}
+  }
+]</pre>
+                </div>
+            </section>
+
+            <hr>
+
+            <section class="api-section" aria-labelledby="passenger-api-title">
+                <h2 id="passenger-api-title">Passenger API</h2>
+
+                <div class="endpoint">
+                    <h3>GET /api/passenger/</h3>
+                    <p>Retrieve all passengers. You can optionally limit the number of results.</p>
+                    <strong>Query Parameters:</strong>
+                    <table>
+                        <thead>
+                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>limit</td><td>integer</td><td>No</td><td>Maximum number of passengers to return.</td></tr>
+                        </tbody>
+                    </table>
+                    <strong>Example Request:</strong>
+                    <pre>GET /api/passenger/?limit=3</pre>
+                    <strong>Example Response:</strong>
+                    <pre>[
+  {
+    "age": 34,
+    "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
+    "first_name": "Mira",
+    "gender": "Female",
+    "last_name": "Selvine"
+  },
+  {
+    "age": 33,
+    "fingerprint": "598215b5a6665f4983df4cb33a5cd5f9549884dfca2a28094fb0c0c27fac2422",
+    "first_name": "Miri",
+    "gender": "Female",
+    "last_name": "Sundrel"
+  },
+  {
+    "age": 26,
+    "fingerprint": "75bcde666676428d22aab6f68191ab7aa9fe62b79c979bedb0b65b99b24bcae7",
+    "first_name": "Amira",
+    "gender": "Female",
+    "last_name": "Sallen"
+  }
+]</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>GET /api/passenger/search</h3>
+                    <p>Search passengers by first or last name.</p>
+                    <strong>Query Parameters:</strong>
+                    <table>
+                        <thead>
+                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>query</td><td>string</td><td>Yes</td><td>Keyword to search for passengers.</td></tr>
+                        </tbody>
+                    </table>
+                    <strong>Example Request:</strong>
+                    <pre>GET /api/passenger/search?query=Mira</pre>
+                    <strong>Example Response:</strong>
+                    <pre>[
+    {
+    "age": 34,
+    "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
+    "first_name": "Mira",
+    "gender": "Female",
+    "last_name": "Selvine"
+  }
+]</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>GET /api/passenger/fingerprint/&lt;fingerprint&gt;</h3>
+                    <p>Retrieve a passenger by fingerprint ID.</p>
+                    <strong>URL Parameter:</strong>
+                    <table>
+                        <thead>
+                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>fingerprint</td><td>string</td><td>Yes</td><td>Passenger fingerprint ID.</td></tr>
+                        </tbody>
+                    </table>
+                    <strong>Example Request:</strong>
+                    <pre>GET /api/passenger/fingerprint/7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb</pre>
+                    <strong>Example Response:</strong>
+                    <pre>{
+  "age": 34,
+  "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
+  "first_name": "Mira",
+  "gender": "Female",
+  "last_name": "Selvine"
+}</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>GET /api/passenger/random</h3>
+                    <p>Retrieve a random selection of passengers.</p>
+                    <strong>Query Parameters:</strong>
+                    <table>
+                        <thead>
+                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>total</td><td>integer</td><td>No</td><td>Number of random passengers to return. Defaults to 5.</td></tr>
+                        </tbody>
+                    </table>
+                    <strong>Example Request:</strong>
+                    <pre>GET /api/passenger/random?total=3</pre>
+                    <strong>Example Response:</strong>
+                    <pre>[
+  {
+    "age": 34,
+    "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
+    "first_name": "Mira",
+    "last_name": "Selvine"
+  },
+  {
+    "age": 26,
+    "fingerprint": "75bcde666676428d22aab6f68191ab7aa9fe62b79c979bedb0b65b99b24bcae7",
+    "first_name": "Amira",
+    "last_name": "Sallen"
+  },
+  {
+    "age": 33,
+    "fingerprint": "598215b5a6665f4983df4cb33a5cd5f9549884dfca2a28094fb0c0c27fac2422",
+    "first_name": "Miri",
+    "last_name": "Sundrel"
+  }
+]</pre>
+                </div>
+            </section>
+
+            <hr>
+
+            <section class="api-section" aria-labelledby="leaderboard-api-title">
+                <h2 id="leaderboard-api-title">Leaderboard API</h2>
+
+                <div class="endpoint">
+                    <h3>GET /api/leaderboard/</h3>
+                    <p>Retrieve all leaderboard entries, sorted by highest score.</p>
+                    <strong>Example Request:</strong>
+                    <pre>GET /api/leaderboard/</pre>
+                    <strong>Example Response:</strong>
+                    <pre>{
+  "leaderboard": [
+    {
+      "achievements": ["First Place", "Perfect Run", "Speed Demon"],
+      "casesSolved": 25,
+      "date": "2025-10-28",
+      "difficulty": "Expert",
+      "name": "DetectiveAce",
+      "rank": 1,
+      "score": 9800,
+      "time": "02:15"
+    },
+    {
+      "achievements": ["Second Place", "Sharpshooter"],
+      "casesSolved": 24,
+      "date": "2025-10-27",
+      "difficulty": "Expert",
+      "name": "ClueMaster",
+      "rank": 2,
+      "score": 9700,
+      "time": "02:25"
+    },
+    // ...more entries
+  ],
+  "status": "success"
+}</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>POST /api/leaderboard/</h3>
+                    <p>Add a new player entry to the leaderboard. Requires <code>name</code> and <code>score</code>. Other fields are optional.</p>
+                    <strong>JSON Body:</strong>
+                    <pre>{
+  "name": "Player1",
+  "score": 100,
+  "casesSolved": 5,
+  "difficulty": "Easy"
+}</pre>
+                    <strong>Example Response (Status 201):</strong>
+                    <pre>{
+  "status": "success",
+  "message": "Entry added"
+}</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>PUT /api/leaderboard/&lt;name&gt;</h3>
+                    <p>Update an existing leaderboard entry by player name. Only send the fields you wish to change.</p>
+                    <strong>JSON Body Example:</strong>
+                    <pre>{
+  "score": 200,
+  "casesSolved": 15,
+  "time": "04:50"
+}</pre>
+                    <strong>Example Response (Status 200):</strong>
+                    <pre>{
+  "status": "success",
+  "message": "Entry updated"
+}</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>DELETE /api/leaderboard/index/&lt;index&gt;</h3>
+                    <p>Delete a leaderboard entry by its numeric index (0-based).</p>
+                    <strong>Example Request:</strong>
+                    <pre>DELETE /api/leaderboard/index/0</pre>
+                    <strong>Example Response:</strong>
+                    <pre>{
+  "status": "success",
+  "message": "Entry removed"
+}</pre>
+                </div>
+
+                <div class="endpoint">
+                    <h3>DELETE /api/leaderboard/name/&lt;name&gt;</h3>
+                    <p>Delete a leaderboard entry by player name.</p>
+                    <strong>Example Request:</strong>
+                    <pre>DELETE /api/leaderboard/name/Alice</pre>
+                    <strong>Example Response:</strong>
+                    <pre>{
+  "status": "success",
+  "message": "Entry removed"
+}</pre>
+                </div>
+            </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            &copy; 2025 The Trail Project. All Rights Reserved. Code licensed under
+            <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a>.
+        </div>
+    </footer>
+
+</body>
+</html>
