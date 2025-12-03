@@ -1,6 +1,6 @@
 # The Trail
 
-![Version](https://img.shields.io/badge/version-0.2.0-FF8C00?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-0.3.0-FF8C00?style=for-the-badge)
 ![Python](https://img.shields.io/badge/python-backend-27496D?style=for-the-badge&logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/javascript-frontend-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white)
 ![Phaser](https://img.shields.io/badge/phaser-game_engine-1B75BB?style=for-the-badge&logo=phaser&logoColor=white)
