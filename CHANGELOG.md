@@ -6,6 +6,14 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Airport terminal to walk around, with man and woman detective sprites and stations that open the puzzles.
+
+### Changed
+
+- The game page opens straight into the terminal while the puzzles are built.
+
 ## [0.3.0] - 2025-12-03
 
 ### Added

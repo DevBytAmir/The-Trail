@@ -33,72 +33,71 @@
   - [x] Centralized configuration system (`config.py`)
 - [x] **Integrate Airport Database & API handling**
   - [x] Set up airport database
-  - [x] Implement API endpoints for airport data
-  - [x] Integrate database queries into game logic
-  - [x] Test airport data retrieval and display
+  - [x] Implement API endpoints
+  - [x] Integrate DB queries into game logic
+  - [x] Test retrieval + display
 - [x] **Website Pages**
-  - [x] `index.html`
-  - [x] `about.html`
-  - [x] `leaderboard.html`
-  - [x] `game.html` (main gameplay page)
-  - [x] `docs.html` (API documentation)
+  - [x] index, about, leaderboard, game, api
 - [x] **Leaderboard Functionality**
-  - [x] Sorting by score, time, cases solved
-  - [x] Filtering by difficulty levels
+  - [x] Sorting
+  - [x] Filters
+  - [x] UI updates
 - [x] **Phaser Game Integration**
-  - [x] Centralized loading system (`BootLoader.js`)
-  - [x] Centralized configuration (`GameConfig.js`)
-  - [x] Common helper functions (`GameUtils.js`)
+  - [x] BootLoader.js
+  - [x] GameConfig.js
+  - [x] GameUtils.js
 - [x] **Scenes Implemented**
-  - [x] `MenuScene.js` (main menu)
-  - [x] `IntroScene.js` (initial transition into the game)
-  - [x] `SelectMissionScene.js` (mission map replacement for MapScene)
+  - [x] MenuScene
+  - [x] IntroScene
+  - [x] SelectMissionScene
+  - [x] GameScene.js
 - [x] **Options / Settings**
-  - [x] Audio sliders for music and SFX implemented
+  - [x] Audio sliders
 - [x] **Game Assets**
-  - [x] Theme song playback
-  - [x] Background image integration
+  - [x] Backgrounds
+  - [x] Theme music
+  - [x] New spritesheets added
 - [x] **UI / CSS**
-  - [x] Basic styling and layout for containers
-  - [x] Consistent visual design across implemented pages
+  - [x] Containers styled
+  - [x] Consistent UI
 
 ### To Do
-- [ ] **Implement full gameplay logic in `GameScene.js`**
-  - [ ] Player movement and controls
-  - [ ] Game rules and objectives
-  - [ ] Scoring system and progress tracking
-  - [ ] Audio and visual feedback for actions
-- [ ] **Complete level selection in `SelectMissionScene.js`**
-  - [x] Display available levels
-  - [ ] Highlight unlocked/locked levels
-  - [ ] Transition to selected level
-- [ ] **Complete `OptionsScene.js` functionality**
-  - [ ] Controls configuration
+- [ ] **GameScene.js Final Polish**
+  - [ ] Core objectives
+  - [ ] Scoring + progress
+  - [ ] Final audio/visual feedback
+- [ ] **SelectMissionScene Enhancements**
+  - [ ] Locked/unlocked indicators
+  - [ ] Mission transition
+- [ ] **OptionsScene.js**
+  - [ ] Control rebinding
   - [ ] Gameplay settings
-  - [ ] UI polish and responsiveness
-- [ ] **Implement `ShopScene.js` and inventory mechanics**
-  - [ ] Display items for purchase
-  - [ ] Handle currency and inventory updates
-  - [ ] Purchase feedback (animations/sounds)
-- [ ] **Implement `SupportScene.js` content**
-  - [ ] Help / FAQ section
-  - [ ] Contact links or feedback mechanism
-- [ ] **Implement puzzles `Puzzle1.js` - `Puzzle6.js`**
-  - [ ] Individual puzzle logic
-  - [ ] Integrate puzzles into gameplay flow
-  - [ ] Puzzle-specific UI and feedback
-- [ ] **Further optimize UI/UX across all scenes**
-  - [ ] Consistent visual design
-  - [ ] Responsive layouts for multiple resolutions
-  - [ ] Smooth animations and transitions
-- [ ] **Test game flow, audio, and interactions**
-  - [ ] Functional testing of all scenes
-  - [ ] Audio volume and playback checks
-  - [ ] Interaction testing (buttons, sliders, puzzles)
-- [ ] **Deploy and document final release**
-  - [ ] Final version release notes
-  - [ ] Hosting and deployment setup
-  - [ ] Update README and changelog
+  - [ ] UI polish
+- [ ] **ShopScene.js**
+  - [ ] Item UI
+  - [ ] Currency & inventory
+  - [ ] Purchase animations/SFX
+- [ ] **SupportScene.js**
+  - [ ] Credits
+  - [ ] FAQ
+  - [ ] Contact links
+- [ ] **Finalize Puzzle Logic (1–8)**
+  - [ ] Replace placeholder logic
+  - [ ] Add final UI
+  - [ ] Return-to-game flow
+- [ ] **UI/UX Optimization**
+  - [ ] Animation polish
+  - [ ] Responsive scaling
+  - [ ] Feedback improvements
+- [ ] **Testing**
+  - [ ] Game flow
+  - [ ] Puzzle validation
+  - [ ] Audio balancing
+  - [ ] Interaction testing
+- [ ] **Deployment**
+  - [ ] Release notes
+  - [ ] Hosting setup
+  - [ ] README + changelog sync
 
 ## Usage
 

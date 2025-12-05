@@ -65,12 +65,13 @@ const GameConfig = {
             P3: 'Puzzle3',
             P4: 'Puzzle4',
             P5: 'Puzzle5',
-            P6: 'Puzzle6'
+            P6: 'Puzzle6',
         },
         START_SCENE: (() => {
             try {
                 const path = window?.location?.pathname ?? '';
-                return path.includes('/game') ? 'MenuScene' : 'IntroScene';
+                //return path.includes('/game') ? 'MenuScene' : 'IntroScene';
+                return path.includes('/game') ? 'GameScene' : 'IntroScene';
             } catch {
                 console.warn('[GameConfig] Failed to determine START_SCENE, defaulting to IntroScene', err);
                 return 'IntroScene';
@@ -88,7 +89,18 @@ const GameConfig = {
         },
         IMAGES: {
             MENU_BACKGROUND: { key: 'bg_menu', file: '/static/assets/images/backgrounds/menu.png' },
-            WORLD_MAP: { key: 'world_map', file: 'static/assets/images/maps/world_map.png' }
+            WORLD_MAP: { key: 'world_map', file: 'static/assets/images/maps/world_map.png' },
+            GAME_BACKGROUND: { key: 'bg_game', file: '/static/assets/images/backgrounds/game.png' },
+            SPRITES: {
+                WOMAN: {
+                    WALK: { key: 'woman-walk', file: '/static/assets/images/sprites/woman.png' },
+                    IDLE: { key: 'woman-idle', file: '/static/assets/images/sprites/woman-idle.png' }
+                },
+                MAN: {
+                    WALK: { key: 'man-walk', file: '/static/assets/images/sprites/man.png' },
+                    IDLE: { key: 'man-idle', file: '/static/assets/images/sprites/man-idle.png' }
+                }
+            }
         },
         FONT: {
             PRIMARY: 'Arial, Verdana, sans-serif'
