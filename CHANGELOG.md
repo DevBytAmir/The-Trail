@@ -10,6 +10,7 @@ All notable changes to The Trail are listed here. The format follows
 
 - Airport terminal to walk around, with man and woman detective sprites and stations that open the puzzles.
 - Puzzle 1: put the CCTV stills of a passenger in the right order.
+- Puzzle 2: put a torn boarding pass back together.
 
 ### Changed
 
