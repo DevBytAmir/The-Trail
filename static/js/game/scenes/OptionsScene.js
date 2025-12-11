@@ -25,6 +25,7 @@ class OptionsScene extends Phaser.Scene {
         this.contentContainer = null;
         this.tabTexts = {};
         this.overlay = null;
+        this.isListeningForKey = false;
         GameUtils.logger.debug(`[OptionsScene] Scene constructed: ${GameConfig.SCENES.MENU}`);
     }
 
@@ -84,7 +85,10 @@ class OptionsScene extends Phaser.Scene {
             arrowSize,
             arrowSize,
             '←',
-            () => { this.scene.stop(); },
+            () => {
+                this.scene.stop();
+                this.input.keyboard.removeAllListeners('keydown');
+            },
             {
                 fontFamily: A.FONT.PRIMARY,
                 fontSize: `${Math.floor(height * GameConfig.SIZES.BUTTON_FONT_RATIO)}px`,
@@ -210,6 +214,10 @@ class OptionsScene extends Phaser.Scene {
 
         if (name === 'Audio') {
             this.createAudioTab(this.contentContainer, panelWidth, panelHeight);
+        } else if (name === 'Controls') {
+            this.createControlsTab(this.contentContainer, panelWidth, panelHeight);
+        } else if (name === 'Account') {
+            this.createAccountTab(this.contentContainer, panelWidth, panelHeight);
         } else {
             const text = this.add.text(panelWidth / 2, panelHeight / 2,
                 `${name} settings coming soon!\n\nThank you for your patience.`,
@@ -288,6 +296,378 @@ class OptionsScene extends Phaser.Scene {
         });
         container.add(sfxSlider.container);
         this.sfxBar = sfxSlider;
+    }
+
+    /**
+     * Creates the Controls tab UI with individual key remapping and resets.
+     */
+    createControlsTab(container, width, height) {
+        if (!GameState.controls) GameState.controls = {};
+
+        const setDefault = (key, keyCode) => {
+            if (typeof GameState.controls[key] === 'undefined') {
+                GameState.controls[key] = keyCode;
+            }
+        };
+
+        const defaults = {
+            up: Phaser.Input.Keyboard.KeyCodes.W,
+            down: Phaser.Input.Keyboard.KeyCodes.S,
+            left: Phaser.Input.Keyboard.KeyCodes.A,
+            right: Phaser.Input.Keyboard.KeyCodes.D,
+            interact: Phaser.Input.Keyboard.KeyCodes.E,
+            inventory: Phaser.Input.Keyboard.KeyCodes.I,
+            leave: Phaser.Input.Keyboard.KeyCodes.Q
+        };
+
+        Object.keys(defaults).forEach(k => setDefault(k, defaults[k]));
+
+        const actions = [
+            { label: 'Move Up', key: 'up', defaultKey: defaults.up },
+            { label: 'Move Down', key: 'down', defaultKey: defaults.down },
+            { label: 'Move Left', key: 'left', defaultKey: defaults.left },
+            { label: 'Move Right', key: 'right', defaultKey: defaults.right },
+            { label: 'Interact', key: 'interact', defaultKey: defaults.interact },
+            { label: 'Inventory', key: 'inventory', defaultKey: defaults.inventory },
+            { label: 'Leave Puzzle', key: 'leave', defaultKey: defaults.leave }
+        ];
+
+        let yPos = 30;
+        const rowHeight = 65;
+
+        actions.forEach(action => {
+            this.createKeybindRow(container, 40, yPos, width, action.label, action.key, action.defaultKey);
+            yPos += rowHeight;
+        });
+    }
+
+    /**
+     * Creates a single row for remapping a specific key.
+     */
+    createKeybindRow(container, x, y, width, labelText, stateKey, defaultKeyCode) {
+        const P = GameConfig.PALETTE;
+        const label = this.add.text(x, y + 15, labelText, {
+            fontFamily: GameConfig.ASSETS.FONT.PRIMARY, fontSize: '22px', color: P.TEXT.PRIMARY, fontWeight: '700'
+        }).setOrigin(0, 0.5);
+
+        const btnWidth = 120;
+        const btnHeight = 50;
+        const resetBtnSize = 50;
+        const gap = 15;
+        const mainBtnX = width - btnWidth - 40;
+        const resetBtnX = mainBtnX - resetBtnSize - gap;
+
+        // Main Key Button
+        const mainBg = this.add.graphics();
+        const mainText = this.add.text(mainBtnX + btnWidth / 2, y + 15, '', {
+            fontFamily: GameConfig.ASSETS.FONT.PRIMARY, fontSize: '20px', fontWeight: '900', color: P.TEXT.PRIMARY
+        }).setOrigin(0.5);
+
+        const drawMainButton = (isListening) => {
+            mainBg.clear();
+            if (isListening) {
+                mainBg.fillStyle(0xFFD700, 1);
+                mainBg.lineStyle(3, 0xFFFFFF, 1);
+                mainText.setColor('#000000').setText("???");
+            } else {
+                mainBg.fillStyle(P.INTERNAL_HIGHLIGHT, 0.5);
+                mainBg.lineStyle(2, P.ACCENTS.SECONDARY, 1);
+                mainText.setColor(P.TEXT.PRIMARY).setText(this.formatKeyName(GameState.controls[stateKey]));
+            }
+            mainBg.fillRoundedRect(mainBtnX, y - 10, btnWidth, btnHeight, 10);
+            mainBg.strokeRoundedRect(mainBtnX, y - 10, btnWidth, btnHeight, 10);
+        };
+        drawMainButton(false);
+
+        mainBg.setInteractive(new Phaser.Geom.Rectangle(mainBtnX, y - 10, btnWidth, btnHeight), Phaser.Geom.Rectangle.Contains)
+            .on('pointerdown', () => {
+                if (this.isListeningForKey) return;
+                this.isListeningForKey = true;
+                drawMainButton(true);
+
+                const inputHandler = (event) => {
+                    GameState.controls[stateKey] = event.keyCode;
+                    this.isListeningForKey = false;
+                    drawMainButton(false);
+                };
+                this.input.keyboard.once('keydown', inputHandler);
+            })
+            .on('pointerover', () => { if (!this.isListeningForKey) mainBg.alpha = 0.8; })
+            .on('pointerout', () => { if (!this.isListeningForKey) mainBg.alpha = 1; });
+
+        // Reset Button
+        const resetBg = this.add.graphics();
+        const resetText = this.add.text(resetBtnX + resetBtnSize / 2, y + 15, '↺', {
+            fontFamily: GameConfig.ASSETS.FONT.PRIMARY, fontSize: '28px', fontWeight: '900', color: P.TEXT.PRIMARY
+        }).setOrigin(0.5);
+
+        const drawResetButton = () => {
+            resetBg.clear();
+            resetBg.fillStyle(P.BACKGROUND.CONTAINER, 1);
+            resetBg.lineStyle(2, P.ACCENTS.SECONDARY, 0.8);
+            resetBg.fillRoundedRect(resetBtnX, y - 10, resetBtnSize, btnHeight, 10);
+            resetBg.strokeRoundedRect(resetBtnX, y - 10, resetBtnSize, btnHeight, 10);
+        };
+        drawResetButton();
+
+        resetBg.setInteractive(new Phaser.Geom.Rectangle(resetBtnX, y - 10, resetBtnSize, btnHeight), Phaser.Geom.Rectangle.Contains)
+            .on('pointerdown', () => {
+                if (this.isListeningForKey) return;
+                GameState.controls[stateKey] = defaultKeyCode;
+                this.tweens.add({ targets: [resetBg, resetText], alpha: 0.5, duration: 50, yoyo: true });
+                drawMainButton(false);
+            })
+            .on('pointerover', () => resetBg.alpha = 0.8)
+            .on('pointerout', () => resetBg.alpha = 1);
+
+        container.add([label, mainBg, mainText, resetBg, resetText]);
+    }
+
+    /**
+     * Creates the Account tab with username display and update input, and control buttons.
+     * Uses Hit Zones for reliable interaction.
+     */
+    createAccountTab(container, width, height) {
+        const P = GameConfig.PALETTE;
+        const A = GameConfig.ASSETS;
+
+        if (!GameState.username) GameState.username = "Player1";
+
+        let currentInputText = "";
+        let isTyping = false;
+
+        // --- 1. Current Username Display ---
+        const labelText = this.add.text(40, 40, 'Account Details', {
+            fontFamily: A.FONT.PRIMARY, fontSize: '28px', color: P.TEXT.TITLE, fontWeight: '900'
+        });
+
+        const currentNameLabel = this.add.text(40, 90, `Current Username:`, {
+            fontFamily: A.FONT.PRIMARY, fontSize: '20px', color: P.TEXT.PRIMARY
+        });
+
+        const currentNameValue = this.add.text(width - 40, 90, GameState.username, {
+            fontFamily: A.FONT.PRIMARY, fontSize: '22px', color: '#FFFFFF', fontWeight: 'bold' // <--- MODIFICATION 1: Set to white
+        }).setOrigin(1, 0);
+
+        // --- 2. Input Section UI ---
+        const inputY = 160;
+        const boxHeight = 50;
+        const buttonWidth = 120;
+        const boxWidth = width - buttonWidth - 100;
+        const btnX = 40 + boxWidth + 20;
+
+        // Visual Background for Input
+        const inputBox = this.add.graphics();
+        const drawInputBox = (focused) => {
+            inputBox.clear();
+            inputBox.fillStyle(focused ? 0xFFFFFF : P.INTERNAL_HIGHLIGHT, focused ? 1 : 0.5);
+            inputBox.lineStyle(2, focused ? P.ACCENTS.PRIMARY : P.ACCENTS.SECONDARY, 1);
+            inputBox.fillRoundedRect(40, inputY, boxWidth, boxHeight, 8);
+            inputBox.strokeRoundedRect(40, inputY, boxWidth, boxHeight, 8);
+        };
+        drawInputBox(false);
+
+        // Input Text Object
+        const inputTextObj = this.add.text(50, inputY + 12, 'Click to type new name...', {
+            fontFamily: A.FONT.PRIMARY, fontSize: '20px', color: '#888888'
+        });
+
+        // *** INTERACTIVE ZONE (Fix) ***
+        const inputZone = this.add.zone(40, inputY, boxWidth, boxHeight).setOrigin(0).setInteractive();
+
+        // --- 3. Update Button ---
+        const btnBg = this.add.graphics();
+        const btnText = this.add.text(btnX + buttonWidth/2, inputY + boxHeight/2, 'UPDATE', {
+            fontFamily: A.FONT.PRIMARY, fontSize: '18px', fontWeight: 'bold', color: P.TEXT.PRIMARY
+        }).setOrigin(0.5);
+
+        // Interactive Zone for Button
+        const btnZone = this.add.zone(btnX, inputY, buttonWidth, boxHeight).setOrigin(0).setInteractive();
+
+        const drawButton = (state) => {
+            btnBg.clear();
+            const color = state === 'hover' ? P.ACCENTS.PRIMARY : P.BACKGROUND.CONTAINER;
+            btnBg.fillStyle(color, 1);
+            btnBg.lineStyle(2, P.ACCENTS.SECONDARY, 1);
+            btnBg.fillRoundedRect(btnX, inputY, buttonWidth, boxHeight, 8);
+            btnBg.strokeRoundedRect(btnX, inputY, buttonWidth, boxHeight, 8);
+            btnText.setColor(state === 'hover' ? '#000000' : P.TEXT.PRIMARY);
+        };
+        drawButton('idle');
+
+        // --- 4. Logic & Interaction (Username Update) ---
+
+        // CLICK INPUT ZONE
+        inputZone.on('pointerdown', () => {
+            isTyping = true;
+            drawInputBox(true);
+            inputTextObj.setColor('#000000');
+            // Show cursor immediately
+            inputTextObj.setText(currentInputText + "|");
+        });
+
+        // GLOBAL CLICK HANDLER (The "Click Outside" Fix)
+        this.input.on('pointerdown', (pointer, currentlyOver) => {
+            // Check if we clicked the input, the button, or one of the new buttons below
+            const isClickingAccountUI = currentlyOver.includes(inputZone) || currentlyOver.includes(btnZone) ||
+                                       currentlyOver.some(item => item.name === 'deleteButtonZone' || item.name === 'resetButtonZone');
+
+            if (isClickingAccountUI) {
+                return;
+            }
+
+            // Otherwise, we clicked outside -> Close the input
+            if (isTyping) {
+                isTyping = false;
+                drawInputBox(false);
+
+                if (currentInputText === "") {
+                    inputTextObj.setText("Click to type new name...");
+                    inputTextObj.setColor('#888888');
+                } else {
+                    inputTextObj.setColor(P.TEXT.PRIMARY);
+                    inputTextObj.setText(currentInputText); // Remove cursor
+                }
+            }
+        });
+
+        // KEYBOARD TYPING
+        this.input.keyboard.on('keydown', (event) => {
+            if (!isTyping) return;
+
+            // Stop other game actions (like moving)
+            event.stopImmediatePropagation();
+
+            if (event.key === 'Backspace') {
+                if (currentInputText.length > 0) {
+                    currentInputText = currentInputText.slice(0, -1);
+                }
+            } else if (event.key.length === 1 && currentInputText.length < 15) {
+                if (/^[a-zA-Z0-9 _-]$/.test(event.key)) {
+                    currentInputText += event.key;
+                }
+            }
+            inputTextObj.setText(currentInputText + "|");
+        });
+
+        // BUTTON INTERACTION (Update)
+        btnZone.on('pointerover', () => drawButton('hover'));
+        btnZone.on('pointerout', () => drawButton('idle'));
+        btnZone.on('pointerdown', () => {
+            if (currentInputText.trim().length > 0) {
+                // Update State
+                GameState.username = currentInputText.trim();
+                currentNameValue.setText(GameState.username);
+
+                // Reset UI
+                currentInputText = "";
+                inputTextObj.setText("Saved!");
+                inputTextObj.setColor(P.ACCENTS.PRIMARY);
+                isTyping = false;
+                drawInputBox(false);
+
+                this.time.delayedCall(1500, () => {
+                    if (!isTyping && currentInputText === "") {
+                        inputTextObj.setText("Click to type new name...");
+                        inputTextObj.setColor('#888888');
+                    }
+                });
+
+                GameUtils.logger.info(`[Options] Username updated to: ${GameState.username}`);
+            }
+        });
+
+        // --- 5. Account Management Buttons (New) ---
+
+        const buttonY = height - 120; // Position at the bottom of the panel
+        const btnH = 60;
+        const btnW = (width - 140) / 2; // Split width minus padding
+        const btnPad = 20;
+        const btn1X = 40;
+        const btn2X = btn1X + btnW + btnPad;
+
+        // Reset Progress Button (Left)
+        const resetButton = GameUtils.createButton(
+            this,
+            btn1X + btnW / 2,
+            buttonY,
+            btnW,
+            btnH,
+            'RESET PROGRESS',
+            () => this.resetProgressConfirm(), // <--- Action placeholder
+            {
+                fontFamily: A.FONT.PRIMARY,
+                fontSize: '20px',
+                textColor: P.TEXT.PRIMARY,
+                fillColor: P.BACKGROUND.CONTAINER,
+                borderColor: 0xEEAA44, // Orange/Warning color
+                borderWidth: 3,
+                radius: 10,
+                hoverScale: 1.05,
+                downScale: 0.95
+            }
+        ).setName('resetButtonZone');
+
+        // Delete Account Button (Right)
+        const deleteButton = GameUtils.createButton(
+            this,
+            btn2X + btnW / 2,
+            buttonY,
+            btnW,
+            btnH,
+            'DELETE ACCOUNT',
+            () => this.deleteAccountConfirm(), // <--- Action placeholder
+            {
+                fontFamily: A.FONT.PRIMARY,
+                fontSize: '20px',
+                textColor: P.TEXT.PRIMARY,
+                fillColor: P.BACKGROUND.CONTAINER,
+                borderColor: 0xCC3333, // Red/Danger color
+                borderWidth: 3,
+                radius: 10,
+                hoverScale: 1.05,
+                downScale: 0.95
+            }
+        ).setName('deleteButtonZone');
+
+        container.add([
+            labelText, currentNameLabel, currentNameValue,
+            inputBox, inputTextObj, inputZone,
+            btnBg, btnText, btnZone,
+            resetButton, deleteButton // <--- Add new buttons
+        ]);
+    }
+
+    /**
+     * Placeholder function for the Reset Progress confirmation/logic.
+     */
+    resetProgressConfirm() {
+        GameUtils.logger.warn('[Options] Reset Progress button clicked. Implement confirmation dialog and logic here.');
+        // Example: this.scene.run(GameConfig.SCENES.CONFIRM_DIALOG, { action: 'reset' });
+    }
+
+    /**
+     * Placeholder function for the Delete Account confirmation/logic.
+     */
+    deleteAccountConfirm() {
+        GameUtils.logger.error('[Options] Delete Account button clicked. Implement confirmation dialog and logic here.');
+        // Example: this.scene.run(GameConfig.SCENES.CONFIRM_DIALOG, { action: 'delete' });
+    }
+
+    /**
+     * Helper to convert Phaser KeyCode integers to readable strings.
+     */
+    formatKeyName(keyCode) {
+        if (keyCode === Phaser.Input.Keyboard.KeyCodes.UP) return "UP";
+        if (keyCode === Phaser.Input.Keyboard.KeyCodes.DOWN) return "DOWN";
+        if (keyCode === Phaser.Input.Keyboard.KeyCodes.LEFT) return "LEFT";
+        if (keyCode === Phaser.Input.Keyboard.KeyCodes.RIGHT) return "RIGHT";
+        if (keyCode === Phaser.Input.Keyboard.KeyCodes.SPACE) return "SPACE";
+        if (keyCode === Phaser.Input.Keyboard.KeyCodes.SHIFT) return "SHIFT";
+        if (keyCode === Phaser.Input.Keyboard.KeyCodes.ENTER) return "ENTER";
+
+        const char = String.fromCharCode(keyCode);
+        return char ? char.toUpperCase() : `KEY ${keyCode}`;
     }
 }
 

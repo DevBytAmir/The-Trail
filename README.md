@@ -56,6 +56,7 @@
   - [x] Integrated into mission flow
 - [x] **Options / Settings**
   - [x] Audio sliders
+  - [x] GameScene options menu
 - [x] **Game Assets**
   - [x] Backgrounds
   - [x] Theme music
