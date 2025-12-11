@@ -15,6 +15,7 @@ All notable changes to The Trail are listed here. The format follows
 - Puzzle 4: compare the passengers in the queue with the database records.
 - Puzzle 5: lift prints with UV light, powder and tape.
 - Puzzle 6: match the lifted prints against the passenger database.
+- Puzzles 7 and 8: find the crime scene seat inside the plane.
 
 ### Changed
 

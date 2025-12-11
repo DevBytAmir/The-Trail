@@ -44,6 +44,8 @@ const PUZZLE_CONFIG = [
     { key: 'Puzzle3', x: 1600, y: 400 },
     { key: 'Puzzle5', x: 400, y: 1000 },
     { key: 'Puzzle6', x: 1000, y: 1000 },
+    { key: 'Puzzle7', x: 1600, y: 1000 },
+    { key: 'Puzzle8', x: 1000, y: 1600 }
 ];
 
 /**

@@ -45,6 +45,8 @@ const GameConfig = {
         'js/game/scenes/puzzles/Puzzle4.js',
         'js/game/scenes/puzzles/Puzzle5.js',
         'js/game/scenes/puzzles/Puzzle6.js',
+        'js/game/scenes/puzzles/Puzzle7.js',
+        'js/game/scenes/puzzles/Puzzle8.js'
     ],
 
     /**
@@ -66,6 +68,8 @@ const GameConfig = {
             P4: 'Puzzle4',
             P5: 'Puzzle5',
             P6: 'Puzzle6',
+            P7: 'Puzzle7',
+            P8: 'Puzzle8'
         },
         START_SCENE: (() => {
             try {

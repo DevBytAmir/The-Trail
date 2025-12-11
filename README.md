@@ -51,6 +51,9 @@
   - [x] IntroScene
   - [x] SelectMissionScene
   - [x] GameScene.js
+- [x] **Puzzles**
+  - [x] Rough implementation for Puzzle1–Puzzle8
+  - [x] Integrated into mission flow
 - [x] **Options / Settings**
   - [x] Audio sliders
 - [x] **Game Assets**
