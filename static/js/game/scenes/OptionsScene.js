@@ -117,7 +117,7 @@ class OptionsScene extends Phaser.Scene {
      */
     createTabs(overlay, overlayWidth, overlayHeight) {
         const P = GameConfig.PALETTE;
-        const tabNames = ['Audio', 'Controls', 'Gameplay'];
+        const tabNames = ['Audio', 'Controls', 'Account'];
         const tabWidth = overlayWidth * 0.18;
         const tabHeight = 60;
         const spacingY = 15;
@@ -302,14 +302,6 @@ class OptionsScene extends Phaser.Scene {
      * Creates the Controls tab UI with individual key remapping and resets.
      */
     createControlsTab(container, width, height) {
-        if (!GameState.controls) GameState.controls = {};
-
-        const setDefault = (key, keyCode) => {
-            if (typeof GameState.controls[key] === 'undefined') {
-                GameState.controls[key] = keyCode;
-            }
-        };
-
         const defaults = {
             up: Phaser.Input.Keyboard.KeyCodes.W,
             down: Phaser.Input.Keyboard.KeyCodes.S,
@@ -320,7 +312,8 @@ class OptionsScene extends Phaser.Scene {
             leave: Phaser.Input.Keyboard.KeyCodes.Q
         };
 
-        Object.keys(defaults).forEach(k => setDefault(k, defaults[k]));
+        if (!GameState.controls) GameState.controls = { ...defaults, ...GameState.controls };
+        else GameState.controls = { ...defaults, ...GameState.controls };
 
         const actions = [
             { label: 'Move Up', key: 'up', defaultKey: defaults.up },
@@ -328,7 +321,6 @@ class OptionsScene extends Phaser.Scene {
             { label: 'Move Left', key: 'left', defaultKey: defaults.left },
             { label: 'Move Right', key: 'right', defaultKey: defaults.right },
             { label: 'Interact', key: 'interact', defaultKey: defaults.interact },
-            { label: 'Inventory', key: 'inventory', defaultKey: defaults.inventory },
             { label: 'Leave Puzzle', key: 'leave', defaultKey: defaults.leave }
         ];
 
@@ -357,7 +349,6 @@ class OptionsScene extends Phaser.Scene {
         const mainBtnX = width - btnWidth - 40;
         const resetBtnX = mainBtnX - resetBtnSize - gap;
 
-        // Main Key Button
         const mainBg = this.add.graphics();
         const mainText = this.add.text(mainBtnX + btnWidth / 2, y + 15, '', {
             fontFamily: GameConfig.ASSETS.FONT.PRIMARY, fontSize: '20px', fontWeight: '900', color: P.TEXT.PRIMARY
@@ -395,7 +386,6 @@ class OptionsScene extends Phaser.Scene {
             .on('pointerover', () => { if (!this.isListeningForKey) mainBg.alpha = 0.8; })
             .on('pointerout', () => { if (!this.isListeningForKey) mainBg.alpha = 1; });
 
-        // Reset Button
         const resetBg = this.add.graphics();
         const resetText = this.add.text(resetBtnX + resetBtnSize / 2, y + 15, '↺', {
             fontFamily: GameConfig.ASSETS.FONT.PRIMARY, fontSize: '28px', fontWeight: '900', color: P.TEXT.PRIMARY
@@ -436,7 +426,6 @@ class OptionsScene extends Phaser.Scene {
         let currentInputText = "";
         let isTyping = false;
 
-        // --- 1. Current Username Display ---
         const labelText = this.add.text(40, 40, 'Account Details', {
             fontFamily: A.FONT.PRIMARY, fontSize: '28px', color: P.TEXT.TITLE, fontWeight: '900'
         });
@@ -446,17 +435,15 @@ class OptionsScene extends Phaser.Scene {
         });
 
         const currentNameValue = this.add.text(width - 40, 90, GameState.username, {
-            fontFamily: A.FONT.PRIMARY, fontSize: '22px', color: '#FFFFFF', fontWeight: 'bold' // <--- MODIFICATION 1: Set to white
+            fontFamily: A.FONT.PRIMARY, fontSize: '22px', color: '#FFFFFF', fontWeight: 'bold'
         }).setOrigin(1, 0);
 
-        // --- 2. Input Section UI ---
         const inputY = 160;
         const boxHeight = 50;
         const buttonWidth = 120;
         const boxWidth = width - buttonWidth - 100;
         const btnX = 40 + boxWidth + 20;
 
-        // Visual Background for Input
         const inputBox = this.add.graphics();
         const drawInputBox = (focused) => {
             inputBox.clear();
@@ -467,21 +454,17 @@ class OptionsScene extends Phaser.Scene {
         };
         drawInputBox(false);
 
-        // Input Text Object
         const inputTextObj = this.add.text(50, inputY + 12, 'Click to type new name...', {
             fontFamily: A.FONT.PRIMARY, fontSize: '20px', color: '#888888'
         });
 
-        // *** INTERACTIVE ZONE (Fix) ***
         const inputZone = this.add.zone(40, inputY, boxWidth, boxHeight).setOrigin(0).setInteractive();
 
-        // --- 3. Update Button ---
         const btnBg = this.add.graphics();
         const btnText = this.add.text(btnX + buttonWidth/2, inputY + boxHeight/2, 'UPDATE', {
             fontFamily: A.FONT.PRIMARY, fontSize: '18px', fontWeight: 'bold', color: P.TEXT.PRIMARY
         }).setOrigin(0.5);
 
-        // Interactive Zone for Button
         const btnZone = this.add.zone(btnX, inputY, buttonWidth, boxHeight).setOrigin(0).setInteractive();
 
         const drawButton = (state) => {
@@ -495,20 +478,14 @@ class OptionsScene extends Phaser.Scene {
         };
         drawButton('idle');
 
-        // --- 4. Logic & Interaction (Username Update) ---
-
-        // CLICK INPUT ZONE
         inputZone.on('pointerdown', () => {
             isTyping = true;
             drawInputBox(true);
             inputTextObj.setColor('#000000');
-            // Show cursor immediately
             inputTextObj.setText(currentInputText + "|");
         });
 
-        // GLOBAL CLICK HANDLER (The "Click Outside" Fix)
         this.input.on('pointerdown', (pointer, currentlyOver) => {
-            // Check if we clicked the input, the button, or one of the new buttons below
             const isClickingAccountUI = currentlyOver.includes(inputZone) || currentlyOver.includes(btnZone) ||
                                        currentlyOver.some(item => item.name === 'deleteButtonZone' || item.name === 'resetButtonZone');
 
@@ -516,7 +493,6 @@ class OptionsScene extends Phaser.Scene {
                 return;
             }
 
-            // Otherwise, we clicked outside -> Close the input
             if (isTyping) {
                 isTyping = false;
                 drawInputBox(false);
@@ -526,16 +502,14 @@ class OptionsScene extends Phaser.Scene {
                     inputTextObj.setColor('#888888');
                 } else {
                     inputTextObj.setColor(P.TEXT.PRIMARY);
-                    inputTextObj.setText(currentInputText); // Remove cursor
+                    inputTextObj.setText(currentInputText);
                 }
             }
         });
 
-        // KEYBOARD TYPING
         this.input.keyboard.on('keydown', (event) => {
             if (!isTyping) return;
 
-            // Stop other game actions (like moving)
             event.stopImmediatePropagation();
 
             if (event.key === 'Backspace') {
@@ -550,16 +524,13 @@ class OptionsScene extends Phaser.Scene {
             inputTextObj.setText(currentInputText + "|");
         });
 
-        // BUTTON INTERACTION (Update)
         btnZone.on('pointerover', () => drawButton('hover'));
         btnZone.on('pointerout', () => drawButton('idle'));
         btnZone.on('pointerdown', () => {
             if (currentInputText.trim().length > 0) {
-                // Update State
                 GameState.username = currentInputText.trim();
                 currentNameValue.setText(GameState.username);
 
-                // Reset UI
                 currentInputText = "";
                 inputTextObj.setText("Saved!");
                 inputTextObj.setColor(P.ACCENTS.PRIMARY);
@@ -577,16 +548,13 @@ class OptionsScene extends Phaser.Scene {
             }
         });
 
-        // --- 5. Account Management Buttons (New) ---
-
-        const buttonY = height - 120; // Position at the bottom of the panel
+        const buttonY = height - 120;
         const btnH = 60;
-        const btnW = (width - 140) / 2; // Split width minus padding
+        const btnW = (width - 140) / 2;
         const btnPad = 20;
         const btn1X = 40;
         const btn2X = btn1X + btnW + btnPad;
 
-        // Reset Progress Button (Left)
         const resetButton = GameUtils.createButton(
             this,
             btn1X + btnW / 2,
@@ -594,13 +562,13 @@ class OptionsScene extends Phaser.Scene {
             btnW,
             btnH,
             'RESET PROGRESS',
-            () => this.resetProgressConfirm(), // <--- Action placeholder
+            () => this.resetProgressConfirm(),
             {
                 fontFamily: A.FONT.PRIMARY,
                 fontSize: '20px',
                 textColor: P.TEXT.PRIMARY,
                 fillColor: P.BACKGROUND.CONTAINER,
-                borderColor: 0xEEAA44, // Orange/Warning color
+                borderColor: 0xEEAA44,
                 borderWidth: 3,
                 radius: 10,
                 hoverScale: 1.05,
@@ -608,7 +576,6 @@ class OptionsScene extends Phaser.Scene {
             }
         ).setName('resetButtonZone');
 
-        // Delete Account Button (Right)
         const deleteButton = GameUtils.createButton(
             this,
             btn2X + btnW / 2,
@@ -616,13 +583,13 @@ class OptionsScene extends Phaser.Scene {
             btnW,
             btnH,
             'DELETE ACCOUNT',
-            () => this.deleteAccountConfirm(), // <--- Action placeholder
+            () => this.deleteAccountConfirm(),
             {
                 fontFamily: A.FONT.PRIMARY,
                 fontSize: '20px',
                 textColor: P.TEXT.PRIMARY,
                 fillColor: P.BACKGROUND.CONTAINER,
-                borderColor: 0xCC3333, // Red/Danger color
+                borderColor: 0xCC3333,
                 borderWidth: 3,
                 radius: 10,
                 hoverScale: 1.05,
@@ -634,7 +601,7 @@ class OptionsScene extends Phaser.Scene {
             labelText, currentNameLabel, currentNameValue,
             inputBox, inputTextObj, inputZone,
             btnBg, btnText, btnZone,
-            resetButton, deleteButton // <--- Add new buttons
+            resetButton, deleteButton
         ]);
     }
 
@@ -643,7 +610,6 @@ class OptionsScene extends Phaser.Scene {
      */
     resetProgressConfirm() {
         GameUtils.logger.warn('[Options] Reset Progress button clicked. Implement confirmation dialog and logic here.');
-        // Example: this.scene.run(GameConfig.SCENES.CONFIRM_DIALOG, { action: 'reset' });
     }
 
     /**
@@ -651,7 +617,6 @@ class OptionsScene extends Phaser.Scene {
      */
     deleteAccountConfirm() {
         GameUtils.logger.error('[Options] Delete Account button clicked. Implement confirmation dialog and logic here.');
-        // Example: this.scene.run(GameConfig.SCENES.CONFIRM_DIALOG, { action: 'delete' });
     }
 
     /**

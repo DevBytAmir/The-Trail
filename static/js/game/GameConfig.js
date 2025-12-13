@@ -311,7 +311,13 @@ const GameConfig = {
 let GameState = {
     musicVolume: 0.5,
     sfxVolume: 0.8,
-    currentScore: 0,
-    playerInventory: [],
+    controls: {
+        up: Phaser.Input.Keyboard.KeyCodes.W,
+        down: Phaser.Input.Keyboard.KeyCodes.S,
+        left: Phaser.Input.Keyboard.KeyCodes.A,
+        right: Phaser.Input.Keyboard.KeyCodes.D,
+        interact: Phaser.Input.Keyboard.KeyCodes.E,
+        leave: Phaser.Input.Keyboard.KeyCodes.Q
+    },
     isMusicPlaying: false,
 };

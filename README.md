@@ -57,8 +57,9 @@
   - [x] Rough implementation for Puzzle1–Puzzle8
   - [x] Integrated into mission flow
 - [x] **Options / Settings**
+  - [x] Control settings added
+  - [x] Account settings added
   - [x] Audio sliders
-  - [x] GameScene options menu
 - [x] **Game Assets**
   - [x] Backgrounds
   - [x] Theme music
