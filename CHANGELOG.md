@@ -6,6 +6,15 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Session manager that fetches the airports and passengers for a case from the API and keeps them for the run.
+- Loading screen while the mission map fetches its airports.
+
+### Changed
+
+- The game finds the API on the same host it was served from.
+
 ## [0.4.0] - 2025-12-11
 
 ### Added

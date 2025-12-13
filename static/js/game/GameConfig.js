@@ -10,6 +10,7 @@
  *  - Color palette definitions
  *  - Asset keys and file paths
  *  - Mission definitions and mission-related calculations
+ *  - API
  */
 
 /**
@@ -32,13 +33,15 @@ const GameConfig = {
      */
     LOAD_SCRIPTS: [
         'js/game/GameUtils.js',
+        'js/game/SessionManager.js',
         'js/game/scenes/IntroScene.js',
         'js/game/scenes/MenuScene.js',
         'js/game/scenes/OptionsScene.js',
         'js/game/scenes/GameScene.js',
         'js/game/scenes/ShopScene.js',
-        'js/game/scenes/SelectMissionScene.js',
         'js/game/scenes/SupportScene.js',
+        'js/game/scenes/SelectMissionScene.js',
+        'js/game/scenes/LoadingScene.js',
         'js/game/scenes/puzzles/Puzzle1.js',
         'js/game/scenes/puzzles/Puzzle2.js',
         'js/game/scenes/puzzles/Puzzle3.js',
@@ -61,6 +64,7 @@ const GameConfig = {
         SHOP: 'ShopScene',
         MISSION_SELECT: 'SelectMissionScene',
         SUPPORT: 'SupportScene',
+        LOADING: 'LoadingScene',
         PUZZLES: {
             P1: 'Puzzle1',
             P2: 'Puzzle2',
@@ -240,7 +244,7 @@ const GameConfig = {
          * Fixed number of continents for API calls.
          * @type {number}
          */
-        NUMBER_OF_CONTINENTS: 7,
+        NUMBER_OF_CONTINENTS: 6,
 
         /**
          * Returns a list of all active missions.
@@ -265,6 +269,28 @@ const GameConfig = {
          */
         airportsPerContinent() {
             return Math.ceil(this.totalAirportsNeeded() / this.NUMBER_OF_CONTINENTS);
+        }
+    },
+
+     /**
+     * Automatically detected base URL for backend communication.
+     */
+    API: {
+        BASE_URL: (() => {
+            try {
+                const { protocol, host } = window.location;
+                const url = `${protocol}//${host}`;
+                console.log('%c[GameUtils] API Base URL: ' + url, 'color:#3498db;font-weight:bold;');
+                return url;
+            } catch (err) {
+                console.warn('%c[GameUtils] Failed to detect BASE_URL, using fallback', 'color:#f39c12;font-weight:bold;');
+                return 'http://localhost:5000';
+            }
+        })(),
+
+        /** Helper for constructing URLs */
+        route(endpoint) {
+            return `${this.BASE_URL}${endpoint}`;
         }
     }
 };

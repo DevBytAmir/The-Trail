@@ -46,7 +46,9 @@
   - [x] BootLoader.js
   - [x] GameConfig.js
   - [x] GameUtils.js
+  - [x] SessionManager.js
 - [x] **Scenes Implemented**
+  - [x] LoadingScene
   - [x] MenuScene
   - [x] IntroScene
   - [x] SelectMissionScene
@@ -72,7 +74,7 @@
   - [ ] Final audio/visual feedback
 - [ ] **SelectMissionScene Enhancements**
   - [ ] Locked/unlocked indicators
-  - [ ] Mission transition
+  - [x] Mission transition
 - [ ] **OptionsScene.js**
   - [ ] Control rebinding
   - [ ] Gameplay settings

@@ -13,6 +13,7 @@
  *  - `playSound`: Plays Phaser sound objects with volume management
  *  - `formatTime`: Converts seconds into "MM:SS" formatted string
  *  - `setBackgroundImage`: Adds a background image and automatically scales it using aspect-ratio.
+ *  - `fetchJSON`
  */
 class GameUtils {
     /**
@@ -345,6 +346,85 @@ class GameUtils {
         GameUtils.logger.debug(`[GameUtils] Background image set: ${key}`);
         return bg;
     }
+
+    /**
+     * Performs a fully logged, timeout-safe HTTP request returning JSON.
+     *
+     * Messages follow the exact "[GameUtils]" prefix used across the utility suite.
+     *
+     * @static
+     * @method fetchJSON
+     * @param {string} url - API endpoint.
+     * @param {Object} [options] - Fetch customization options.
+     * @param {'GET'|'POST'|'PUT'|'DELETE'|'PATCH'} [options.method='GET']
+     * @param {Object} [options.headers] - Additional request headers.
+     * @param {Object} [options.body] - JSON body (auto-stringified).
+     * @param {number} [options.timeout=8000] - Timeout in ms.
+     * @param {number} [options.retries=0] - Retry attempts before failing.
+     * @param {boolean} [options.silent=false] - Disable logging.
+     * @returns {Promise<any>} Parsed JSON response.
+     */
+    static async fetchJSON(url, options = {}) {
+        const {
+            method = 'GET',
+            headers = {},
+            body = null,
+            timeout = 8000,
+            retries = 0,
+            silent = false
+        } = options;
+
+        const attemptRequest = async (attempt) => {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+            try {
+                if (!silent) {
+                    GameUtils.logger.info(`[GameUtils] Fetch request: ${method} ${url} (Attempt ${attempt + 1}/${retries + 1})`);
+                }
+
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...headers
+                    },
+                    body: body ? JSON.stringify(body) : null,
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const json = await response.json();
+
+                if (!silent) {
+                    GameUtils.logger.debug('[GameUtils] Fetch response:', json);
+                    GameUtils.logger.info(`[GameUtils] Fetch completed: ${method} ${url}`);
+                }
+
+                return json;
+
+            } catch (err) {
+                clearTimeout(timeoutId);
+
+                GameUtils.logger.warn(`[GameUtils] Fetch attempt failed (${attempt + 1}/${retries + 1}):`, err.message);
+
+                if (attempt < retries) {
+                    return attemptRequest(attempt + 1);
+                }
+
+                GameUtils.logger.error(`[GameUtils] Fetch request failed permanently: ${method} ${url}`, err);
+                throw new Error(`[GameUtils] Fetch error: ${err.message}`);
+            }
+        };
+
+        return attemptRequest(0);
+    }
+
 }
 
 /**

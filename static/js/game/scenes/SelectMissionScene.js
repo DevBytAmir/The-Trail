@@ -268,6 +268,7 @@ class SelectMissionScene extends Phaser.Scene {
      * @async
      */
     async plotAirports() {
+        this.scene.launch(GameConfig.SCENES.LOADING, { message: "Loading airports..." });
         try {
             const airportData = await this.fetchRandomAirports();
             const missionAirports = this.selectMissions(airportData);
@@ -280,6 +281,8 @@ class SelectMissionScene extends Phaser.Scene {
             missionAirports.forEach(airport => this.createAirportMarker(airport));
         } catch (err) {
             GameUtils.logger.error('[SelectMissionScene] Failed to plot airports:', err);
+        } finally {
+            this.scene.stop(GameConfig.SCENES.LOADING);
         }
     }
 
@@ -386,23 +389,31 @@ class SelectMissionScene extends Phaser.Scene {
                 temp: weather.temperature != null ? `${weather.temperature}${weather.temperature_unit || '°C'}` : "N/A",
                 cond: weather.weather_code != null ? this.getWeatherDescription(weather.weather_code) : "Unknown",
                 wind: weather.wind_speed != null ? `${weather.wind_speed} ${weather.wind_unit || 'km/h'}` : "N/A",
-                is_day: this.isDay(weather.sunrise, weather.sunset) ? "Day" : "Night"
+                is_day: this.isDay(weather.sunrise, weather.sunset) ? "Day" : "Night",
+                sunrise: weather.sunrise || null,
+                sunset: weather.sunset || null,
+                humidity: weather.humidity || null,
+                pressure: weather.pressure || null
             };
 
-            const infoData = {
+            const fullPayload = {
+                airport: { ...airport },
                 mission: {
-                    name: airport.name,
-                    type: airport.category || 'Unknown',
-                    diff: airport.difficulty
+                    type: airport.missionType || 'Unknown',
+                    name: airport.missionName || 'Unknown',
+                    difficulty: airport.difficulty || 'Normal',
                 },
-                loc: {
-                    name: airport.name,
-                    country: airport.country || "Unknown"
-                },
-                weather: formattedWeather
+                weather: formattedWeather,
+                timestamp: Date.now(),
+                mapInfo: {
+                    mapWidth: this.mapW,
+                    mapHeight: this.mapH,
+                    scaleX: this.map.scaleX,
+                    scaleY: this.map.scaleY
+                }
             };
 
-            this.airportModal = this.createAirportModal(marker.x, marker.y, infoData, marker);
+            this.airportModal = this.createAirportModal(marker.x, marker.y, fullPayload, marker);
 
         } catch (err) {
             GameUtils.logger.error('[SelectMissionScene] Failed to show airport info:', err, airport);
@@ -440,15 +451,6 @@ class SelectMissionScene extends Phaser.Scene {
         return now >= rise && now <= set;
     }
 
-    /**
-     * Creates the mission briefing modal for an airport marker.
-     *
-     * @param {number} pinX
-     * @param {number} pinY
-     * @param {Object} data - Mission + airport structured data.
-     * @param {Phaser.GameObjects.Image} marker
-     * @returns {Phaser.GameObjects.Container | null}
-     */
     createAirportModal(pinX, pinY, data, marker) {
         try {
             const P = GameConfig.PALETTE;
@@ -479,17 +481,24 @@ class SelectMissionScene extends Phaser.Scene {
             const pointerOffset = pinX - targetX;
 
             const container = this.add.container(targetX, targetY).setDepth(100);
+
+            container.sessionPayload = {
+                airport: { ...data.airport },
+                mission: { ...data.mission },
+                weather: { ...data.weather },
+                timestamp: Date.now(),
+                mapInfo: {
+                    width: this.mapW,
+                    height: this.mapH,
+                    scaleX: this.map.scaleX,
+                    scaleY: this.map.scaleY
+                }
+            };
             container.flipY = isFlipped;
 
             const shadow = this.add.graphics();
             shadow.fillStyle(0x000000, 0.4);
-            shadow.fillRoundedRect(
-                -MODAL_WIDTH / 2 + 6,
-                -MODAL_HEIGHT / 2 + 6,
-                MODAL_WIDTH,
-                MODAL_HEIGHT,
-                CORNER_RADIUS
-            );
+            shadow.fillRoundedRect(-MODAL_WIDTH / 2 + 6, -MODAL_HEIGHT / 2 + 6, MODAL_WIDTH, MODAL_HEIGHT, CORNER_RADIUS);
             container.add(shadow);
 
             const bg = this.add.graphics();
@@ -500,7 +509,6 @@ class SelectMissionScene extends Phaser.Scene {
 
             const pointerY = isFlipped ? -MODAL_HEIGHT / 2 : MODAL_HEIGHT / 2;
             const pointerDir = isFlipped ? -10 : 10;
-
             bg.beginPath();
             bg.moveTo(pointerOffset - 10, pointerY);
             bg.lineTo(pointerOffset, pointerY + pointerDir);
@@ -512,7 +520,9 @@ class SelectMissionScene extends Phaser.Scene {
             bg.setInteractive(
                 new Phaser.Geom.Rectangle(-MODAL_WIDTH / 2, -MODAL_HEIGHT / 2, MODAL_WIDTH, MODAL_HEIGHT),
                 Phaser.Geom.Rectangle.Contains
-            ).on('pointerdown', e => e.stopPropagation());
+            ).on('pointerdown', pointer => {
+                if (pointer.event?.stopPropagation) pointer.event.stopPropagation();
+            });
 
             container.add(bg);
 
@@ -520,52 +530,28 @@ class SelectMissionScene extends Phaser.Scene {
                 0,
                 -MODAL_HEIGHT / 2 + 20,
                 "MISSION BRIEFING",
-                {
-                    fontFamily: A.FONT.PRIMARY,
-                    fontSize: '18px',
-                    fontWeight: '900',
-                    color: P.TEXT.TITLE,
-                    stroke: P.STROKE,
-                    strokeThickness: 3
-                }
+                { fontFamily: A.FONT.PRIMARY, fontSize: '18px', fontWeight: '900', color: P.TEXT.TITLE, stroke: P.STROKE, strokeThickness: 3 }
             ).setOrigin(0.5);
 
             const airportName = this.add.text(
                 0,
                 -MODAL_HEIGHT / 2 + 55,
-                data.loc.name,
-                {
-                    fontFamily: A.FONT.PRIMARY,
-                    fontSize: '20px',
-                    fontWeight: '700',
-                    color: '#FFFFFF',
-                    align: 'center',
-                    wordWrap: { width: MODAL_WIDTH - 20 }
-                }
+                data.airport.name,
+                { fontFamily: A.FONT.PRIMARY, fontSize: '20px', fontWeight: '700', color: '#FFFFFF', align: 'center', wordWrap: { width: MODAL_WIDTH - 20 } }
             ).setOrigin(0.5);
 
             const countryText = this.add.text(
                 0,
                 -MODAL_HEIGHT / 2 + 85,
-                data.loc.country,
-                {
-                    fontFamily: A.FONT.PRIMARY,
-                    fontSize: '14px',
-                    color: '#AAAAAA',
-                    align: 'center'
-                }
+                data.airport.country,
+                { fontFamily: A.FONT.PRIMARY, fontSize: '14px', color: '#AAAAAA', align: 'center' }
             ).setOrigin(0.5);
 
             const missionInfo = this.add.text(
                 0,
                 -MODAL_HEIGHT / 2 + 115,
-                `SIZE: ${data.mission.type} | DIFFICULTY: ${data.mission.diff}`,
-                {
-                    fontFamily: A.FONT.PRIMARY,
-                    fontSize: '12px',
-                    color: '#CCCCCC',
-                    align: 'center'
-                }
+                `TYPE: ${data.mission.type} | DIFFICULTY: ${data.mission.difficulty}`,
+                { fontFamily: A.FONT.PRIMARY, fontSize: '12px', color: '#CCCCCC', align: 'center' }
             ).setOrigin(0.5);
 
             const separator = this.add.graphics();
@@ -578,27 +564,16 @@ class SelectMissionScene extends Phaser.Scene {
                 0,
                 -MODAL_HEIGHT / 2 + 155,
                 `Weather: ${data.weather.cond}\nTemp: ${data.weather.temp}\nWind: ${data.weather.wind}\n${data.weather.is_day}`,
-                {
-                    fontFamily: A.FONT.PRIMARY,
-                    fontSize: '12px',
-                    color: '#AAAAAA',
-                    align: 'center'
-                }
+                { fontFamily: A.FONT.PRIMARY, fontSize: '12px', color: '#AAAAAA', align: 'center' }
             ).setOrigin(0.5, 0);
 
             container.add(weatherText);
 
-            this.addStartButton(container, MODAL_HEIGHT, data.loc.name);
+            this.addStartButton(container, MODAL_HEIGHT, data.airport.name);
             this.addCloseButton(container, MODAL_WIDTH, MODAL_HEIGHT);
 
             container.setScale(0).setAlpha(0);
-            this.tweens.add({
-                targets: container,
-                scale: 1,
-                alpha: 1,
-                duration: 300,
-                ease: 'Back.easeOut'
-            });
+            this.tweens.add({ targets: container, scale: 1, alpha: 1, duration: 300, ease: 'Back.easeOut' });
 
             return container;
 
@@ -627,8 +602,10 @@ class SelectMissionScene extends Phaser.Scene {
                 btnWidth,
                 btnHeight,
                 'START MISSION',
-                () => {
-                    GameUtils.logger.info(`Starting Mission: ${missionName}`);
+                async () => {
+                    startButton.disableInteractive();
+                    const payload = container.sessionPayload;
+                    await SessionManager.prepareAndStart(payload, this);
                 },
                 {
                     fontFamily: GameConfig.ASSETS.FONT.PRIMARY,
