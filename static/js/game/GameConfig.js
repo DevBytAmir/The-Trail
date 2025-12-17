@@ -42,6 +42,7 @@ const GameConfig = {
         'js/game/scenes/SupportScene.js',
         'js/game/scenes/SelectMissionScene.js',
         'js/game/scenes/LoadingScene.js',
+        'js/game/scenes/puzzles/PuzzleUtils.js',
         'js/game/scenes/puzzles/Puzzle1.js',
         'js/game/scenes/puzzles/Puzzle2.js',
         'js/game/scenes/puzzles/Puzzle3.js',
@@ -49,7 +50,6 @@ const GameConfig = {
         'js/game/scenes/puzzles/Puzzle5.js',
         'js/game/scenes/puzzles/Puzzle6.js',
         'js/game/scenes/puzzles/Puzzle7.js',
-        'js/game/scenes/puzzles/Puzzle8.js'
     ],
 
     /**
@@ -72,8 +72,7 @@ const GameConfig = {
             P4: 'Puzzle4',
             P5: 'Puzzle5',
             P6: 'Puzzle6',
-            P7: 'Puzzle7',
-            P8: 'Puzzle8'
+            P7: 'Puzzle7'
         },
         START_SCENE: (() => {
             try {
@@ -154,7 +153,9 @@ const GameConfig = {
     PALETTE: {
         BACKGROUND: {
             DEFAULT: 0x0c0c10,
-            CONTAINER: 0x171720
+            CONTAINER: 0x171720,
+            OVERLAY: 0x000000,
+            GRID: 0x1a1a25
         },
         ACCENTS: {
             PRIMARY: 0xFFB74D,
@@ -165,7 +166,8 @@ const GameConfig = {
         TEXT: {
             TITLE: '#FFB74D',
             PRIMARY: '#FFFFFF',
-            MUTED: '#e5e5e5ff'
+            MUTED: '#e5e5e5ff',
+            SECONDARY: '#5DADE2'
         },
         BUTTON: {
             TEXT: { DEFAULT: '#FFFFFF', HOVER: '#FFFFFF' },
@@ -188,7 +190,14 @@ const GameConfig = {
             },
             RADIUS: 10
         },
+        LOGIC: {
+            SUCCESS: 0x00e600,
+            SUCCESS_STR: '#00e600',
+            DANGER: 0xff4444,
+            DANGER_STR: '#ff4444'
+        },
         FONT: 'Arial, Verdana, sans-serif'
+
     },
 
     /**

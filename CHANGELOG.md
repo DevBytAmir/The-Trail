@@ -15,6 +15,12 @@ All notable changes to The Trail are listed here. The format follows
 
 - The game finds the API on the same host it was served from.
 - Default key bindings live in the game state, and the settings tab for the player name is called Account.
+- The puzzles share one panel layout through `PuzzleUtils` and read the case from the session.
+- Puzzle 7 holds the seat selector on its own.
+
+### Removed
+
+- Puzzle 8, a copy of the seat selector.
 
 ## [0.4.0] - 2025-12-11
 

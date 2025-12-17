@@ -13,33 +13,11 @@
  * - Displays Fingerprint ID (first 6 chars) on pass.
  */
 
-const RAW_PASSENGER_DATA = [
-    { "first_name": "Lorin", "last_name": "Vandor", "age": 27, "gender": "Male", "fingerprint": "bf5894289ddba5d21a4316c1ed88011f2800c75941a4220fac882d09f3854985" },
-    { "first_name": "Mira", "last_name": "Selvine", "age": 34, "gender": "Female", "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb" },
-    { "first_name": "Jalen", "last_name": "Trusett", "age": 22, "gender": "Male", "fingerprint": "056a8f9dfe5ca8c3a5fb5e649c317326930b65fa97433c84a091e67380d12945" }
-];
-
 class Puzzle2 extends Phaser.Scene {
     static SESSION_DATA = null;
 
-    #THEME_P2 = {
-        BACKGROUND: { DEFAULT: 0x0c0c10, CONTAINER: 0x171720, OVERLAY: 0x000000 },
-        ACCENTS: { PRIMARY: 0xFFB74D, SECONDARY: 0x5DADE2 },
-        STROKE: 0x000000, INTERNAL_HIGHLIGHT: 0x333340,
-        TEXT: { TITLE: '#FFB74D', PRIMARY: '#FFFFFF', MUTED: '#888899', BLACK: '#000000' },
-        BUTTON: {
-            TEXT: { DEFAULT: '#FFFFFF', HOVER: '#FFFFFF' },
-            SCALE_HOVER: 1.02, SCALE_DOWN: 0.98,
-            BORDER: { WIDTH_DEFAULT: 2, WIDTH_HOVER: 2, WIDTH_DOWN: 1, COLOR_DEFAULT: 0xFFB74D, COLOR_HOVER: 0x5DADE2, COLOR_DOWN: 0xFFB74D },
-            FILL: { DEFAULT: 0x171720, HOVER: 0x2A2A38, DOWN: 0xFFB74D, ALPHA_DEFAULT: 1, ALPHA_DOWN: 0.4 },
-            RADIUS: 10
-        },
-        FONT: 'Arial, Verdana, sans-serif',
-        LOGIC: { SUCCESS: 0x00e600, SUCCESS_STR: '#00e600', DANGER: 0xff4444, DANGER_STR: '#ff4444' }
-    };
-
     constructor() {
-        super('Puzzle2');
+        super(GameConfig.SCENES.PUZZLES.P2);
         this.pieceWidth = 500;
         this.pieceHeights = [70, 80, 80, 80];
         this.cornerRadius = 20;
@@ -73,10 +51,12 @@ class Puzzle2 extends Phaser.Scene {
 
         this.input.keyboard.enabled = true;
         this.input.topOnly = true;
+
         this.initializeSession();
         this.currentPassenger = Puzzle2.SESSION_DATA.passenger;
 
         this.updatePanelBounds();
+
         this.createBackground();
         this.createUI();
         this.createAssemblyFrame();
@@ -87,9 +67,9 @@ class Puzzle2 extends Phaser.Scene {
             this.panelY + 30,
             "SYSTEM STATUS:\nReattach boarding pass fragments to verify passenger.",
             {
-                fontFamily: this.#THEME_P2.FONT,
+                fontFamily: GameConfig.PALETTE.FONT,
                 fontSize: '16px',
-                color: this.#THEME_P2.TEXT.MUTED,
+                color: GameConfig.PALETTE.TEXT.MUTED,
             }
         ).setDepth(10);
 
@@ -97,40 +77,51 @@ class Puzzle2 extends Phaser.Scene {
             this.restoreSolvedState();
         }
 
-        const onResize = (gameSize) => {
-            if (!this.cameras || !this.cameras.main) return;
+        this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
 
-            this.cameras.main.setViewport(0, 0, gameSize.width, gameSize.height);
+        PuzzleUtils.addSafeResizeListener(this, (gameSize) => {
             this.updatePanelBounds();
             this.rebuildBackground(gameSize.width, gameSize.height);
             this.repositionUI();
             this.repositionFrame();
-        };
-
-        this.scale.on('resize', onResize);
-        this.events.once('shutdown', () => {
-            this.scale.off('resize', onResize);
         });
+    }
+
+    update() {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+            PuzzleUtils.handleClose(this, this.pausedScenes);
+        }
     }
 
     initializeSession() {
         if (!Puzzle2.SESSION_DATA) {
-            const raw = Phaser.Utils.Array.GetRandom(RAW_PASSENGER_DATA);
+
+            const session = window.SessionManager?.getSessionData?.();
+            const missing = session?.boardingPasses?.find(bp => bp.is_missing);
+
+            if (!missing) {
+                console.warn("[Puzzle2] No missing boarding pass found. Using fallback passenger.");
+                return;
+            }
+
             const passenger = {
-                name: (raw.first_name + " " + raw.last_name).toUpperCase(),
-                id: raw.fingerprint.substring(0, 6).toUpperCase(),
-                seat: Phaser.Math.RND.pick(["12A", "14F", "03C", "22D"]),
-                flight: "EX-" + Phaser.Math.RND.integerInRange(100, 999),
-                gate: "B" + Phaser.Math.RND.integerInRange(1, 9),
-                time: "14:30",
-                origin: "LAX",
-                dest: "FHL"
+                name: missing.name,
+                id: missing.fingerprint.substring(0, 6).toUpperCase(),
+                seat: missing.seat,
+                flight: missing.flight,
+                gate: missing.gate,
+                time: missing.time,
+                origin: missing.origin,
+                dest: missing.dest
             };
 
             Puzzle2.SESSION_DATA = {
-                passenger: passenger,
-                completed: false
+                passenger,
+                completed: false,
+                boardingPassId: missing.id
             };
+
+            console.log("[Puzzle2] Loaded missing passenger:", passenger);
         }
     }
 
@@ -152,7 +143,7 @@ class Puzzle2 extends Phaser.Scene {
         this.bgGraphics = this.add.graphics();
         this.rebuildBackground(this.scale.width, this.scale.height);
 
-        this.grid = this.add.grid(this.scale.width/2, this.scale.height/2, this.panelWidth, this.panelHeight, 50, 50, this.#THEME_P2.BACKGROUND.DEFAULT, 0, this.#THEME_P2.INTERNAL_HIGHLIGHT, 0.1);
+        this.grid = this.add.grid(this.scale.width/2, this.scale.height/2, this.panelWidth, this.panelHeight, 50, 50, GameConfig.PALETTE.BACKGROUND.DEFAULT, 0, GameConfig.PALETTE.INTERNAL_HIGHLIGHT, 0.1);
         this.noise = this.add.rectangle(this.scale.width/2, this.scale.height/2, this.panelWidth, this.panelHeight, 0xffffff, 0.03).setBlendMode(Phaser.BlendModes.ADD);
 
         this.time.addEvent({ delay: 80, loop: true, callback: () => { if(this.noise && this.noise.scene) this.noise.setAlpha(Phaser.Math.FloatBetween(0.01, 0.04)); }});
@@ -161,13 +152,13 @@ class Puzzle2 extends Phaser.Scene {
     rebuildBackground(w, h) {
         if (this.bgGraphics) {
             this.bgGraphics.clear();
-            this.bgGraphics.fillStyle(this.#THEME_P2.BACKGROUND.OVERLAY, 0.5).fillRect(0, 0, w, h)
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.OVERLAY, 0.5).fillRect(0, 0, w, h)
                 .setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
 
             const r = 16;
-            this.bgGraphics.fillStyle(this.#THEME_P2.BACKGROUND.DEFAULT, 1).fillRoundedRect(this.panelX, this.panelY, this.panelWidth, this.panelHeight, r)
-                .lineStyle(2, this.#THEME_P2.ACCENTS.PRIMARY, 1).strokeRoundedRect(this.panelX, this.panelY, this.panelWidth, this.panelHeight, r);
-            this.bgGraphics.fillStyle(this.#THEME_P2.BACKGROUND.CONTAINER, 0.3).fillCircle(w/2, h/2, this.panelHeight * 0.6);
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.DEFAULT, 1).fillRoundedRect(this.panelX, this.panelY, this.panelWidth, this.panelHeight, r)
+                .lineStyle(2, GameConfig.PALETTE.ACCENTS.PRIMARY, 1).strokeRoundedRect(this.panelX, this.panelY, this.panelWidth, this.panelHeight, r);
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.CONTAINER, 0.3).fillCircle(w/2, h/2, this.panelHeight * 0.6);
         }
         if(this.noise && this.noise.scene) this.noise.setPosition(w/2, h/2);
         if(this.grid && this.grid.scene) this.grid.setPosition(w/2, h/2);
@@ -175,7 +166,7 @@ class Puzzle2 extends Phaser.Scene {
 
     createUI() {
         this.footerContainer = this.add.container(0, 0);
-        this.footerDivider = this.add.rectangle(0, 0, this.panelWidth, 1, this.#THEME_P2.INTERNAL_HIGHLIGHT).setOrigin(0.5);
+        this.footerDivider = this.add.rectangle(0, 0, this.panelWidth, 1, GameConfig.PALETTE.INTERNAL_HIGHLIGHT).setOrigin(0.5);
         const btnY = this.footerHeight / 2;
 
         this.btnClose = this.createButton("CLOSE", 0, btnY, () => this.handleClose());
@@ -191,16 +182,16 @@ class Puzzle2 extends Phaser.Scene {
 
         const drawBtn = (mode) => {
             bg.clear();
-            let fillColor = mode==='hover'?this.#THEME_P2.BUTTON.FILL.HOVER:mode==='down'?this.#THEME_P2.BUTTON.FILL.DOWN:this.#THEME_P2.BUTTON.FILL.DEFAULT;
-            let lineColor = mode==='hover'?this.#THEME_P2.BUTTON.BORDER.COLOR_HOVER:mode==='down'?this.#THEME_P2.BUTTON.BORDER.COLOR_DOWN:this.#THEME_P2.BUTTON.BORDER.COLOR_DEFAULT;
+            let fillColor = mode==='hover'?GameConfig.PALETTE.BUTTON.FILL.HOVER:mode==='down'?GameConfig.PALETTE.BUTTON.FILL.DOWN:GameConfig.PALETTE.BUTTON.FILL.DEFAULT;
+            let lineColor = mode==='hover'?GameConfig.PALETTE.BUTTON.BORDER.COLOR_HOVER:mode==='down'?GameConfig.PALETTE.BUTTON.BORDER.COLOR_DOWN:GameConfig.PALETTE.BUTTON.BORDER.COLOR_DEFAULT;
             bg.fillStyle(fillColor, 1).lineStyle(2, lineColor).strokeRoundedRect(-w/2, -h/2, w, h, r).fillRoundedRect(-w/2, -h/2, w, h, r);
         };
         drawBtn('default');
-        const text = this.add.text(0, 0, label, { fontFamily: this.#THEME_P2.FONT, fontSize: '14px', fontStyle: 'bold', color: '#FFF' }).setOrigin(0.5);
+        const text = this.add.text(0, 0, label, { fontFamily: GameConfig.PALETTE.FONT, fontSize: '14px', fontStyle: 'bold', color: '#FFF' }).setOrigin(0.5);
 
         btn.add([bg, text]).setSize(w, h).setInteractive({ useHandCursor: true });
-        btn.on('pointerover', () => { drawBtn('hover'); text.setColor(this.#THEME_P2.BUTTON.TEXT.HOVER); })
-            .on('pointerout', () => { drawBtn('default'); text.setColor(this.#THEME_P2.BUTTON.TEXT.DEFAULT); })
+        btn.on('pointerover', () => { drawBtn('hover'); text.setColor(GameConfig.PALETTE.BUTTON.TEXT.HOVER); })
+            .on('pointerout', () => { drawBtn('default'); text.setColor(GameConfig.PALETTE.BUTTON.TEXT.DEFAULT); })
             .on('pointerdown', () => { drawBtn('down'); this.time.delayedCall(100, () => callback()); })
             .on('pointerup', () => drawBtn('hover'));
         return btn;
@@ -219,7 +210,7 @@ class Puzzle2 extends Phaser.Scene {
         const totalH = this.pieceHeights.reduce((a, b) => a + b, 0);
         this.frameGraphics = this.add.graphics();
         this.frameZone = this.add.zone(0, 0, this.pieceWidth + 20, totalH + 20);
-        this.frameLabel = this.add.text(0, 0, "BOARDING PASS SCANNER", { fontFamily: this.#THEME_P2.FONT, fontSize: '14px', color: this.#THEME_P2.TEXT.TITLE }).setOrigin(0.5);
+        this.frameLabel = this.add.text(0, 0, "BOARDING PASS SCANNER", { fontFamily: GameConfig.PALETTE.FONT, fontSize: '14px', color: GameConfig.PALETTE.TEXT.TITLE }).setOrigin(0.5);
         this.repositionFrame();
     }
 
@@ -238,10 +229,10 @@ class Puzzle2 extends Phaser.Scene {
         this.frameGraphics.clear();
 
         if (this.isComplete) {
-            this.frameGraphics.lineStyle(4, this.#THEME_P2.LOGIC.SUCCESS);
+            this.frameGraphics.lineStyle(4, GameConfig.PALETTE.LOGIC.SUCCESS);
             this.frameGraphics.strokeRoundedRect(x, y, w, h, r);
         } else {
-            this.frameGraphics.lineStyle(2, this.#THEME_P2.INTERNAL_HIGHLIGHT);
+            this.frameGraphics.lineStyle(2, GameConfig.PALETTE.INTERNAL_HIGHLIGHT);
             const len = 30;
             this.frameGraphics.beginPath();
             this.frameGraphics.arc(x + r, y + r, r, Phaser.Math.DegToRad(180), Phaser.Math.DegToRad(270));
@@ -300,8 +291,8 @@ class Puzzle2 extends Phaser.Scene {
             const container = this.add.container(startX, startY);
 
             const isHeader = def.type === 'header';
-            const bgColor = isHeader ? this.#THEME_P2.ACCENTS.PRIMARY : 0x171720;
-            const borderColor = isHeader ? this.#THEME_P2.ACCENTS.PRIMARY : this.#THEME_P2.INTERNAL_HIGHLIGHT;
+            const bgColor = isHeader ? GameConfig.PALETTE.ACCENTS.PRIMARY : 0x171720;
+            const borderColor = isHeader ? GameConfig.PALETTE.ACCENTS.PRIMARY : GameConfig.PALETTE.INTERNAL_HIGHLIGHT;
 
             const shadow = this.add.graphics();
             shadow.fillStyle(0x000000, 0.5);
@@ -323,7 +314,7 @@ class Puzzle2 extends Phaser.Scene {
             container.on('dragstart', () => {
                 if (pieceData.isLocked) return;
                 this.children.bringToTop(container);
-                bg.lineStyle(2, this.#THEME_P2.ACCENTS.SECONDARY).strokeRoundedRect(-this.pieceWidth/2, -def.h/2, this.pieceWidth, def.h, def.r);
+                bg.lineStyle(2, GameConfig.PALETTE.ACCENTS.SECONDARY).strokeRoundedRect(-this.pieceWidth/2, -def.h/2, this.pieceWidth, def.h, def.r);
             });
             container.on('drag', (pointer, dragX, dragY) => { if (!pieceData.isLocked) { container.x = dragX; container.y = dragY; }});
             container.on('dragend', () => {
@@ -344,40 +335,40 @@ class Puzzle2 extends Phaser.Scene {
 
         if (type === 'header') {
             container.add(this.add.text(left, 0, "BOARDING PASS", {
-                fontFamily: 'Arial', fontSize: '24px', fontStyle: '900', color: this.#THEME_P2.TEXT.BLACK
+                fontFamily: 'Arial', fontSize: '24px', fontStyle: '900', color: GameConfig.PALETTE.TEXT.BLACK
             }).setOrigin(0, 0.5));
 
             container.add(this.add.text(right, 0, m.flight, {
-                fontFamily: 'Arial', fontSize: '24px', fontStyle: '900', color: this.#THEME_P2.TEXT.BLACK
+                fontFamily: 'Arial', fontSize: '24px', fontStyle: '900', color: GameConfig.PALETTE.TEXT.BLACK
             }).setOrigin(1, 0.5));
         }
         else if (type === 'passenger') {
-            this.addLabelVal(container, left, -15, "PASSENGER NAME", 10, this.#THEME_P2.TEXT.MUTED);
-            this.addLabelVal(container, left, 15, m.name, 26, this.#THEME_P2.TEXT.PRIMARY, true);
+            this.addLabelVal(container, left, -15, "PASSENGER NAME", 10, GameConfig.PALETTE.TEXT.MUTED);
+            this.addLabelVal(container, left, 15, m.name, 26, GameConfig.PALETTE.TEXT.PRIMARY, true);
 
-            this.addLabelVal(container, right, -15, "PASSENGER ID", 10, this.#THEME_P2.TEXT.MUTED, false, 1);
-            this.addLabelVal(container, right, 15, m.id, 26, this.#THEME_P2.TEXT.PRIMARY, true, 1);
+            this.addLabelVal(container, right, -15, "PASSENGER ID", 10, GameConfig.PALETTE.TEXT.MUTED, false, 1);
+            this.addLabelVal(container, right, 15, m.id, 26, GameConfig.PALETTE.TEXT.PRIMARY, true, 1);
         }
         else if (type === 'route') {
-            this.addLabelVal(container, left, -15, "ORIGIN", 10, this.#THEME_P2.TEXT.MUTED);
-            this.addLabelVal(container, left, 15, m.origin, 24, this.#THEME_P2.TEXT.PRIMARY, true);
+            this.addLabelVal(container, left, -15, "ORIGIN", 10, GameConfig.PALETTE.TEXT.MUTED);
+            this.addLabelVal(container, left, 15, m.origin, 24, GameConfig.PALETTE.TEXT.PRIMARY, true);
 
             const arrowX = left + 120;
             container.add(this.add.text(arrowX, 15, "►", { fontSize: '14px', color: '#555' }).setOrigin(0.5));
 
             const destX = arrowX + 50;
-            this.addLabelVal(container, destX, -15, "DESTINATION", 10, this.#THEME_P2.TEXT.MUTED);
-            this.addLabelVal(container, destX, 15, m.dest, 24, this.#THEME_P2.TEXT.PRIMARY, true);
+            this.addLabelVal(container, destX, -15, "DESTINATION", 10, GameConfig.PALETTE.TEXT.MUTED);
+            this.addLabelVal(container, destX, 15, m.dest, 24, GameConfig.PALETTE.TEXT.PRIMARY, true);
 
-            this.addLabelVal(container, right, -15, "GATE", 10, this.#THEME_P2.TEXT.MUTED, false, 1);
-            this.addLabelVal(container, right, 15, m.gate, 24, this.#THEME_P2.TEXT.PRIMARY, true, 1);
+            this.addLabelVal(container, right, -15, "GATE", 10, GameConfig.PALETTE.TEXT.MUTED, false, 1);
+            this.addLabelVal(container, right, 15, m.gate, 24, GameConfig.PALETTE.TEXT.PRIMARY, true, 1);
         }
         else if (type === 'footer') {
-            this.addLabelVal(container, left, -15, "BOARDING TIME", 10, this.#THEME_P2.TEXT.MUTED);
-            this.addLabelVal(container, left, 15, m.time, 24, this.#THEME_P2.TEXT.PRIMARY, true);
+            this.addLabelVal(container, left, -15, "BOARDING TIME", 10, GameConfig.PALETTE.TEXT.MUTED);
+            this.addLabelVal(container, left, 15, m.time, 24, GameConfig.PALETTE.TEXT.PRIMARY, true);
 
-            this.addLabelVal(container, right, -15, "SEAT", 10, this.#THEME_P2.TEXT.MUTED, false, 1);
-            this.addLabelVal(container, right, 15, m.seat, 24, this.#THEME_P2.TEXT.PRIMARY, true, 1);
+            this.addLabelVal(container, right, -15, "SEAT", 10, GameConfig.PALETTE.TEXT.MUTED, false, 1);
+            this.addLabelVal(container, right, 15, m.seat, 24, GameConfig.PALETTE.TEXT.PRIMARY, true, 1);
         }
     }
 
@@ -408,16 +399,26 @@ class Puzzle2 extends Phaser.Scene {
         if (this.pieces.every(p => p.isLocked)) {
             this.isComplete = true;
             Puzzle2.SESSION_DATA.completed = true;
+            const session = window.SessionManager?.getSessionData?.();
+            if (session) {
+                const bp = session.boardingPasses?.find(
+                    b => b.id === Puzzle2.SESSION_DATA.boardingPassId
+                );
+                if (bp) {
+                    bp.is_missing = false;
+                    console.log("[Puzzle2] Verified missing passenger:", bp.name);
+                }
+            }
 
             const gw = this.frameZone.width;
             const gh = this.frameZone.height;
             const r = this.cornerRadius;
 
-            this.frameGraphics.clear().lineStyle(4, this.#THEME_P2.LOGIC.SUCCESS)
+            this.frameGraphics.clear().lineStyle(4, GameConfig.PALETTE.LOGIC.SUCCESS)
                 .strokeRoundedRect(this.frameZone.x - gw/2, this.frameZone.y - gh/2, gw, gh, r);
 
             this.instructionText.setText(`[SUCCESS] BOARDING PASS FOR ${this.currentPassenger.name} VERIFIED`);
-            this.instructionText.setColor(this.#THEME_P2.LOGIC.SUCCESS_STR);
+            this.instructionText.setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);
         }
     }
 
@@ -431,7 +432,7 @@ class Puzzle2 extends Phaser.Scene {
         });
         this.repositionFrame();
         this.instructionText.setText(`[SUCCESS] BOARDING PASS FOR ${this.currentPassenger.name} VERIFIED`);
-        this.instructionText.setColor(this.#THEME_P2.LOGIC.SUCCESS_STR);
+        this.instructionText.setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);
     }
 }
 

@@ -13,55 +13,8 @@
 class Puzzle1 extends Phaser.Scene {
     static SESSION_DATA = null;
 
-    #THEME_P1 = {
-        BACKGROUND: {
-            DEFAULT: 0x0c0c10,
-            CONTAINER: 0x171720,
-            OVERLAY: 0x000000
-        },
-        ACCENTS: {
-            PRIMARY: 0xFFB74D,   // Orange
-            SECONDARY: 0x5DADE2  // Blue
-        },
-        STROKE: 0x000000,
-        INTERNAL_HIGHLIGHT: 0x333340,
-        TEXT: {
-            TITLE: '#FFB74D',
-            PRIMARY: '#FFFFFF',
-            MUTED: '#e5e5e5ff'
-        },
-        BUTTON: {
-            TEXT: { DEFAULT: '#FFFFFF', HOVER: '#FFFFFF' },
-            SCALE_HOVER: 1.02,
-            SCALE_DOWN: 0.98,
-            BORDER: {
-                WIDTH_DEFAULT: 2,
-                WIDTH_HOVER: 2,
-                WIDTH_DOWN: 1,
-                COLOR_DEFAULT: 0xFFB74D,
-                COLOR_HOVER: 0x5DADE2,
-                COLOR_DOWN: 0xFFB74D
-            },
-            FILL: {
-                DEFAULT: 0x171720,
-                HOVER: 0x2A2A38,
-                DOWN: 0xFFB74D,
-                ALPHA_DEFAULT: 1,
-                ALPHA_DOWN: 0.4
-            },
-            RADIUS: 10
-        },
-        FONT: 'Arial, Verdana, sans-serif',
-        LOGIC: {
-            SUCCESS: 0x00e600,
-            SUCCESS_STR: '#00e600',
-            DANGER: 0xff4444,
-            DANGER_STR: '#ff4444'
-        }
-    };
-
     constructor() {
-        super('Puzzle1');
+        super(GameConfig.SCENES.PUZZLES.P1);
         this.clipWidth = 140;
         this.clipHeight = 70;
         this.gap = 10;
@@ -76,12 +29,20 @@ class Puzzle1 extends Phaser.Scene {
         this.pausedScenes = [];
 
         this.noise = null;
+        this.grid = null;
         this.bgGraphics = null;
+        this.footerContainer = null;
+        this.btnClose = null;
+        this.btnValidate = null;
+        this.footerDivider = null;
+
+        this.p1Data = { correctOrder: [] };
     }
 
     create(data) {
         this.difficulty = (data && data.difficulty) || 1;
         this.pausedScenes = [];
+
         this.scene.manager.getScenes(false).forEach(s => {
             if (s.scene.key !== this.scene.key && s.scene.isActive()) {
                 s.scene.pause();
@@ -91,26 +52,39 @@ class Puzzle1 extends Phaser.Scene {
 
         this.input.keyboard.enabled = true;
         this.input.topOnly = true;
-        this.updatePanelBounds();
 
         this.slotted = [];
         this.slots = [];
         this.clips = [];
         this.noise = null;
 
+        const sessionPuzzleData = window.SessionManager.getPuzzleData();
+        if (sessionPuzzleData && sessionPuzzleData.P1) {
+            this.p1Data = sessionPuzzleData.P1;
+            GameUtils.logger.info("[Puzzle1] Loaded P1 data from SessionManager:", this.p1Data);
+        } else {
+            GameUtils.logger.error("[Puzzle1] Failed to load P1 data from SessionManager. Check SessionManager prepareAndStart.");
+            PuzzleUtils.handleClose(this, this.pausedScenes);
+            return;
+        }
+
+        this.panelWidth = this.calculateRequiredPanelWidth();
+        this.updatePanelBounds();
+
         this.createBackground();
         this.createUI();
         this.generateClipData();
         this.createTimelineSlots();
         this.createClipObjects();
+
         this.instructionText = this.add.text(
             this.panelX + 30,
             this.panelY + 30,
             "SYSTEM STATUS:\nDrag timeline fragments to chronological slots.",
             {
-                fontFamily: this.#THEME_P1.FONT,
+                fontFamily: GameConfig.PALETTE.FONT,
                 fontSize: '16px',
-                color: this.#THEME_P1.TEXT.MUTED,
+                color: GameConfig.PALETTE.TEXT.MUTED,
                 padding: { x: 0, y: 0 },
             }
         ).setDepth(10);
@@ -119,70 +93,68 @@ class Puzzle1 extends Phaser.Scene {
             this.restoreSolvedState();
         }
 
-        this.scale.on('resize', (gameSize) => {
+        this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+
+        PuzzleUtils.addSafeResizeListener(this, (gameSize) => {
+            this.panelWidth = this.calculateRequiredPanelWidth();
             this.updatePanelBounds();
+
             this.rebuildBackground(gameSize.width, gameSize.height);
             this.repositionUI();
+            this.repositionTimelineContent();
         });
     }
 
-    handleClose() {
-        if (this.pausedScenes.length > 0) {
-            this.pausedScenes.forEach(key => {
-                this.scene.resume(key);
-            });
+    update() {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+            PuzzleUtils.handleClose(this, this.pausedScenes);
         }
-        this.scene.stop();
+    }
+
+    calculateRequiredPanelWidth() {
+        const totalClips = (this.p1Data && this.p1Data.correctOrder) ? this.p1Data.correctOrder.length : 0;
+
+        if (totalClips === 0) {
+            return 900;
+        }
+
+        const contentWidth = (totalClips * this.clipWidth) + ((totalClips - 1) * this.gap);
+        const paddedWidth = contentWidth + 60;
+        return Math.max(900, paddedWidth);
     }
 
     updatePanelBounds() {
-        this.panelX = (this.scale.width - this.panelWidth) / 2;
-        this.panelY = (this.scale.height - this.panelHeight) / 2;
+        const { panelX, panelY } = PuzzleUtils.updatePanelBounds(this, this.panelWidth, this.panelHeight);
+        this.panelX = panelX;
+        this.panelY = panelY;
     }
 
     createBackground() {
-        this.bgGraphics = this.add.graphics();
+        const { bgGraphics, grid, noise } = PuzzleUtils.createBackground(this, this.panelWidth, this.panelHeight);
+
+        this.bgGraphics = bgGraphics;
+        this.grid = grid;
+        this.noise = noise;
+
         this.rebuildBackground(this.scale.width, this.scale.height);
-
-        this.grid = this.add.grid(
-            this.scale.width / 2, this.scale.height / 2,
-            this.panelWidth, this.panelHeight,
-            50, 50, this.#THEME_P1.BACKGROUND.DEFAULT, 0, this.#THEME_P1.INTERNAL_HIGHLIGHT, 0.1
-        );
-
-        this.noise = this.add.rectangle(
-            this.scale.width / 2, this.scale.height / 2,
-            this.panelWidth, this.panelHeight,
-            0xffffff, 0.03
-        );
-        this.noise.setBlendMode(Phaser.BlendModes.ADD);
-
-        this.time.addEvent({
-            delay: 80, loop: true,
-            callback: () => {
-                if(this.noise && this.noise.scene) {
-                    this.noise.setAlpha(Phaser.Math.FloatBetween(0.01, 0.04));
-                }
-            }
-        });
     }
 
     rebuildBackground(w, h) {
         if(this.bgGraphics) {
             this.bgGraphics.clear();
-            this.bgGraphics.fillStyle(this.#THEME_P1.BACKGROUND.OVERLAY, 0.5);
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.OVERLAY, 0.5);
             this.bgGraphics.fillRect(0, 0, w, h);
 
             this.bgGraphics.setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
 
             const r = 16;
-            this.bgGraphics.fillStyle(this.#THEME_P1.BACKGROUND.DEFAULT, 1);
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.DEFAULT, 1);
             this.bgGraphics.fillRoundedRect(this.panelX, this.panelY, this.panelWidth, this.panelHeight, r);
 
-            this.bgGraphics.lineStyle(2, this.#THEME_P1.ACCENTS.PRIMARY, 1);
+            this.bgGraphics.lineStyle(2, GameConfig.PALETTE.ACCENTS.PRIMARY, 1);
             this.bgGraphics.strokeRoundedRect(this.panelX, this.panelY, this.panelWidth, this.panelHeight, r);
 
-            this.bgGraphics.fillStyle(this.#THEME_P1.BACKGROUND.CONTAINER, 0.3);
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.CONTAINER, 0.3);
             this.bgGraphics.fillCircle(w/2, h/2, this.panelHeight * 0.6);
         }
 
@@ -196,106 +168,31 @@ class Puzzle1 extends Phaser.Scene {
     }
 
     createUI() {
-        this.footerContainer = this.add.container(0, 0);
+        const { footerContainer, btnClose, footerDivider } = PuzzleUtils.createUI(
+            this,
+            this.panelX,
+            this.panelY,
+            this.panelWidth,
+            this.panelHeight,
+            this.footerHeight,
+            () => PuzzleUtils.handleClose(this, this.pausedScenes)
+        );
 
-        const lineY = 0;
-        this.footerDivider = this.add.rectangle(0, lineY, this.panelWidth, 1, this.#THEME_P1.INTERNAL_HIGHLIGHT).setOrigin(0.5);
+        this.footerContainer = footerContainer;
+        this.btnClose = btnClose;
+        this.footerDivider = footerDivider;
 
-        const btnY = this.footerHeight / 2;
-        this.btnClose = this.createButton("CLOSE", 0, btnY, () => this.handleClose());
-        this.btnValidate = this.createButton("EXECUTE", 0, btnY, () => this.validate());
-
-        this.footerContainer.add([this.footerDivider, this.btnClose, this.btnValidate]);
-        this.footerContainer.setDepth(100);
-
+        this.btnValidate = PuzzleUtils.createButton(this, "EXECUTE", 0, this.footerHeight / 2, () => this.validate());
+        this.footerContainer.add(this.btnValidate);
         this.repositionUI();
     }
 
-    createButton(label, x, y, callback) {
-        const btn = this.add.container(x, y);
-        const w = 130;
-        const h = 40;
-        const r = this.#THEME_P1.BUTTON.RADIUS;
-
-        const bg = this.add.graphics();
-
-        const drawBtn = (mode) => {
-            bg.clear();
-            let fillColor, lineColor, lineWidth, alpha;
-
-            if (mode === 'hover') {
-                fillColor = this.#THEME_P1.BUTTON.FILL.HOVER;
-                lineColor = this.#THEME_P1.BUTTON.BORDER.COLOR_HOVER;
-                lineWidth = this.#THEME_P1.BUTTON.BORDER.WIDTH_HOVER;
-                alpha = this.#THEME_P1.BUTTON.FILL.ALPHA_DEFAULT;
-            } else if (mode === 'down') {
-                fillColor = this.#THEME_P1.BUTTON.FILL.DOWN;
-                lineColor = this.#THEME_P1.BUTTON.BORDER.COLOR_DOWN;
-                lineWidth = this.#THEME_P1.BUTTON.BORDER.WIDTH_DOWN;
-                alpha = this.#THEME_P1.BUTTON.FILL.ALPHA_DOWN;
-            } else {
-                fillColor = this.#THEME_P1.BUTTON.FILL.DEFAULT;
-                lineColor = this.#THEME_P1.BUTTON.BORDER.COLOR_DEFAULT;
-                lineWidth = this.#THEME_P1.BUTTON.BORDER.WIDTH_DEFAULT;
-                alpha = this.#THEME_P1.BUTTON.FILL.ALPHA_DEFAULT;
-            }
-
-            bg.fillStyle(fillColor, alpha);
-            bg.lineStyle(lineWidth, lineColor);
-            bg.strokeRoundedRect(-w/2, -h/2, w, h, r);
-            bg.fillRoundedRect(-w/2, -h/2, w, h, r);
-        };
-
-        drawBtn('default');
-
-        const text = this.add.text(0, 0, label, {
-            fontFamily: this.#THEME_P1.FONT,
-            fontSize: '14px',
-            fontStyle: 'bold',
-            color: this.#THEME_P1.BUTTON.TEXT.DEFAULT
-        }).setOrigin(0.5);
-
-        btn.add([bg, text]);
-        btn.setSize(w, h);
-        btn.setInteractive({ useHandCursor: true });
-
-        btn.on('pointerover', () => {
-            drawBtn('hover');
-            text.setColor(this.#THEME_P1.BUTTON.TEXT.HOVER);
-            this.tweens.add({ targets: btn, scale: this.#THEME_P1.BUTTON.SCALE_HOVER, duration: 100 });
-        });
-
-        btn.on('pointerout', () => {
-            drawBtn('default');
-            text.setColor(this.#THEME_P1.BUTTON.TEXT.DEFAULT);
-            this.tweens.add({ targets: btn, scale: 1, duration: 100 });
-        });
-
-        btn.on('pointerdown', () => {
-            drawBtn('down');
-            this.tweens.add({ targets: btn, scale: this.#THEME_P1.BUTTON.SCALE_DOWN, duration: 50 });
-
-            this.time.delayedCall(100, () => {
-                if(callback) callback();
-            });
-        });
-
-        btn.on('pointerup', () => {
-            drawBtn('hover');
-            this.tweens.add({ targets: btn, scale: this.#THEME_P1.BUTTON.SCALE_HOVER, duration: 50 });
-        });
-
-        return btn;
-    }
-
     repositionUI() {
-        const cx = this.scale.width / 2;
-        const footerY = this.panelY + this.panelHeight - this.footerHeight;
-        this.footerContainer.setPosition(cx, footerY);
+        PuzzleUtils.repositionUI(this, this.footerContainer, this.panelY, this.panelHeight, this.footerHeight);
 
         const spacing = 80;
-        this.btnClose.x = -spacing;
-        this.btnValidate.x = spacing;
+        this.btnValidate.x = -spacing;
+        this.btnClose.x = spacing;
 
         if(this.footerDivider) {
             this.footerDivider.setPosition(0, 0);
@@ -303,8 +200,7 @@ class Puzzle1 extends Phaser.Scene {
     }
 
     generateClipData() {
-        const totalClips = 5;
-
+        const totalClips = this.p1Data.correctOrder.length;
         if (Puzzle1.SESSION_DATA !== null) {
             this.correctOrder = [...Puzzle1.SESSION_DATA.correctOrder];
             this.clipsData = Phaser.Utils.Array.Shuffle([...Puzzle1.SESSION_DATA.clipsData]);
@@ -312,41 +208,67 @@ class Puzzle1 extends Phaser.Scene {
             return;
         }
 
-        const generatedClips = [];
-        let currentH = Phaser.Math.Between(0, 23);
-        let currentM = Phaser.Math.Between(0, 50);
-        let currentS = Phaser.Math.Between(0, 59);
-
-        for (let i = 0; i < totalClips; i++) {
-            let gap = Phaser.Math.Between(15, 90);
-            currentS += gap;
-
-            while (currentS >= 60) { currentS -= 60; currentM++; }
-            while (currentM >= 60) { currentM -= 60; currentH++; }
-            if (currentH >= 24) { currentH = 0; }
-
-            const timeString = this.formatTime(currentH, currentM, currentS);
-            generatedClips.push({
-                id: (i + 1).toString(),
-                timestamp: timeString,
-                sequenceIndex: i
-            });
-        }
-
-        this.correctOrder = [...generatedClips];
-        this.clipsData = Phaser.Utils.Array.Shuffle([...generatedClips]);
+        this.correctOrder = this.p1Data.correctOrder;
+        this.clipsData = Phaser.Utils.Array.Shuffle([...this.correctOrder]);
         this.slotted = new Array(totalClips).fill(null);
 
         Puzzle1.SESSION_DATA = {
             correctOrder: [...this.correctOrder],
-            clipsData: [...generatedClips],
+            clipsData: this.p1Data.correctOrder.map(c => ({...c})),
             completed: false
         };
     }
 
-    formatTime(h, m, s) {
-        const pad = (n) => n.toString().padStart(2, '0');
-        return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    repositionTimelineContent() {
+        const totalSlots = this.clipsData.length;
+        const totalW_Slots = totalSlots * this.clipWidth + (totalSlots - 1) * this.gap;
+        const totalW_Clips = totalSlots * (this.clipWidth + 10);
+
+        const panelCenterX = this.scale.width / 2;
+        const startX_Slots = panelCenterX - (totalW_Slots / 2) + (this.clipWidth / 2);
+        const y_Slots = this.panelY + (this.panelHeight * 0.35);
+
+        this.slots.forEach((slot, i) => {
+            const x = startX_Slots + i * (this.clipWidth + this.gap);
+            slot.x = x;
+            slot.y = y_Slots;
+            slot.zone.setPosition(x, y_Slots);
+
+            slot.graphics.clear();
+            slot.graphics.lineStyle(2, GameConfig.PALETTE.INTERNAL_HIGHLIGHT, 1);
+
+            const cw = this.clipWidth;
+            const ch = this.clipHeight;
+            const len = 15;
+
+            slot.graphics.moveTo(x - cw/2, y_Slots - ch/2 + len); slot.graphics.lineTo(x - cw/2, y_Slots - ch/2); slot.graphics.lineTo(x - cw/2 + len, y_Slots - ch/2);
+            slot.graphics.moveTo(x + cw/2 - len, y_Slots - ch/2); slot.graphics.lineTo(x + cw/2, y_Slots - ch/2); slot.graphics.lineTo(x + cw/2, y_Slots - ch/2 + len);
+            slot.graphics.moveTo(x + cw/2, y_Slots + ch/2 - len); slot.graphics.lineTo(x + cw/2, y_Slots + ch/2); slot.graphics.lineTo(x + cw/2 - len, y_Slots + ch/2);
+            slot.graphics.moveTo(x - cw/2 + len, y_Slots + ch/2); slot.graphics.lineTo(x - cw/2, y_Slots + ch/2); slot.graphics.lineTo(x - cw/2, y_Slots + ch/2 - len);
+            slot.graphics.strokePath();
+
+            slot.graphics.fillStyle(GameConfig.PALETTE.BACKGROUND.CONTAINER, 0.5);
+            slot.graphics.fillRect(x - cw/2 + 4, y_Slots - ch/2 + 4, cw - 8, ch - 8);
+            this.children.getByName(`slot_text_${i}`).setPosition(x, y_Slots);
+        });
+
+        const startY_Clips = this.panelY + (this.panelHeight * 0.65);
+        const startX_Clips = panelCenterX - (totalW_Clips / 2) + (this.clipWidth/2);
+
+        this.clips.forEach((container, index) => {
+            const x = startX_Clips + index * (this.clipWidth + 10);
+
+            if (container.y === container.startY) {
+                container.x = x;
+                container.startY = startY_Clips;
+                container.y = startY_Clips;
+            }
+            container.startX = x;
+        });
+
+        if (this.instructionText) {
+            this.instructionText.setPosition(this.panelX + 30, this.panelY + 30);
+        }
     }
 
     createTimelineSlots() {
@@ -362,7 +284,7 @@ class Puzzle1 extends Phaser.Scene {
             const slotZone = this.add.zone(x, y, this.clipWidth, this.clipHeight).setRectangleDropZone(this.clipWidth, this.clipHeight);
             const graphics = this.add.graphics();
 
-            graphics.lineStyle(2, this.#THEME_P1.INTERNAL_HIGHLIGHT, 1);
+            graphics.lineStyle(2, GameConfig.PALETTE.INTERNAL_HIGHLIGHT, 1);
 
             const cw = this.clipWidth;
             const ch = this.clipHeight;
@@ -377,12 +299,12 @@ class Puzzle1 extends Phaser.Scene {
             };
             drawBracket();
 
-            graphics.fillStyle(this.#THEME_P1.BACKGROUND.CONTAINER, 0.5);
+            graphics.fillStyle(GameConfig.PALETTE.BACKGROUND.CONTAINER, 0.5);
             graphics.fillRect(x - cw/2 + 4, y - ch/2 + 4, cw - 8, ch - 8);
 
             this.add.text(x, y, `0${i+1}`, {
-                fontFamily: this.#THEME_P1.FONT, fontSize: '20px', color: this.#THEME_P1.INTERNAL_HIGHLIGHT
-            }).setOrigin(0.5);
+                fontFamily: GameConfig.PALETTE.FONT, fontSize: '20px', color: GameConfig.PALETTE.INTERNAL_HIGHLIGHT
+            }).setOrigin(0.5).setName(`slot_text_${i}`);
 
             this.slots.push({
                 x: x, y: y, graphics: graphics, zone: slotZone
@@ -409,19 +331,19 @@ class Puzzle1 extends Phaser.Scene {
             container.add(shadow);
 
             const bg = this.add.graphics();
-            bg.fillStyle(this.#THEME_P1.BACKGROUND.CONTAINER, 1);
+            bg.fillStyle(GameConfig.PALETTE.BACKGROUND.CONTAINER, 1);
             bg.fillRoundedRect(-this.clipWidth/2, -this.clipHeight/2, this.clipWidth, this.clipHeight, 4);
-            bg.lineStyle(1, this.#THEME_P1.INTERNAL_HIGHLIGHT);
+            bg.lineStyle(1, GameConfig.PALETTE.INTERNAL_HIGHLIGHT);
             bg.strokeRoundedRect(-this.clipWidth/2, -this.clipHeight/2, this.clipWidth, this.clipHeight, 4);
             container.add(bg);
 
             const accent = this.add.graphics();
-            accent.fillStyle(this.#THEME_P1.ACCENTS.PRIMARY, 1);
+            accent.fillStyle(GameConfig.PALETTE.ACCENTS.PRIMARY, 1);
             accent.fillRect(-this.clipWidth/2, -this.clipHeight/2, 4, this.clipHeight);
             container.add(accent);
 
             const timeText = this.add.text(0, 0, data.timestamp, {
-                fontFamily: this.#THEME_P1.FONT, fontSize: '24px', color: this.#THEME_P1.TEXT.PRIMARY
+                fontFamily: GameConfig.PALETTE.FONT, fontSize: '24px', color: GameConfig.PALETTE.TEXT.PRIMARY
             }).setOrigin(0.5, 0.5);
 
             container.add([timeText]);
@@ -442,9 +364,9 @@ class Puzzle1 extends Phaser.Scene {
             container.setScale(1.05);
 
             container.visuals.bg.clear();
-            container.visuals.bg.fillStyle(this.#THEME_P1.BACKGROUND.CONTAINER, 1);
+            container.visuals.bg.fillStyle(GameConfig.PALETTE.BACKGROUND.CONTAINER, 1);
             container.visuals.bg.fillRoundedRect(-this.clipWidth/2, -this.clipHeight/2, this.clipWidth, this.clipHeight, 4);
-            container.visuals.bg.lineStyle(2, this.#THEME_P1.ACCENTS.SECONDARY);
+            container.visuals.bg.lineStyle(2, GameConfig.PALETTE.ACCENTS.SECONDARY);
             container.visuals.bg.strokeRoundedRect(-this.clipWidth/2, -this.clipHeight/2, this.clipWidth, this.clipHeight, 4);
         });
 
@@ -490,16 +412,16 @@ class Puzzle1 extends Phaser.Scene {
 
     resetContainerVisuals(container) {
         container.visuals.bg.clear();
-        container.visuals.bg.fillStyle(this.#THEME_P1.BACKGROUND.CONTAINER, 1);
+        container.visuals.bg.fillStyle(GameConfig.PALETTE.BACKGROUND.CONTAINER, 1);
         container.visuals.bg.fillRoundedRect(-this.clipWidth/2, -this.clipHeight/2, this.clipWidth, this.clipHeight, 4);
-        container.visuals.bg.lineStyle(1, this.#THEME_P1.INTERNAL_HIGHLIGHT);
+        container.visuals.bg.lineStyle(1, GameConfig.PALETTE.INTERNAL_HIGHLIGHT);
         container.visuals.bg.strokeRoundedRect(-this.clipWidth/2, -this.clipHeight/2, this.clipWidth, this.clipHeight, 4);
     }
 
     validate() {
         if (this.slotted.includes(null)) {
             this.instructionText.setText("ERROR: Timeline incomplete. Fill all slots.");
-            this.instructionText.setColor(this.#THEME_P1.LOGIC.DANGER_STR);
+            this.instructionText.setColor(GameConfig.PALETTE.LOGIC.DANGER_STR);
             this.cameras.main.shake(150, 0.005);
             return;
         }
@@ -518,16 +440,16 @@ class Puzzle1 extends Phaser.Scene {
     onFail() {
         this.cameras.main.flash(200, 100, 0, 0);
         this.instructionText.setText("ERROR: Sequence mismatch. Verify timestamps.");
-        this.instructionText.setColor(this.#THEME_P1.LOGIC.DANGER_STR);
+        this.instructionText.setColor(GameConfig.PALETTE.LOGIC.DANGER_STR);
 
         this.clips.forEach(c => {
             c.visuals.accent.clear();
-            c.visuals.accent.fillStyle(this.#THEME_P1.LOGIC.DANGER, 1);
+            c.visuals.accent.fillStyle(GameConfig.PALETTE.LOGIC.DANGER, 1);
             c.visuals.accent.fillRect(-this.clipWidth/2, -this.clipHeight/2, 4, this.clipHeight);
 
             this.time.delayedCall(500, () => {
                 c.visuals.accent.clear();
-                c.visuals.accent.fillStyle(this.#THEME_P1.ACCENTS.PRIMARY, 1);
+                c.visuals.accent.fillStyle(GameConfig.PALETTE.ACCENTS.PRIMARY, 1);
                 c.visuals.accent.fillRect(-this.clipWidth/2, -this.clipHeight/2, 4, this.clipHeight);
             });
         });
@@ -539,21 +461,21 @@ class Puzzle1 extends Phaser.Scene {
         }
 
         this.instructionText.setText("SUCCESS: Timeline reconstruction verified.");
-        this.instructionText.setColor(this.#THEME_P1.LOGIC.SUCCESS_STR);
+        this.instructionText.setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);
 
         this.clips.forEach(c => {
             c.disableInteractive();
 
             c.visuals.accent.clear();
-            c.visuals.accent.fillStyle(this.#THEME_P1.LOGIC.SUCCESS, 1);
+            c.visuals.accent.fillStyle(GameConfig.PALETTE.LOGIC.SUCCESS, 1);
             c.visuals.accent.fillRect(-this.clipWidth/2, -this.clipHeight/2, 4, this.clipHeight);
 
-            c.visuals.bg.lineStyle(2, this.#THEME_P1.LOGIC.SUCCESS);
+            c.visuals.bg.lineStyle(2, GameConfig.PALETTE.LOGIC.SUCCESS);
             c.visuals.bg.strokeRoundedRect(-this.clipWidth/2, -this.clipHeight/2, this.clipWidth, this.clipHeight, 4);
         });
 
         this.slots.forEach(s => {
-            s.graphics.lineStyle(2, this.#THEME_P1.LOGIC.SUCCESS, 1);
+            s.graphics.lineStyle(2, GameConfig.PALETTE.LOGIC.SUCCESS, 1);
             const cw = this.clipWidth;
             const ch = this.clipHeight;
             const len = 15;

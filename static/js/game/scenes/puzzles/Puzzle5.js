@@ -55,57 +55,11 @@ const blobToImg = (svgString) => {
     return URL.createObjectURL(blob);
 };
 
-const THEME_P6 = {
-    BACKGROUND: {
-        DEFAULT: 0x0c0c10,
-        CONTAINER: 0x171720,
-        OVERLAY: 0x000000
-    },
-    ACCENTS: {
-        PRIMARY: 0xFFB74D,
-        SECONDARY: 0x5DADE2
-    },
-    STROKE: 0x000000,
-    INTERNAL_HIGHLIGHT: 0x333340,
-    TEXT: {
-        TITLE: '#FFB74D',
-        PRIMARY: '#FFFFFF',
-        MUTED: '#888899',
-        BLACK: '#000000'
-    },
-    BUTTON: {
-        TEXT: { DEFAULT: '#FFFFFF', HOVER: '#FFFFFF' },
-        SCALE_HOVER: 1.02,
-        SCALE_DOWN: 0.98,
-        BORDER: {
-            WIDTH_DEFAULT: 2,
-            WIDTH_HOVER: 2,
-            WIDTH_DOWN: 1,
-            COLOR_DEFAULT: 0xFFB74D,
-            COLOR_HOVER: 0x5DADE2,
-            COLOR_DOWN: 0xFFB74D
-        },
-        FILL: {
-            DEFAULT: 0x171720,
-            HOVER: 0x2A2A38,
-            DOWN: 0xFFB74D,
-            ALPHA_DEFAULT: 1,
-            ALPHA_DOWN: 0.4
-        },
-        RADIUS: 10
-    },
-    FONT: 'Arial, Verdana, sans-serif',
-    LOGIC: {
-        SUCCESS: 0x00e600,
-        SUCCESS_STR: '#00e600',
-    }
-};
-
 class Puzzle5 extends Phaser.Scene {
     static SESSION_DATA = null;
 
     constructor() {
-        super('Puzzle5');
+        super(GameConfig.SCENES.PUZZLES.P5);
 
         this.panelWidth = 900;
         this.panelHeight = 600;
@@ -113,7 +67,6 @@ class Puzzle5 extends Phaser.Scene {
         this.footerHeight = 70;
         this.currentTool = 'uv';
         this.prints = [];
-        this.totalPrints = 3;
         this.pausedScenes = [];
     }
 
@@ -132,6 +85,8 @@ class Puzzle5 extends Phaser.Scene {
     }
 
     create() {
+        this.pausedScenes = [];
+
         this.scene.manager.getScenes(false).forEach(s => {
             if (s.scene.key !== this.scene.key && s.scene.isActive()) {
                 s.scene.pause();
@@ -139,20 +94,24 @@ class Puzzle5 extends Phaser.Scene {
             }
         });
 
+        const passengers = window.SessionManager?.getPuzzleData()?.P5?.selected || [];
+        this.totalPrints = passengers.length;
+        this.passengerPrints = passengers;
+
         this.updatePanelBounds();
         this.createBackground();
         this.createUI();
-        this.knifeContainer = this.add.container(0, 0);
 
+        this.knifeContainer = this.add.container(0, 0);
         this.knife = this.add.image(0, 0, 'knife').setScale(1.1).setAngle(5);
         this.knifeContainer.add(this.knife);
 
-        this.uvLightSprite = this.add.image(0, 0, 'light');
-        this.uvLightSprite.setTint(0x7c4dff);
-        this.uvLightSprite.setAlpha(0);
-        this.uvLightSprite.setBlendMode(Phaser.BlendModes.SCREEN);
-        this.uvLightSprite.setScale(1.2);
-        this.uvLightSprite.setDepth(20);
+        this.uvLightSprite = this.add.image(0, 0, 'light')
+            .setTint(0x7c4dff)
+            .setAlpha(0)
+            .setBlendMode(Phaser.BlendModes.SCREEN)
+            .setScale(1.2)
+            .setDepth(20);
 
         this.particles = this.add.particles(0, 0, 'dust', {
             speed: { min: -20, max: 20 },
@@ -163,30 +122,47 @@ class Puzzle5 extends Phaser.Scene {
             emitting: false
         });
         this.particles.setDepth(25);
+
         this.setupPrints();
+
         this.input.on('pointermove', (pointer) => {
             this.uvLightSprite.x = pointer.x;
             this.uvLightSprite.y = pointer.y;
         });
 
-        this.scale.on('resize', (gameSize) => {
-            this.cameras.main.setViewport(0, 0, gameSize.width, gameSize.height);
-            this.updatePanelBounds();
-            this.rebuildBackground(gameSize.width, gameSize.height);
-            this.repositionUI();
-            this.repositionGameObjects();
-        });
+        this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
 
         this.repositionGameObjects();
         this.setTool('uv');
+
+        PuzzleUtils.addSafeResizeListener(this, (gameSize) => {
+            if (!this.cameras || !this.cameras.main) return;
+
+            this.cameras.main.setViewport(0, 0, gameSize.width, gameSize.height);
+
+            this.updatePanelBounds();
+
+            PuzzleUtils.rebuildBackground(
+                this,
+                this.bgGraphics,
+                this.grid,
+                this.noise,
+                this.panelX,
+                this.panelY,
+                this.panelWidth,
+                this.panelHeight,
+                gameSize.width,
+                gameSize.height
+            );
+
+            this.repositionUI();
+            this.repositionGameObjects();
+        });
     }
 
     handleClose() {
-        if (this.pausedScenes.length > 0) {
-            this.pausedScenes.forEach(key => {
-                this.scene.resume(key);
-            });
-        }
+        this.pausedScenes.forEach(key => this.scene.resume(key));
+        this.input.setDefaultCursor('default');
         this.scene.stop();
     }
 
@@ -196,39 +172,44 @@ class Puzzle5 extends Phaser.Scene {
     }
 
     update() {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+            PuzzleUtils.handleClose(this, this.pausedScenes);
+        }
         const pointer = this.input.activePointer;
         if (this.currentTool === 'uv') {
             this.uvLightSprite.setAlpha(0.6);
             this.input.setDefaultCursor('none');
         } else {
             this.uvLightSprite.setAlpha(0);
-            if (this.currentTool === 'powder' || this.currentTool === 'tape') {
-                this.input.setDefaultCursor('crosshair');
-            } else {
-                this.input.setDefaultCursor('default');
-            }
+            this.input.setDefaultCursor((this.currentTool === 'powder' || this.currentTool === 'tape') ? 'crosshair' : 'default');
         }
         this.prints.forEach(p => p.update(pointer, this.currentTool, this.uvLightSprite.x, this.uvLightSprite.y));
     }
 
     setupPrints() {
         this.prints = [];
-        this.createFixedPrints();
+        this.createDynamicPrints();
     }
 
-    createFixedPrints() {
-        const safePositions = [
-            { x: -300, y: -5, rotation: 80, scale: 0.6, flip: false },
-            { x: -120, y: 10, rotation: -10, scale: 0.65, flip: true },
-            { x: 200, y: 30, rotation: 80, scale: 0.6, flip: false }
-        ];
+    createDynamicPrints() {
+        const knifeBounds = { width: 600, height: 200 };
+        const padding = 50;
 
-        safePositions.forEach((pos, index) => {
-            const print = new Fingerprint(this, pos.x, pos.y, pos.rotation, pos.scale, pos.flip, index);
+        for (let i = 0; i < this.totalPrints; i++) {
+            const x = Phaser.Math.Between(-knifeBounds.width/2 + padding, knifeBounds.width/2 - padding);
+            const y = Phaser.Math.Between(-knifeBounds.height/2 + padding, knifeBounds.height/2 - padding);
+            const rotation = Phaser.Math.Between(-30, 30);
+            const scale = Phaser.Math.FloatBetween(0.5, 0.8);
+            const flip = Phaser.Math.Between(0, 1) === 1;
+
+            const print = new Fingerprint(this, x, y, rotation, scale, flip, i);
+            print.passenger = this.passengerPrints[i];
+            print.fingerprintId = `FP-${print.passenger?.id || i}`;
             this.prints.push(print);
+
             this.knifeContainer.add(print.uvSprite);
             this.knifeContainer.add(print.dustSprite);
-        });
+        }
 
         this.loadProgress();
     }
@@ -263,7 +244,7 @@ class Puzzle5 extends Phaser.Scene {
         this.grid = this.add.grid(
             this.scale.width/2, this.scale.height/2,
             this.panelWidth, this.panelHeight,
-            40, 40, THEME_P6.BACKGROUND.DEFAULT, 0, THEME_P6.INTERNAL_HIGHLIGHT, 0.08
+            40, 40, GameConfig.PALETTE.BACKGROUND.DEFAULT, 0, GameConfig.PALETTE.INTERNAL_HIGHLIGHT, 0.08
         ).setDepth(-10);
 
         this.noise = this.add.rectangle(
@@ -278,18 +259,18 @@ class Puzzle5 extends Phaser.Scene {
         if (this.bgGraphics) {
             this.bgGraphics.clear();
 
-            this.bgGraphics.fillStyle(THEME_P6.BACKGROUND.OVERLAY, 0.5);
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.OVERLAY, 0.5);
             this.bgGraphics.fillRect(0, 0, w, h);
             this.bgGraphics.setInteractive(new Phaser.Geom.Rectangle(0, 0, w, h), Phaser.Geom.Rectangle.Contains);
 
             const r = 16;
-            this.bgGraphics.fillStyle(THEME_P6.BACKGROUND.DEFAULT, 1);
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.DEFAULT, 1);
             this.bgGraphics.fillRoundedRect(this.panelX, this.panelY, this.panelWidth, this.panelHeight, r);
 
-            this.bgGraphics.lineStyle(2, THEME_P6.ACCENTS.PRIMARY, 1);
+            this.bgGraphics.lineStyle(2, GameConfig.PALETTE.ACCENTS.PRIMARY, 1);
             this.bgGraphics.strokeRoundedRect(this.panelX, this.panelY, this.panelWidth, this.panelHeight, r);
 
-            this.bgGraphics.fillStyle(THEME_P6.BACKGROUND.CONTAINER, 0.3);
+            this.bgGraphics.fillStyle(GameConfig.PALETTE.BACKGROUND.CONTAINER, 0.3);
             this.bgGraphics.fillCircle(w/2, h/2, this.panelHeight * 0.6);
         }
 
@@ -303,11 +284,11 @@ class Puzzle5 extends Phaser.Scene {
 
     createUI() {
         this.instrText = this.add.text(this.panelX + 30, this.panelY + 40, "STATUS: Select UV Light to scan.", {
-            fontFamily: THEME_P6.FONT, fontSize: '16px', color: THEME_P6.TEXT.PRIMARY
+            fontFamily: GameConfig.PALETTE.FONT, fontSize: '16px', color: GameConfig.PALETTE.TEXT.PRIMARY
         });
 
         this.footerContainer = this.add.container(0, 0);
-        this.footerDivider = this.add.rectangle(0, 0, this.panelWidth, 1, THEME_P6.INTERNAL_HIGHLIGHT).setOrigin(0.5);
+        this.footerDivider = this.add.rectangle(0, 0, this.panelWidth, 1, GameConfig.PALETTE.INTERNAL_HIGHLIGHT).setOrigin(0.5);
 
         const btnY = this.footerHeight / 2;
         this.buttons = {};
@@ -342,7 +323,7 @@ class Puzzle5 extends Phaser.Scene {
         const btn = this.add.container(x, y);
         const w = 140;
         const h = 45;
-        const r = THEME_P6.BUTTON.RADIUS;
+        const r = GameConfig.PALETTE.BUTTON.RADIUS;
 
         const bg = this.add.graphics();
         const drawBtn = (isActive) => {
@@ -350,13 +331,13 @@ class Puzzle5 extends Phaser.Scene {
             let fillColor, lineColor, lineWidth, alpha;
 
             if (isActive) {
-                fillColor = THEME_P6.BUTTON.FILL.HOVER;
-                lineColor = THEME_P6.ACCENTS.PRIMARY;
+                fillColor = GameConfig.PALETTE.BUTTON.FILL.HOVER;
+                lineColor = GameConfig.PALETTE.ACCENTS.PRIMARY;
                 lineWidth = 2;
                 alpha = 1;
             } else {
-                fillColor = THEME_P6.BUTTON.FILL.DEFAULT;
-                lineColor = THEME_P6.BUTTON.BORDER.COLOR_DEFAULT;
+                fillColor = GameConfig.PALETTE.BUTTON.FILL.DEFAULT;
+                lineColor = GameConfig.PALETTE.BUTTON.BORDER.COLOR_DEFAULT;
                 lineWidth = 1;
                 alpha = 1;
             }
@@ -370,7 +351,7 @@ class Puzzle5 extends Phaser.Scene {
         drawBtn(false);
 
         const text = this.add.text(0, 0, (icon ? icon + " " : "") + label, {
-            fontFamily: THEME_P6.FONT, fontSize: '14px', fontStyle: 'bold', color: THEME_P6.BUTTON.TEXT.DEFAULT
+            fontFamily: GameConfig.PALETTE.FONT, fontSize: '14px', fontStyle: 'bold', color: GameConfig.PALETTE.BUTTON.TEXT.DEFAULT
         }).setOrigin(0.5);
 
         btn.add([bg, text]);
@@ -385,8 +366,8 @@ class Puzzle5 extends Phaser.Scene {
         btn.on('pointerover', () => {
             if (this.currentTool !== toolId) {
                 bg.clear();
-                bg.fillStyle(THEME_P6.BUTTON.FILL.HOVER, 1);
-                bg.lineStyle(2, THEME_P6.BUTTON.BORDER.COLOR_HOVER);
+                bg.fillStyle(GameConfig.PALETTE.BUTTON.FILL.HOVER, 1);
+                bg.lineStyle(2, GameConfig.PALETTE.BUTTON.BORDER.COLOR_HOVER);
                 bg.strokeRoundedRect(-w/2, -h/2, w, h, r);
                 bg.fillRoundedRect(-w/2, -h/2, w, h, r);
             }
@@ -414,7 +395,7 @@ class Puzzle5 extends Phaser.Scene {
             if (btn.drawBtn && btn.toolId !== 'close') {
                 const isActive = btn.toolId === tool;
                 btn.drawBtn(isActive);
-                btn.text.setColor(isActive ? THEME_P6.TEXT.TITLE : THEME_P6.BUTTON.TEXT.DEFAULT);
+                btn.text.setColor(isActive ? GameConfig.PALETTE.TEXT.TITLE : GameConfig.PALETTE.BUTTON.TEXT.DEFAULT);
             }
         });
 
@@ -432,7 +413,13 @@ class Puzzle5 extends Phaser.Scene {
         const collected = this.prints.filter(p => p.isCollected).length;
         if (collected === this.totalPrints) {
             this.instrText.setText("[PROTOCOL COMPLETE] All evidence secured.");
-            this.instrText.setColor(THEME_P6.LOGIC.SUCCESS_STR);
+            this.instrText.setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);
+
+            Puzzle5.PUZZLE_COMPLETED = {
+                completed: true,
+                passengers: this.passengerPrints
+            };
+
             this.tweens.killTweensOf(this.knife);
             this.tweens.add({
                 targets: this.knife,
@@ -444,7 +431,7 @@ class Puzzle5 extends Phaser.Scene {
                 repeat: -1
             });
         } else {
-            this.instrText.setColor(THEME_P6.TEXT.PRIMARY);
+            this.instrText.setColor(GameConfig.PALETTE.TEXT.PRIMARY);
             this.instrText.setText(`(${collected}/${this.totalPrints}) Prints Secured. Select next tool.`);
         }
     }

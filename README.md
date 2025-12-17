@@ -54,8 +54,10 @@
   - [x] SelectMissionScene
   - [x] GameScene.js
 - [x] **Puzzles**
-  - [x] Rough implementation for Puzzle1–Puzzle8
+  - [x] Puzzle1–Puzzle7 core logic improved
   - [x] Integrated into mission flow
+  - [x] PuzzleUtils.js added
+  - [x] Proper return-to-game flow
 - [x] **Options / Settings**
   - [x] Control settings added
   - [x] Account settings added
@@ -88,10 +90,8 @@
   - [ ] Credits
   - [ ] FAQ
   - [ ] Contact links
-- [ ] **Finalize Puzzle Logic (1–8)**
-  - [ ] Replace placeholder logic
+- [ ] **Finalize Puzzle Logic (1–7)**
   - [ ] Add final UI
-  - [ ] Return-to-game flow
 - [ ] **UI/UX Optimization**
   - [ ] Animation polish
   - [ ] Responsive scaling
