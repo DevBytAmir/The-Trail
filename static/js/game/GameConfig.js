@@ -100,12 +100,41 @@ const GameConfig = {
             GAME_BACKGROUND: { key: 'bg_game', file: '/static/assets/images/backgrounds/game.png' },
             SPRITES: {
                 WOMAN: {
-                    WALK: { key: 'woman-walk', file: '/static/assets/images/sprites/woman.png' },
-                    IDLE: { key: 'woman-idle', file: '/static/assets/images/sprites/woman-idle.png' }
+                    WALK: { key: 'woman-walk', file: '/static/assets/images/sprites/detective/woman.png' },
+                    IDLE: { key: 'woman-idle', file: '/static/assets/images/sprites/detective/woman-idle.png' }
                 },
                 MAN: {
-                    WALK: { key: 'man-walk', file: '/static/assets/images/sprites/man.png' },
-                    IDLE: { key: 'man-idle', file: '/static/assets/images/sprites/man-idle.png' }
+                    WALK: { key: 'man-walk', file: '/static/assets/images/sprites/detective/man.png' },
+                    IDLE: { key: 'man-idle', file: '/static/assets/images/sprites/detective/man-idle.png' }
+                },
+                NPC: {
+                    NPC_1: {
+                        IDLE: { key: 'npc-1-idle', file: '/static/assets/images/sprites/npc/idle/npc-1.png' }
+                    },
+                    NPC_2: {
+                        IDLE: { key: 'npc-2-idle', file: '/static/assets/images/sprites/npc/idle/npc-2.png' }
+                    },
+                    NPC_3: {
+                        IDLE: { key: 'npc-3-idle', file: '/static/assets/images/sprites/npc/idle/npc-3.png' }
+                    },
+                    NPC_4: {
+                        WALK: { key: 'npc-4-walk', file: '/static/assets/images/sprites/npc/walk/npc-4-walking.png' }
+                    },
+                    NPC_5: {
+                        WALK: { key: 'npc-5-walk', file: '/static/assets/images/sprites/npc/walk/npc-5-walking.png' }
+                    },
+                    NPC_6: {
+                        WALK: { key: 'npc-6-walk', file: '/static/assets/images/sprites/npc/walk/npc-6-walking.png' }
+                    },
+                    NPC_9: {
+                        WALK: { key: 'npc-9-walk', file: '/static/assets/images/sprites/npc/walk/npc-9-walk.png' }
+                    },
+                    NPC_10: {
+                        IDLE: { key: 'npc-10-idle', file: '/static/assets/images/sprites/npc/idle/npc-10.png' }
+                    },
+                    POLICE: {
+                        IDLE: { key: 'police-idle', file: '/static/assets/images/sprites/npc/idle/police.png' }
+                    }
                 }
             }
         },

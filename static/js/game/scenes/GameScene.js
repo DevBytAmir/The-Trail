@@ -1,51 +1,11 @@
-const THEME_P1 = {
-    BACKGROUND: {
-        DEFAULT: 0x0c0c10,
-        CONTAINER: 0x171720
-    },
-    ACCENTS: {
-        PRIMARY: 0xFFB74D,
-        SECONDARY: 0x5DADE2
-    },
-    STROKE: 0x000000,
-    INTERNAL_HIGHLIGHT: 0x333340,
-    TEXT: {
-        TITLE: '#FFB74D',
-        PRIMARY: '#FFFFFF',
-        MUTED: '#e5e5e5ff'
-    },
-    BUTTON: {
-        TEXT: { DEFAULT: '#FFFFFF', HOVER: '#FFFFFF' },
-        SCALE_HOVER: 1.02,
-        SCALE_DOWN: 0.98,
-        BORDER: {
-            WIDTH_DEFAULT: 2,
-            WIDTH_HOVER: 2,
-            WIDTH_DOWN: 1,
-            COLOR_DEFAULT: 0xFFB74D,
-            COLOR_HOVER: 0x5DADE2,
-            COLOR_DOWN: 0xFFB74D
-        },
-        FILL: {
-            DEFAULT: 0x171720,
-            HOVER: 0x2A2A38,
-            DOWN: 0xFFB74D,
-            ALPHA_DEFAULT: 1,
-            ALPHA_DOWN: 0.4
-        },
-        RADIUS: 10
-    },
-    FONT: 'Arial, Verdana, sans-serif'
-};
-
 const PUZZLE_CONFIG = [
-    { key: 'Puzzle1', x: 400, y: 400 },
-    { key: 'Puzzle2', x: 1000, y: 300 },
-    { key: 'Puzzle3', x: 1600, y: 400 },
-    { key: 'Puzzle5', x: 400, y: 1000 },
-    { key: 'Puzzle6', x: 1000, y: 1000 },
-    { key: 'Puzzle7', x: 1600, y: 1000 },
-    { key: 'Puzzle8', x: 1000, y: 1600 }
+    { key: 'Puzzle1', x: 232.66668701171875 , y: 901.1666564941406, texture: 'cliptape', scale: 0.05 },
+    { key: 'Puzzle2', x: 752.6666870117188 , y: 885.1666564941406, texture: 'rippedbp', scale: 0.03},
+    { key: 'Puzzle3', x: 955.6, y: 485.1, texture: 'electricity', scale: 0.05 },
+    { key: 'Puzzle4', x: 528.6, y: 335.1, texture: 'computer', scale: 0.08 },
+    { key: 'Puzzle5', x: 600, y: 500, scale: 0.5 },
+    { key: 'Puzzle6', x: 136.83334350585938, y: 294.16668701171875, texture: 'fingerprintscanner', scale: 0.03  },
+    { key: 'Puzzle7', x: 825.1666564941406 , y: 680.1666870117188, texture:'namescreen', scale: 0.05 },
 ];
 
 /**
@@ -61,18 +21,21 @@ class GameScene extends Phaser.Scene {
         this.player = null;
         this.cursors = null;
         this.wasd = null;
-        this.keyE = null;
-        this.dots = null;
+        this.keyInteract = null;
         this.interactionText = null;
         this.speed = 250;
 
-        this.selected = "woman";
+        this.selected = "man";
         this.lastDirection = "down";
 
         this.isDrawing = false;
         this.startX = 0;
         this.startY = 0;
         this.rectangleGraphics = null;
+        this.npcs = null;
+        this.wallData = null;
+
+        this.isInteractionOnCooldown = false;
     }
 
     preload() {
@@ -82,6 +45,15 @@ class GameScene extends Phaser.Scene {
         this.load.spritesheet(GameConfig.ASSETS.IMAGES.SPRITES.MAN.IDLE.key, GameConfig.ASSETS.IMAGES.SPRITES.MAN.IDLE.file, { frameWidth: 64, frameHeight: 64 });
         this.load.spritesheet(GameConfig.ASSETS.IMAGES.SPRITES.WOMAN.WALK.key, GameConfig.ASSETS.IMAGES.SPRITES.WOMAN.WALK.file, { frameWidth: 64, frameHeight: 64 });
         this.load.spritesheet(GameConfig.ASSETS.IMAGES.SPRITES.WOMAN.IDLE.key, GameConfig.ASSETS.IMAGES.SPRITES.WOMAN.IDLE.file, { frameWidth: 64, frameHeight: 64 });
+
+        this.load.image('electricity', 'static/assets/images/puzzles/electricity.png');
+        this.load.image('computer', 'static/assets/images/puzzles/computer.png');
+        this.load.image('fingerprintscanner', 'static/assets/images/puzzles/fingerprintscanner.png');
+        this.load.image('cliptape', 'static/assets/images/puzzles/cliptape.png');
+        this.load.image('rippedbp', 'static/assets/images/puzzles/rippedbp.png');
+        this.load.image('namescreen', 'static/assets/images/puzzles/namescreen.png');
+
+        this.loadNPCSprites();
     }
 
     create() {
@@ -108,6 +80,8 @@ class GameScene extends Phaser.Scene {
 
         this.physics.world.setBounds(0, 0, mapSize, mapSize);
 
+        this.createThunderstormEffect(mapSize);
+
         const walkingSheet = this.selected + "-walk";
         const idleSheet = this.selected + "-idle";
 
@@ -117,11 +91,19 @@ class GameScene extends Phaser.Scene {
             console.warn("Spritesheets not found.");
         }
 
-        const dotGraphics = this.make.graphics({ x: 0, y: 0, add: false });
-        dotGraphics.fillStyle(0xffff00);
-        dotGraphics.fillCircle(16, 16, 16);
-        dotGraphics.generateTexture('dotTexture', 32, 32);
-        dotGraphics.destroy();
+        this.createNPCAnimations();
+
+        this.puzzleInteractables = this.physics.add.staticGroup();
+        PUZZLE_CONFIG.forEach(config => {
+            const textureKey = config.texture || 'machine';
+            const scaleVal = (config.scale !== undefined) ? config.scale : 0.5;
+            const obj = this.puzzleInteractables.create(config.x, config.y, textureKey);
+            obj.setScale(scaleVal);
+            obj.refreshBody();            obj.body.setSize(obj.body.width, obj.body.height * 0.5);
+            obj.body.setOffset(0, obj.body.height * 0.5);
+            obj.setDepth(9);
+            obj.setData('puzzleKey', config.key);
+        });
 
         this.player = this.physics.add.sprite(400, 300, idleSheet);
         this.player.setScale(1);
@@ -131,32 +113,39 @@ class GameScene extends Phaser.Scene {
         this.safePlayAnimation(this.selected + "-idle-down");
 
         this.walls = this.physics.add.staticGroup();
-        const wallData = [
-            { x: 341.5, y: 237.5, width: 33.5, height: 263 },
-            { x: 28.5, y: 216, width: 314, height: 101 },
-            { x: 156.5, y: 368.5, width: 24, height: 11 },
-            { x: 373.5, y: 230.5, width: 262, height: 112.5 },
-            { x: 634.5, y: 253.5, width: 46, height: 111 },
-            { x: 454, y: 319, width: 147.5, height: 59.5 },
-            { x: 679, y: 240.5, width: 344.5, height: 132 },
-            { x: 679.5, y: 413.5, width: 316.5, height: 97 },
-            { x: 680.5, y: 511, width: 37, height: 67 },
-            { x: 975, y: 413.5, width: 48.5, height: 609.5 },
-            { x: 0, y: 972, width: 1022.5, height: 48.5 },
-            { x: 341, y: 608, width: 33.5, height: 275 },
-            { x: 0, y: 723.5, width: 345, height: 108 },
-            { x: 647.5, y: 616.5, width: 30.5, height: 173.5 },
-            { x: 646, y: 614.5, width: 331, height: 97 },
-            { x: 340.5, y: 938, width: 33.5, height: 46.5 },
-            { x: 5.481540930979122, y: 234.5, width: 20.829855537720732, height: 786 },
-            { x: 488.45184590690207, y: 714, width: 43.304173354735155, height: 21 }, //flowers
-            { x: 747.3715890850722, y: 801, width: 26.311396468699854, height: 20.5 },
-            { x: 820.2760834670946, y: 797, width: 30.148475120385342, height: 24 },
-            { x: 745.1789727126805, y: 885, width: 26.859550561797846, height: 21 },
-            { x: 824.661316211878, y: 884.5, width: 26.311396468699854, height: 20.5 },
-        ];
+        this.wallData = [
+            { x: 378.524937633628, y: 245.66667597823638, width: 252.07126543910778, height: 93.33332962460005 },
+            { x: 459.08592105040685, y: 341.50000296036393, width: 132.68581519637877, height: 28.333332207467834 },
+            { x: 639.8592128951377, y: 271.83333906200176, width: 35.62035307285328, height: 85.83332992262325 },
+            { x: 687.0561807166685, y: 222.6666743490428, width: 333.05030123117854, height: 139.16666113668037 },
+            { x: 687.1793097914297, y: 422.1666600637968, width: 24.488992737586727, height: 144.24999426802026 },
+            { x: 720.5733907972296, y: 422.83332670397255, width: 258.2475597781869, height: 79.16666352086611 },
+            { x: 651.5589567185764, y: 624.1666520370384, width: 21.721625780656495, height: 157.58332707153454 },
+            { x: 682.2815112439123, y: 624.0833187070164, width: 295.2036760912722, height: 74.1666637195483 },
+            { x: 491.92309971144937, y: 712.3333152002765, width: 36.06560748626407, height: 26.249998956918716 },
+            { x: 346.3612129855533, y: 234.7500008443991, width: 21.817466257122703, height: 253.74998991688136 },
+            { x: 30.959495958743105, y: 223.0833346413241, width: 313.01385262769884, height: 83.83333000209609 },
+            { x: 345.75436624008466, y: 615.1666523946662, width: 23.153229497354687, height: 260.08332299855056 },
+            { x: 744.171874707995, y: 799.4999784032514, width: 32.94882659238931, height: 25.83333230680887 },
+            { x: 820.7556338146297, y: 799.0833117531415, width: 33.3940810058001, height: 24.166665706369713 },
+            { x: 744.6171291214057, y: 884.0833083755449, width: 31.613063352157383, height: 24.58333235647956 },
+            { x: 821.2008882280404, y: 884.9166416757646, width: 36.51086189967475, height: 24.166665706369713 },
+            { x: 951.2151769439552, y: 908.3749740769476, width: 20.03644860348004, height: 62.08333086636344 },
+            { x: 914.2590606308698, y: 944.2083059863924, width: 56.54731050315479, height: 22.916665756040175 },
+            { x: 29.178478305100384, y: 729.3333145247573, width: 309.89707173382425, height: 89.49999644358968 },
+            { x: 130.6964845627325, y: 891.2916414224449, width: 114.4303842465414, height: 44.999998211860884 },
+            { x: 185.46277741224446, y: 861.7083092646476, width: 17.364922123016015, height: 19.99999920527148 },
+            { x: 140.9373360711778, y: 614.7499857445564, width: 37.401370726496054, height: 23.749999056259867 },
+            { x: 192.14159361340455, y: 565.1666543814877, width: 14.24814122914131, height: 12.083332853184857 },
+            { x: 44.76238277447379, y: 430.4999930659933, width: 7.1240706145705985, height: 9.166666302416047 },
+            { x: 2.0179590870496895, y: 226.91666782233446, width: 20.48170301689072, height: 792.2916351838256 },
+            { x: 7.361012047977738, y: 978.3749712953977, width: 1002.1824930527749, height: 34.16666530900534 },
+            { x: 347.0330254231232, y: 947.124972537161, width: 19.59119419006936, height: 27.499998907248255 },
+            { x: 983.2734947095232, y: 418.9999935229622, width: 34.28458983262135, height: 593.5416430814408 },
+            { x: 44.76238277447379, y: 800.5833116935369, width: 16.029158882783975, height: 40.416665060652576 },
+            ];
 
-        wallData.forEach(wall => {
+        this.wallData.forEach(wall => {
             const wallRect = this.add.rectangle(wall.x + wall.width / 2, wall.y + wall.height / 2, wall.width, wall.height, 0x000000, 0);
             wallRect.setVisible(false);
             this.physics.add.existing(wallRect, true);
@@ -164,30 +153,30 @@ class GameScene extends Phaser.Scene {
         });
         this.physics.add.collider(this.player, this.walls);
 
-        this.dots = this.physics.add.group();
-        PUZZLE_CONFIG.forEach(config => {
-            const dot = this.dots.create(config.x, config.y, 'dotTexture');
-            dot.setImmovable(true);
-            dot.setData('puzzleKey', config.key);
+        this.npcs = this.physics.add.group();
+        this.spawnNPCs();
+
+        this.physics.add.collider(this.npcs, this.walls, (npc, wall) => {
+            this.handleNPCWallCollision(npc);
         });
 
         const borderGraphics = this.add.graphics();
-        borderGraphics.lineStyle(10, THEME_P1.ACCENTS.PRIMARY, 1);
+        borderGraphics.lineStyle(10, GameConfig.PALETTE.ACCENTS.PRIMARY, 1);
         borderGraphics.strokeRect(0, 0, mapSize, mapSize);
 
         this.interactionText = this.add.text(0, 0, "Press 'E' to interact", {
-            fontFamily: THEME_P1.FONT,
+            fontFamily: GameConfig.PALETTE.FONT,
             fontSize: '16px',
-            color: THEME_P1.TEXT.PRIMARY,
+            color: GameConfig.PALETTE.TEXT.PRIMARY,
             backgroundColor: '#000000',
             padding: { x: 10, y: 6 }
         });
 
         this.interactionText.setStyle({
-            backgroundColor: '#' + THEME_P1.BUTTON.FILL.DEFAULT.toString(16),
+            backgroundColor: '#' + GameConfig.PALETTE.BUTTON.FILL.DEFAULT.toString(16),
             fixedWidth: 0
         });
-        this.interactionText.setStroke(THEME_P1.BUTTON.BORDER.COLOR_DEFAULT, 2);
+        this.interactionText.setStroke(GameConfig.PALETTE.BUTTON.BORDER.COLOR_DEFAULT, 2);
 
         this.interactionText.setOrigin(0.5, 1.5);
         this.interactionText.setVisible(false);
@@ -195,19 +184,13 @@ class GameScene extends Phaser.Scene {
 
         this.cameras.main.setBounds(0, 0, mapSize, mapSize);
         this.cameras.main.startFollow(this.player, true);
-        this.cameras.main.setZoom(1.2);
+        this.cameras.main.setZoom(2);
         this.cameras.main.roundPixels = true;
 
         this.cursors = this.input.keyboard.createCursorKeys();
 
-        this.wasd = this.input.keyboard.addKeys({
-            up: Phaser.Input.Keyboard.KeyCodes.W,
-            down: Phaser.Input.Keyboard.KeyCodes.S,
-            left: Phaser.Input.Keyboard.KeyCodes.A,
-            right: Phaser.Input.Keyboard.KeyCodes.D
-        });
-
-        this.keyE = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+        this.wasd = this.input.keyboard.addKeys(GameState.controls);
+        this.keyInteract = this.input.keyboard.addKey(GameState.controls.interact);
 
         this.rectangleGraphics = this.add.graphics();
         this.rectangleGraphics.setDepth(1000);
@@ -239,6 +222,45 @@ class GameScene extends Phaser.Scene {
         });
     }
 
+    createThunderstormEffect(mapSize) {
+        const rainGraphics = this.make.graphics({ x: 0, y: 0, add: false });
+        rainGraphics.lineStyle(2, 0x99bbff, 0.7);
+        rainGraphics.beginPath(); rainGraphics.moveTo(0, 0); rainGraphics.lineTo(0, 15);
+        rainGraphics.strokePath();
+        rainGraphics.generateTexture('stormRain', 2, 15);
+        rainGraphics.destroy();
+
+        const maskShape = this.make.graphics();
+        maskShape.fillStyle(0xffffff);
+        maskShape.fillRect(373, -103, 309, 377);
+        maskShape.fillRect(683, 1, 326, 368);
+        const windowMask = maskShape.createGeometryMask();
+
+        this.rainParticles = this.add.particles(0, 0, 'stormRain', {
+            x: { min: 360, max: 1024 }, y: -150, lifespan: 800, speedY: { min: 800, max: 1200 }, speedX: { min: -100, max: -50 }, scaleY: { min: 1.0, max: 1.8 }, quantity: 8, frequency: 5, blendMode: 'ADD', alpha: { start: 0.6, end: 0.1 }
+        });
+        this.rainParticles.setMask(windowMask);
+        this.rainParticles.setDepth(2);
+
+        const stormOverlay = this.add.rectangle(mapSize/2, mapSize/2, mapSize, mapSize, 0x000022);
+        stormOverlay.setAlpha(0.5); stormOverlay.setDepth(1); stormOverlay.setMask(windowMask);
+
+        const lightning = this.add.rectangle(mapSize/2, mapSize/2, mapSize, mapSize, 0xffffff);
+        lightning.setAlpha(0); lightning.setDepth(1.5); lightning.setMask(windowMask);
+
+        const triggerLightning = () => {
+            const delay = Phaser.Math.Between(3000, 10000);
+            this.time.delayedCall(delay, () => {
+                const flashes = Phaser.Math.Between(1, 3);
+                this.tweens.add({
+                    targets: lightning, alpha: 0.8, duration: 60, yoyo: true, repeat: flashes,
+                    onComplete: () => { lightning.setAlpha(0); triggerLightning(); }
+                });
+            });
+        };
+        triggerLightning();
+    }
+
     createAnimations(walkKey, idleKey) {
         this.anims.create({ key: this.selected + "-idle-down", frames: this.anims.generateFrameNumbers(idleKey, { start: 0, end: 4 }), frameRate: 5, repeat: -1 });
         this.anims.create({ key: this.selected + "-idle-left", frames: this.anims.generateFrameNumbers(idleKey, { start: 5, end: 9 }), frameRate: 5, repeat: -1 });
@@ -251,11 +273,330 @@ class GameScene extends Phaser.Scene {
         this.anims.create({ key: this.selected + "-walk-up", frames: this.anims.generateFrameNumbers(walkKey, { start: 21, end: 27 }), frameRate: 10, repeat: -1 });
     }
 
+    loadNPCSprites() {
+        const npcConfig = GameConfig.ASSETS.IMAGES.SPRITES.NPC;
+
+        if (npcConfig.NPC_1?.IDLE) {
+            this.load.spritesheet(npcConfig.NPC_1.IDLE.key, npcConfig.NPC_1.IDLE.file, { frameWidth: 64, frameHeight: 64 });
+        }
+        if (npcConfig.NPC_2?.IDLE) {
+            this.load.spritesheet(npcConfig.NPC_2.IDLE.key, npcConfig.NPC_2.IDLE.file, { frameWidth: 64, frameHeight: 64 });
+        }
+        if (npcConfig.NPC_3?.IDLE) {
+            this.load.spritesheet(npcConfig.NPC_3.IDLE.key, npcConfig.NPC_3.IDLE.file, { frameWidth: 64, frameHeight: 64 });
+        }
+        if (npcConfig.NPC_10?.IDLE) {
+            this.load.spritesheet(npcConfig.NPC_10.IDLE.key, npcConfig.NPC_10.IDLE.file, { frameWidth: 64, frameHeight: 64 });
+        }
+        if (npcConfig.POLICE?.IDLE) {
+            this.load.spritesheet(npcConfig.POLICE.IDLE.key, npcConfig.POLICE.IDLE.file, { frameWidth: 64, frameHeight: 64 });
+        }
+
+        if (npcConfig.NPC_4?.WALK) {
+            this.load.spritesheet(npcConfig.NPC_4.WALK.key, npcConfig.NPC_4.WALK.file, { frameWidth: 64, frameHeight: 64 });
+        }
+        if (npcConfig.NPC_5?.WALK) {
+            this.load.spritesheet(npcConfig.NPC_5.WALK.key, npcConfig.NPC_5.WALK.file, { frameWidth: 64, frameHeight: 64 });
+        }
+        if (npcConfig.NPC_6?.WALK) {
+            this.load.spritesheet(npcConfig.NPC_6.WALK.key, npcConfig.NPC_6.WALK.file, { frameWidth: 64, frameHeight: 64 });
+        }
+        if (npcConfig.NPC_9?.WALK) {
+            this.load.spritesheet(npcConfig.NPC_9.WALK.key, npcConfig.NPC_9.WALK.file, { frameWidth: 64, frameHeight: 64 });
+        }
+    }
+
+    createNPCAnimations() {
+        const npcConfig = GameConfig.ASSETS.IMAGES.SPRITES.NPC;
+
+        const idleNPCs = [
+            { name: 'npc-1', key: npcConfig.NPC_1?.IDLE?.key },
+            { name: 'npc-2', key: npcConfig.NPC_2?.IDLE?.key },
+            { name: 'npc-3', key: npcConfig.NPC_3?.IDLE?.key },
+            { name: 'npc-10', key: npcConfig.NPC_10?.IDLE?.key },
+            { name: 'police', key: npcConfig.POLICE?.IDLE?.key }
+        ];
+
+        idleNPCs.forEach(npc => {
+            if (npc.key && this.textures.exists(npc.key)) {
+                this.anims.create({ key: npc.name + "-idle-down", frames: this.anims.generateFrameNumbers(npc.key, { start: 0, end: 4 }), frameRate: 5, repeat: -1 });
+                this.anims.create({ key: npc.name + "-idle-left", frames: this.anims.generateFrameNumbers(npc.key, { start: 5, end: 9 }), frameRate: 5, repeat: -1 });
+                this.anims.create({ key: npc.name + "-idle-right", frames: this.anims.generateFrameNumbers(npc.key, { start: 10, end: 14 }), frameRate: 5, repeat: -1 });
+                this.anims.create({ key: npc.name + "-idle-up", frames: this.anims.generateFrameNumbers(npc.key, { start: 15, end: 19 }), frameRate: 5, repeat: -1 });
+            }
+        });
+
+        const walkNPCs = [
+            { name: 'npc-4', key: npcConfig.NPC_4?.WALK?.key },
+            { name: 'npc-5', key: npcConfig.NPC_5?.WALK?.key },
+            { name: 'npc-6', key: npcConfig.NPC_6?.WALK?.key },
+            { name: 'npc-9', key: npcConfig.NPC_9?.WALK?.key }
+        ];
+
+        walkNPCs.forEach(npc => {
+            if (npc.key && this.textures.exists(npc.key)) {
+                this.anims.create({ key: npc.name + "-walk-down", frames: this.anims.generateFrameNumbers(npc.key, { start: 0, end: 6 }), frameRate: 10, repeat: -1 });
+                this.anims.create({ key: npc.name + "-walk-left", frames: this.anims.generateFrameNumbers(npc.key, { start: 7, end: 13 }), frameRate: 10, repeat: -1 });
+                this.anims.create({ key: npc.name + "-walk-right", frames: this.anims.generateFrameNumbers(npc.key, { start: 14, end: 20 }), frameRate: 10, repeat: -1 });
+                this.anims.create({ key: npc.name + "-walk-up", frames: this.anims.generateFrameNumbers(npc.key, { start: 21, end: 27 }), frameRate: 10, repeat: -1 });
+            }
+        });
+    }
+
+    spawnNPCs() {
+        const npcConfig = GameConfig.ASSETS.IMAGES.SPRITES.NPC;
+
+        const npcPositions = [
+            { x: 150, y: 200, name: 'npc-1', type: 'idle' },
+            { x: 600, y: 500, name: 'npc-2', type: 'idle' },
+            { x: 800, y: 150, name: 'npc-3', type: 'idle' },
+            { x: 200, y: 600, name: 'npc-4', type: 'walk' },
+            { x: 900, y: 700, name: 'npc-5', type: 'walk' },
+            { x: 500, y: 800, name: 'npc-6', type: 'walk' },
+            { x: 750, y: 900, name: 'npc-9', type: 'walk' },
+            { x: 150, y: 400, name: 'npc-10', type: 'idle' },
+            { x: 850, y: 500, name: 'police', type: 'idle' }
+        ];
+
+        npcPositions.forEach(({ x, y, name, type }) => {
+            let spriteKey = null;
+            let animationKey = null;
+
+            if (type === 'idle') {
+                if (name === 'npc-1' && npcConfig.NPC_1?.IDLE) {
+                    spriteKey = npcConfig.NPC_1.IDLE.key;
+                    animationKey = 'npc-1-idle-down';
+                } else if (name === 'npc-2' && npcConfig.NPC_2?.IDLE) {
+                    spriteKey = npcConfig.NPC_2.IDLE.key;
+                    animationKey = 'npc-2-idle-down';
+                } else if (name === 'npc-3' && npcConfig.NPC_3?.IDLE) {
+                    spriteKey = npcConfig.NPC_3.IDLE.key;
+                    animationKey = 'npc-3-idle-down';
+                } else if (name === 'npc-10' && npcConfig.NPC_10?.IDLE) {
+                    spriteKey = npcConfig.NPC_10.IDLE.key;
+                    animationKey = 'npc-10-idle-down';
+                } else if (name === 'police' && npcConfig.POLICE?.IDLE) {
+                    spriteKey = npcConfig.POLICE.IDLE.key;
+                    animationKey = 'police-idle-down';
+                }
+            } else if (type === 'walk') {
+                if (name === 'npc-4' && npcConfig.NPC_4?.WALK) {
+                    spriteKey = npcConfig.NPC_4.WALK.key;
+                    animationKey = 'npc-4-walk-down';
+                } else if (name === 'npc-5' && npcConfig.NPC_5?.WALK) {
+                    spriteKey = npcConfig.NPC_5.WALK.key;
+                    animationKey = 'npc-5-walk-down';
+                } else if (name === 'npc-6' && npcConfig.NPC_6?.WALK) {
+                    spriteKey = npcConfig.NPC_6.WALK.key;
+                    animationKey = 'npc-6-walk-down';
+                } else if (name === 'npc-9' && npcConfig.NPC_9?.WALK) {
+                    spriteKey = npcConfig.NPC_9.WALK.key;
+                    animationKey = 'npc-9-walk-down';
+                }
+            }
+
+            if (spriteKey && this.textures.exists(spriteKey)) {
+                const npc = this.physics.add.sprite(x, y, spriteKey);
+                npc.setScale(1);
+                npc.body.setSize(32, 32);
+                npc.body.setOffset(16, 32);
+                npc.setCollideWorldBounds(true);
+                npc.setData('npcName', name);
+                npc.setData('npcType', type);
+                npc.setData('lastX', x);
+                npc.setData('lastY', y);
+
+                if (type === 'walk') {
+                    npc.setData('moveDirection', null);
+                    npc.setData('changeDirectionTimer', 0);
+                    npc.setData('walkSpeed', Phaser.Math.Between(50, 100));
+                }
+
+                if (animationKey && this.anims.exists(animationKey)) {
+                    npc.anims.play(animationKey);
+                }
+
+                this.npcs.add(npc);
+            }
+        });
+    }
+
+    checkNPCCollidesWithWall(npc, nextX, nextY) {
+        if (!this.wallData) return false;
+
+        const npcWidth = 32;
+        const npcHeight = 32;
+        const npcLeft = nextX - npcWidth / 2;
+        const npcRight = nextX + npcWidth / 2;
+        const npcTop = nextY - npcHeight / 2;
+        const npcBottom = nextY + npcHeight / 2;
+
+        for (const wall of this.wallData) {
+            const wallLeft = wall.x;
+            const wallRight = wall.x + wall.width;
+            const wallTop = wall.y;
+            const wallBottom = wall.y + wall.height;
+
+            if (npcLeft < wallRight && npcRight > wallLeft &&
+                npcTop < wallBottom && npcBottom > wallTop) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    handleNPCWallCollision(npc) {
+        const directions = ['up', 'down', 'left', 'right'];
+        const currentDirection = npc.getData('moveDirection');
+
+        const availableDirections = directions.filter(dir => dir !== currentDirection);
+        const newDirection = Phaser.Utils.Array.GetRandom(availableDirections);
+
+        npc.setData('moveDirection', newDirection);
+        npc.setData('changeDirectionTimer', 0);
+    }
+
+    updateNPCMovement(delta) {
+        if (!this.npcs) return;
+
+        const directions = ['up', 'down', 'left', 'right'];
+        const mapSize = 1024;
+        const directionChangeInterval = 2000;
+
+        this.npcs.getChildren().forEach(npc => {
+            const npcType = npc.getData('npcType');
+
+            if (npcType === 'walk') {
+                let moveDirection = npc.getData('moveDirection');
+                let changeDirectionTimer = npc.getData('changeDirectionTimer') || 0;
+                const walkSpeed = npc.getData('walkSpeed') || 75;
+
+                changeDirectionTimer += delta;
+                npc.setData('changeDirectionTimer', changeDirectionTimer);
+
+                if (!moveDirection || changeDirectionTimer >= directionChangeInterval) {
+                    moveDirection = this.findValidDirection(npc, directions);
+                    npc.setData('moveDirection', moveDirection);
+                    npc.setData('changeDirectionTimer', 0);
+                }
+
+                const margin = 50;
+                if (npc.x < margin && moveDirection === 'left') {
+                    moveDirection = this.findValidDirection(npc, ['up', 'down', 'right']);
+                    npc.setData('moveDirection', moveDirection);
+                    npc.setData('changeDirectionTimer', 0);
+                } else if (npc.x > mapSize - margin && moveDirection === 'right') {
+                    moveDirection = this.findValidDirection(npc, ['up', 'down', 'left']);
+                    npc.setData('moveDirection', moveDirection);
+                    npc.setData('changeDirectionTimer', 0);
+                } else if (npc.y < margin && moveDirection === 'up') {
+                    moveDirection = this.findValidDirection(npc, ['down', 'left', 'right']);
+                    npc.setData('moveDirection', moveDirection);
+                    npc.setData('changeDirectionTimer', 0);
+                } else if (npc.y > mapSize - margin && moveDirection === 'down') {
+                    moveDirection = this.findValidDirection(npc, ['up', 'left', 'right']);
+                    npc.setData('moveDirection', moveDirection);
+                    npc.setData('changeDirectionTimer', 0);
+                }
+
+                let dx = 0;
+                let dy = 0;
+                switch (moveDirection) {
+                    case 'up':
+                        dy = -1;
+                        break;
+                    case 'down':
+                        dy = 1;
+                        break;
+                    case 'left':
+                        dx = -1;
+                        break;
+                    case 'right':
+                        dx = 1;
+                        break;
+                }
+
+                const nextX = npc.x + (dx * walkSpeed * delta / 1000);
+                const nextY = npc.y + (dy * walkSpeed * delta / 1000);
+
+                if (this.checkNPCCollidesWithWall(npc, nextX, nextY)) {
+                    moveDirection = this.findValidDirection(npc, directions.filter(dir => dir !== moveDirection));
+                    npc.setData('moveDirection', moveDirection);
+                    npc.setData('changeDirectionTimer', 0);
+
+                    dx = 0;
+                    dy = 0;
+                    switch (moveDirection) {
+                        case 'up':
+                            dy = -1;
+                            break;
+                        case 'down':
+                            dy = 1;
+                            break;
+                        case 'left':
+                            dx = -1;
+                            break;
+                        case 'right':
+                            dx = 1;
+                            break;
+                    }
+                }
+
+                const vector = new Phaser.Math.Vector2(dx, dy).normalize().scale(walkSpeed);
+                npc.setVelocity(vector.x, vector.y);
+
+                npc.x = Phaser.Math.Clamp(npc.x, 0, mapSize);
+                npc.y = Phaser.Math.Clamp(npc.y, 0, mapSize);
+
+                const npcName = npc.getData('npcName');
+                const animKey = `${npcName}-walk-${moveDirection}`;
+                if (this.anims.exists(animKey)) {
+                    npc.anims.play(animKey, true);
+                }
+            }
+        });
+    }
+
+    findValidDirection(npc, directionOptions) {
+        const walkSpeed = npc.getData('walkSpeed') || 75;
+        const lookAheadDistance = 40;
+        const shuffled = Phaser.Utils.Array.Shuffle([...directionOptions]);
+
+        for (const dir of shuffled) {
+            let dx = 0;
+            let dy = 0;
+            switch (dir) {
+                case 'up':
+                    dy = -1;
+                    break;
+                case 'down':
+                    dy = 1;
+                    break;
+                case 'left':
+                    dx = -1;
+                    break;
+                case 'right':
+                    dx = 1;
+                    break;
+            }
+
+            const nextX = npc.x + (dx * lookAheadDistance);
+            const nextY = npc.y + (dy * lookAheadDistance);
+
+            if (!this.checkNPCCollidesWithWall(npc, nextX, nextY)) {
+                return dir;
+            }
+        }
+
+        return Phaser.Utils.Array.GetRandom(directionOptions);
+    }
+
     update(time, delta) {
         if (!this.player) return;
         this.handleMovementAndAnimation();
-        this.handleMovementAndAnimation();
         this.handleInteractionUpdates();
+        this.updateNPCMovement(delta);
     }
 
     handleRectangleDrawing() {
@@ -312,30 +653,30 @@ class GameScene extends Phaser.Scene {
     }
 
     handleInteractionUpdates() {
-        if (Phaser.Input.Keyboard.JustDown(this.keyE)) {
+        if (!this.isInteractionOnCooldown && Phaser.Input.Keyboard.JustDown(this.keyInteract)) {
             this.checkInteraction();
         }
 
-        const interactionRadius = 100;
+        const interactionRadius = 50;
         let closestDot = null;
         let closestDist = Infinity;
 
-        this.dots.getChildren().forEach(dot => {
-            const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, dot.x, dot.y);
+        this.puzzleInteractables.getChildren().forEach(obj => {
+            const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, obj.x, obj.y);
 
             if (dist < interactionRadius) {
-                dot.setTint(0x0000ff);
+                obj.setTint(0x0000ff);
             } else {
-                dot.clearTint();
+                obj.clearTint();
             }
 
             if (dist < closestDist) {
                 closestDist = dist;
-                closestDot = dot;
+                closestDot = obj;
             }
         });
 
-        if (closestDot && closestDist < interactionRadius) {
+        if (closestDot && closestDist < interactionRadius && !this.isInteractionOnCooldown) {
             this.interactionText.setVisible(true);
             const puzzleKey = closestDot.getData('puzzleKey');
             this.interactionText.setText(`Press 'E' to open ${puzzleKey}`);
@@ -351,11 +692,11 @@ class GameScene extends Phaser.Scene {
         let closestDot = null;
         let closestDist = Infinity;
 
-        this.dots.getChildren().forEach(dot => {
-            const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, dot.x, dot.y);
+        this.puzzleInteractables.getChildren().forEach(obj => {
+            const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, obj.x, obj.y);
             if (dist < closestDist) {
                 closestDist = dist;
-                closestDot = dot;
+                closestDot = obj;
             }
         });
 
@@ -364,17 +705,32 @@ class GameScene extends Phaser.Scene {
         }
     }
 
-    launchSomething(dot) {
-        if (!dot) return;
+    launchSomething(obj) {
+        if (!obj) return;
+        if (this.isInteractionOnCooldown) return;
 
         this.player.setVelocity(0);
 
-        const puzzleKey = dot.getData('puzzleKey');
+        const puzzleKey = obj.getData('puzzleKey');
 
         if (puzzleKey) {
+            this.isInteractionOnCooldown = true;
+            this.interactionText.setVisible(false);
+
             this.scene.launch(puzzleKey);
+
+            const puzzleScene = this.scene.get(puzzleKey);
+            if (puzzleScene) {
+                puzzleScene.events.off('shutdown');
+                puzzleScene.events.once('shutdown', () => {
+                    this.time.delayedCall(500, () => {
+                        this.isInteractionOnCooldown = false;
+                    });
+                });
+            }
+
         } else {
-            console.warn("No puzzle key assigned to this dot.");
+            console.warn("No puzzle key assigned to this obj.");
         }
     }
 

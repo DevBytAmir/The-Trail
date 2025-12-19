@@ -10,6 +10,7 @@ All notable changes to The Trail are listed here. The format follows
 
 - Session manager that fetches the airports and passengers for a case from the API and keeps them for the run.
 - Loading screen while the mission map fetches its airports.
+- Passengers and police in the terminal, a new detective sprite, and an icon over each puzzle station.
 
 ### Changed
 

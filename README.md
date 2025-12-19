@@ -65,16 +65,17 @@
 - [x] **Game Assets**
   - [x] Backgrounds
   - [x] Theme music
-  - [x] New spritesheets added
+  - [x] New Detective sprite
+  - [x] New NPC sprites
 - [x] **UI / CSS**
   - [x] Containers styled
   - [x] Consistent UI
 
 ### To Do
 - [ ] **GameScene.js Final Polish**
-  - [ ] Core objectives
-  - [ ] Scoring + progress
-  - [ ] Final audio/visual feedback
+  - [x] NPCs + icons integrated
+  - [ ] Scoring / mission progress
+  - [ ] Audio/visual feedback cleanup
 - [ ] **SelectMissionScene Enhancements**
   - [ ] Locked/unlocked indicators
   - [x] Mission transition
