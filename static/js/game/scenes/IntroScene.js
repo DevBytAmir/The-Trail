@@ -68,7 +68,7 @@ class IntroScene extends Phaser.Scene {
 
         // ------------------ Subtitle ------------------
         const subtitleFontSize = Math.floor(height * GameConfig.SIZES.SUBTITLE_RATIO);
-        const subtitle = this.add.text(width / 2, height * 0.52, 'Every case has its trail to follow...', {
+        const subtitle = this.add.text(width / 2, height * 0.52, 'Every case has it\'s trail to follow...', {
             fontFamily: A.FONT.PRIMARY,
             fontSize: `${subtitleFontSize}px`,
             color: P.TEXT.MUTED,

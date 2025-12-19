@@ -38,7 +38,6 @@ const GameConfig = {
         'js/game/scenes/MenuScene.js',
         'js/game/scenes/OptionsScene.js',
         'js/game/scenes/GameScene.js',
-        'js/game/scenes/ShopScene.js',
         'js/game/scenes/SupportScene.js',
         'js/game/scenes/SelectMissionScene.js',
         'js/game/scenes/LoadingScene.js',
@@ -61,7 +60,6 @@ const GameConfig = {
         MENU: 'MenuScene',
         OPTIONS: 'OptionsScene',
         GAME: 'GameScene',
-        SHOP: 'ShopScene',
         MISSION_SELECT: 'SelectMissionScene',
         SUPPORT: 'SupportScene',
         LOADING: 'LoadingScene',
@@ -77,8 +75,8 @@ const GameConfig = {
         START_SCENE: (() => {
             try {
                 const path = window?.location?.pathname ?? '';
-                //return path.includes('/game') ? 'MenuScene' : 'IntroScene';
-                return path.includes('/game') ? 'GameScene' : 'IntroScene';
+                return path.includes('/game') ? 'MenuScene' : 'IntroScene';
+                return path.includes('/game') ? 'Puzzle5' : 'IntroScene';
             } catch {
                 console.warn('[GameConfig] Failed to determine START_SCENE, defaulting to IntroScene', err);
                 return 'IntroScene';

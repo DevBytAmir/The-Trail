@@ -18,10 +18,12 @@ All notable changes to The Trail are listed here. The format follows
 - Default key bindings live in the game state, and the settings tab for the player name is called Account.
 - The puzzles share one panel layout through `PuzzleUtils` and read the case from the session.
 - Puzzle 7 holds the seat selector on its own.
+- The game page opens on the main menu again.
 
 ### Removed
 
 - Puzzle 8, a copy of the seat selector.
+- The shop screen.
 
 ## [0.4.0] - 2025-12-11
 

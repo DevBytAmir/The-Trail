@@ -80,13 +80,8 @@
   - [ ] Locked/unlocked indicators
   - [x] Mission transition
 - [ ] **OptionsScene.js**
-  - [ ] Control rebinding
-  - [ ] Gameplay settings
-  - [ ] UI polish
-- [ ] **ShopScene.js**
-  - [ ] Item UI
-  - [ ] Currency & inventory
-  - [ ] Purchase animations/SFX
+  - [x] Control rebinding
+  - [ ] Visual polish for mission loading
 - [ ] **SupportScene.js**
   - [ ] Credits
   - [ ] FAQ
