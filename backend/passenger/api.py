@@ -5,12 +5,15 @@ Provides endpoints for read-only access to passenger data,
 including retrieving all passengers, searching by name,
 fetching a passenger by fingerprint, and getting random passengers.
 """
+
 from flask import Blueprint, jsonify, request
-from backend.passenger.service import PassengerService
+
 from backend.config import PASSENGERS_FILE
+from backend.passenger.service import PassengerService
 
 passenger_service = PassengerService(PASSENGERS_FILE)
 passenger_api = Blueprint("passenger_api", __name__, url_prefix="/api/passenger")
+
 
 @passenger_api.route("/", methods=["GET"])
 def get_all_passengers():
@@ -31,6 +34,7 @@ def get_all_passengers():
         return jsonify(passengers), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 @passenger_api.route("/search", methods=["GET"])
 def search_passengers():
@@ -53,6 +57,7 @@ def search_passengers():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @passenger_api.route("/fingerprint/<string:fingerprint>", methods=["GET"])
 def get_passenger_by_fingerprint(fingerprint: str):
     """
@@ -71,6 +76,7 @@ def get_passenger_by_fingerprint(fingerprint: str):
         return jsonify(passenger), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 @passenger_api.route("/random", methods=["GET"])
 def get_random_passengers():

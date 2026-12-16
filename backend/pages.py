@@ -4,9 +4,10 @@ Frontend Pages Blueprint.
 Defines the blueprint responsible for rendering all user-facing HTML templates.
 """
 
-from flask import Blueprint, render_template, redirect
+from flask import Blueprint, redirect, render_template
 
 pages = Blueprint("pages", __name__)
+
 
 @pages.route("/")
 def index() -> str:
@@ -18,6 +19,7 @@ def index() -> str:
     """
     return render_template("index.html")
 
+
 @pages.route("/game")
 def game() -> str:
     """
@@ -27,6 +29,7 @@ def game() -> str:
         str: Rendered 'game.html' template.
     """
     return render_template("game.html")
+
 
 @pages.route("/leaderboard")
 def leaderboard() -> str:
@@ -38,6 +41,7 @@ def leaderboard() -> str:
     """
     return render_template("leaderboard.html")
 
+
 @pages.route("/about")
 def about() -> str:
     """
@@ -48,6 +52,7 @@ def about() -> str:
     """
     return render_template("about.html")
 
+
 @pages.route("/api")
 def api_redirect():
     """
@@ -57,6 +62,7 @@ def api_redirect():
         Response: HTTP redirect to the API documentation.
     """
     return redirect("/api/docs")
+
 
 @pages.route("/api/docs")
 def api_docs() -> str:

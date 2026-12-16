@@ -6,12 +6,15 @@ including retrieving all entries, adding new entries,
 updating existing entries by name, and deleting entries
 by index or player name.
 """
+
 from flask import Blueprint, jsonify, request
-from backend.leaderboard.service import LeaderboardService
+
 from backend.config import LEADERBOARD_FILE
+from backend.leaderboard.service import LeaderboardService
 
 leaderboard_service = LeaderboardService(LEADERBOARD_FILE)
 leaderboard_api = Blueprint("leaderboard_api", __name__, url_prefix="/api/leaderboard")
+
 
 @leaderboard_api.route("/", methods=["GET"])
 def get_leaderboard():
@@ -23,6 +26,7 @@ def get_leaderboard():
     """
     data = leaderboard_service.get_all()
     return jsonify({"status": "success", "leaderboard": data}), 200
+
 
 @leaderboard_api.route("/", methods=["POST"])
 def add_entry():
@@ -52,6 +56,7 @@ def add_entry():
         return jsonify({"status": "success", "message": "Entry added"}), 201
     return jsonify({"error": "Name already exists or save failed"}), 400
 
+
 @leaderboard_api.route("/<string:name>", methods=["PUT"])
 def update_entry(name: str):
     """
@@ -73,6 +78,7 @@ def update_entry(name: str):
         return jsonify({"status": "success", "message": "Entry updated"}), 200
     return jsonify({"error": "Name not found or duplicate name"}), 400
 
+
 @leaderboard_api.route("/index/<int:index>", methods=["DELETE"])
 def delete_by_index(index: int):
     """
@@ -87,6 +93,7 @@ def delete_by_index(index: int):
     if leaderboard_service.remove_by_index(index):
         return jsonify({"status": "success", "message": "Entry removed"}), 200
     return jsonify({"error": "Index not found"}), 404
+
 
 @leaderboard_api.route("/name/<string:name>", methods=["DELETE"])
 def delete_by_name(name: str):

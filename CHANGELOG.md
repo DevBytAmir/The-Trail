@@ -6,9 +6,14 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `pyproject.toml` with the ruff and pytest settings, and `requirements-dev.txt` for the tools.
+
 ### Changed
 
 - Text files are stored with LF line endings, and the ignore rules cover editor, cache and test files.
+- The server code is formatted and passes ruff.
 
 ## [0.5.0] - 2025-12-19
 

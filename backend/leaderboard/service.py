@@ -8,9 +8,12 @@ Classes:
     LeaderboardEntry: TypedDict representing a single leaderboard entry.
     LeaderboardService: Service class for leaderboard operations.
 """
-from typing import TypedDict
+
 from pathlib import Path
+from typing import TypedDict
+
 from backend.json_storage import JSONStorage
+
 
 class LeaderboardEntry(TypedDict, total=False):
     """
@@ -26,6 +29,7 @@ class LeaderboardEntry(TypedDict, total=False):
         casesSolved (int): Number of cases solved.
         difficulty (str): Difficulty level of the session.
     """
+
     rank: int
     name: str
     score: int
@@ -34,6 +38,7 @@ class LeaderboardEntry(TypedDict, total=False):
     date: str
     casesSolved: int
     difficulty: str
+
 
 class LeaderboardService:
     """
@@ -136,9 +141,8 @@ class LeaderboardService:
             updated_fields["name"] = new_name
 
         score = updated_fields.get("score")
-        if score is not None:
-            if not isinstance(score, int) or score < 0:
-                return False
+        if score is not None and (not isinstance(score, int) or score < 0):
+            return False
 
         updated = False
         for entry in data:

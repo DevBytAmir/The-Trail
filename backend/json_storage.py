@@ -7,10 +7,12 @@ structured logging for better observability.
 
 import json
 import os
-from typing import Any, Callable
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from flask import current_app
+
 
 class JSONStorage:
     """Handles reading and writing list-based JSON storage.
@@ -30,9 +32,7 @@ class JSONStorage:
         try:
             os.makedirs(os.path.dirname(file_path), exist_ok=True)
         except Exception as exc:
-            current_app.logger.error(
-                "Failed to create directory for %s: %s", file_path, exc
-            )
+            current_app.logger.error("Failed to create directory for %s: %s", file_path, exc)
 
     def load(self) -> list[dict[str, Any]]:
         """Load the JSON list from disk.
@@ -44,19 +44,15 @@ class JSONStorage:
             return []
 
         try:
-            with open(self.file_path, "r", encoding="utf-8") as f:
+            with open(self.file_path, encoding="utf-8") as f:
                 return json.load(f)
 
         except json.JSONDecodeError as exc:
-            current_app.logger.error(
-                "JSON decode error in %s: %s", self.file_path, exc
-            )
+            current_app.logger.error("JSON decode error in %s: %s", self.file_path, exc)
             return []
 
         except Exception as exc:
-            current_app.logger.error(
-                "Error reading %s: %s", self.file_path, exc
-            )
+            current_app.logger.error("Error reading %s: %s", self.file_path, exc)
             return []
 
     def save(self, data: list[dict[str, Any]]) -> bool:
@@ -74,9 +70,7 @@ class JSONStorage:
             return True
 
         except Exception as exc:
-            current_app.logger.error(
-                "Error writing %s: %s", self.file_path, exc
-            )
+            current_app.logger.error("Error writing %s: %s", self.file_path, exc)
             return False
 
     def append(self, entry: dict[str, Any]) -> bool:
@@ -116,9 +110,7 @@ class JSONStorage:
             data.pop(index)
             return self.save(data)
         except Exception as exc:
-            current_app.logger.error(
-                "Failed removing index %s in %s: %s", index, self.file_path, exc
-            )
+            current_app.logger.error("Failed removing index %s in %s: %s", index, self.file_path, exc)
             return False
 
     def remove_by_key(self, key: str, value: Any) -> bool:

@@ -11,13 +11,16 @@ Classes:
     AirportService: Service class for airport operations including weather enrichment
         and random airport selection.
 """
-from typing import TypedDict
+
 from collections import defaultdict
 from random import sample
+from typing import TypedDict
+
 import requests
 
-from backend.database_manager import DatabaseManager
 from backend.config import WEATHER_API_URL
+from backend.database_manager import DatabaseManager
+
 
 class WeatherData(TypedDict, total=False):
     """
@@ -37,6 +40,7 @@ class WeatherData(TypedDict, total=False):
         sunrise (str): Sunrise time (ISO format).
         sunset (str): Sunset time (ISO format).
     """
+
     temperature: float
     temperature_unit: str
     wind_speed: float
@@ -49,6 +53,7 @@ class WeatherData(TypedDict, total=False):
     weather_code: int
     sunrise: str
     sunset: str
+
 
 class AirportRow(TypedDict, total=False):
     """
@@ -64,6 +69,7 @@ class AirportRow(TypedDict, total=False):
         continent (str): Continent code.
         weather (WeatherData): Current weather at the airport location.
     """
+
     name: str
     category: str
     iata_code: str
@@ -72,6 +78,7 @@ class AirportRow(TypedDict, total=False):
     country: str
     continent: str
     weather: WeatherData
+
 
 class AirportService:
     """
@@ -175,9 +182,7 @@ class AirportService:
         return airport
 
     def get_random_airports(
-        self,
-        total: int | None = 5,
-        per_continent: int | dict[str, int] | None = None
+        self, total: int | None = 5, per_continent: int | dict[str, int] | None = None
     ) -> list[AirportRow]:
         """
         Retrieve a random selection of airports, with optional distribution rules
@@ -220,7 +225,7 @@ class AirportService:
                 selected_airports += sample(pool, min(count, len(pool)))
 
         elif isinstance(per_continent, int):
-            for cont, pool in continent_map.items():
+            for pool in continent_map.values():
                 selected_airports += sample(pool, min(per_continent, len(pool)))
 
         else:
@@ -253,9 +258,12 @@ class AirportService:
             "latitude": latitude,
             "longitude": longitude,
             "current_weather": True,
-            "hourly": "temperature_2m,relative_humidity_2m,cloudcover,precipitation,pressure_msl,wind_speed_10m,wind_direction_10m",
+            "hourly": (
+                "temperature_2m,relative_humidity_2m,cloudcover,precipitation,"
+                "pressure_msl,wind_speed_10m,wind_direction_10m"
+            ),
             "daily": "sunrise,sunset",
-            "timezone": "auto"
+            "timezone": "auto",
         }
 
         try:

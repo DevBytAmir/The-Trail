@@ -5,11 +5,14 @@ Provides endpoints for read-only access to passenger data,
 including retrieving all passengers, searching by name,
 fetching a passenger by fingerprint, and getting random passengers.
 """
+
 from flask import Blueprint, jsonify, request
+
 from backend.airport.service import AirportService
 
 airport_service = AirportService()
 airport_api = Blueprint("airport_api", __name__, url_prefix="/api/airport")
+
 
 @airport_api.route("/", methods=["GET"])
 def get_all_airports():
@@ -23,11 +26,9 @@ def get_all_airports():
         JSON response with a list of airports.
     """
     limit = request.args.get("limit", type=int)
-    if limit:
-        airports = airport_service.get_all_limited(limit=limit)
-    else:
-        airports = airport_service.get_all()
+    airports = airport_service.get_all_limited(limit=limit) if limit else airport_service.get_all()
     return jsonify(airports), 200
+
 
 @airport_api.route("/iata/<string:iata_code>", methods=["GET"])
 def get_airport_by_iata(iata_code: str):
@@ -45,6 +46,7 @@ def get_airport_by_iata(iata_code: str):
         return jsonify({"error": f"Airport with IATA code '{iata_code}' not found"}), 404
     return jsonify(airport), 200
 
+
 @airport_api.route("/name/<string:name>", methods=["GET"])
 def get_airport_by_name(name: str):
     """
@@ -60,6 +62,7 @@ def get_airport_by_name(name: str):
     if not airport:
         return jsonify({"error": f"Airport with name '{name}' not found"}), 404
     return jsonify(airport), 200
+
 
 @airport_api.route("/random", methods=["GET"])
 def get_random_airports():
@@ -94,15 +97,16 @@ def get_random_airports():
                 if per_continent_dict:
                     per_continent_value = per_continent_dict
                 else:
-                    return jsonify({"error": "Invalid per_continent format. Must be an integer or 'NA=5,EU=3'"}), 400
+                    return jsonify(
+                        {"error": "Invalid per_continent format. Must be an integer or 'NA=5,EU=3'"}
+                    ), 400
             except Exception:
-                return jsonify({"error": "Invalid per_continent format. Check continent codes and integer counts."}), 400
+                return jsonify(
+                    {"error": "Invalid per_continent format. Check continent codes and integer counts."}
+                ), 400
 
     try:
-        airports = airport_service.get_random_airports(
-            total=total,
-            per_continent=per_continent_value
-        )
+        airports = airport_service.get_random_airports(total=total, per_continent=per_continent_value)
         return jsonify(airports), 200
 
     except ValueError as e:

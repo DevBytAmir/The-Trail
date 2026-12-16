@@ -8,12 +8,15 @@ database, executing queries safely, and handling cursors with automatic transact
 management.
 """
 
+from collections.abc import Generator
 from contextlib import contextmanager
-from typing import Any, Generator
+from typing import Any
 
 import mysql.connector
 from mysql.connector import errorcode
+
 from backend.config import DATABASE
+
 
 class DatabaseManager:
     """
@@ -63,7 +66,9 @@ class DatabaseManager:
 
     @classmethod
     @contextmanager
-    def cursor(cls, dictionary: bool = True, autocommit: bool = True, buffered: bool = True) -> Generator[Any, None, None]:
+    def cursor(
+        cls, dictionary: bool = True, autocommit: bool = True, buffered: bool = True
+    ) -> Generator[Any, None, None]:
         """
         Context manager for executing SQL queries with a database cursor.
 
@@ -92,7 +97,14 @@ class DatabaseManager:
             cursor.close()
 
     @classmethod
-    def query(cls, sql: str, params: tuple = (), single: bool = False, dictionary: bool = True, autocommit: bool = True) -> Any:
+    def query(
+        cls,
+        sql: str,
+        params: tuple = (),
+        single: bool = False,
+        dictionary: bool = True,
+        autocommit: bool = True,
+    ) -> Any:
         """
         Execute a SQL query and return the results.
 

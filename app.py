@@ -6,10 +6,11 @@ runs the development server.
 """
 
 from flask import Flask
-from backend.leaderboard import leaderboard_api
+
 from backend.airport import airport_api
-from backend.passenger import passenger_api
+from backend.leaderboard import leaderboard_api
 from backend.pages import pages
+from backend.passenger import passenger_api
 
 app = Flask(__name__)
 

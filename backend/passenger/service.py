@@ -9,10 +9,13 @@ Classes:
     PassengerEntry: TypedDict representing a single passenger record.
     PassengerService: Service class for passenger operations.
 """
-from typing import TypedDict
-from random import sample
+
 from pathlib import Path
+from random import sample
+from typing import TypedDict
+
 from backend.json_storage import JSONStorage
+
 
 class PassengerEntry(TypedDict, total=False):
     """
@@ -25,11 +28,13 @@ class PassengerEntry(TypedDict, total=False):
         gender (str): Passenger gender.
         fingerprint (str): Unique fingerprint identifier.
     """
+
     first_name: str
     last_name: str
     age: int
     gender: str
     fingerprint: str
+
 
 class PassengerService:
     """
