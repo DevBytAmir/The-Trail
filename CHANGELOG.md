@@ -6,6 +6,10 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Text files are stored with LF line endings, and the ignore rules cover editor, cache and test files.
+
 ## [0.5.0] - 2025-12-19
 
 ### Added
