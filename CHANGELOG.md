@@ -14,6 +14,18 @@ All notable changes to The Trail are listed here. The format follows
 
 - Text files are stored with LF line endings, and the ignore rules cover editor, cache and test files.
 - The server code is formatted and passes ruff.
+- The airports load from `data/airports.csv` into an in-memory SQLite database at start, so no MySQL server is needed.
+- The server is built by an app factory with settings read from the environment.
+- Weather for many airports comes in one request and is cached for ten minutes.
+
+### Removed
+
+- The MySQL connection, `data/airport.sql` and the database settings in `.env`.
+
+### Fixed
+
+- Airport names with broken characters, and the weather names on the mission map.
+- Bad counts in airport queries return 400 instead of failing.
 
 ## [0.5.0] - 2025-12-19
 

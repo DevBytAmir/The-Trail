@@ -1,52 +1,32 @@
-"""
-Backend Configuration Module.
-
-This module centralizes configuration for the backend application,
-including database settings, data storage paths, and external API endpoints.
-"""
+"""Settings read from the environment, with a `.env` file for local development."""
 
 import os
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from dotenv import load_dotenv
 
-# ---------------------------------------------------------------------------
-# Project Root & Environment Loading
-# ---------------------------------------------------------------------------
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
-ENV_FILE: Path = PROJECT_ROOT / ".env"
+load_dotenv(PROJECT_ROOT / ".env")
 
-if ENV_FILE.exists():
-    load_dotenv(dotenv_path=ENV_FILE)
-else:
-    print(f"[CONFIG] Warning: .env file not found at {ENV_FILE}. Using default values.")
+# The passenger and leaderboard APIs still read their files from here until they move to Settings.
+PASSENGERS_FILE = PROJECT_ROOT / "data" / "passengers.json"
+LEADERBOARD_FILE = PROJECT_ROOT / "data" / "leaderboard.json"
 
-# ---------------------------------------------------------------------------
-# Database Configuration
-# ---------------------------------------------------------------------------
 
-DATABASE: dict[str, Any] = {
-    "host": os.getenv("DB_HOST", ""),
-    "port": int(os.getenv("DB_PORT", 0000)),
-    "user": os.getenv("DB_USER", ""),
-    "password": os.getenv("DB_PASSWORD", ""),
-    "database": os.getenv("DB_NAME", ""),
-}
+@dataclass(frozen=True)
+class Settings:
+    airports_file: Path
+    weather_url: str
+    weather_timeout: float
+    weather_cache_seconds: int
 
-# ---------------------------------------------------------------------------
-# Data Storage Paths
-# ---------------------------------------------------------------------------
-
-DATA_DIR: Path = PROJECT_ROOT / "data"
-DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-LEADERBOARD_FILE: Path = DATA_DIR / "leaderboard.json"
-PASSENGERS_FILE: Path = DATA_DIR / "passengers.json"
-
-# ---------------------------------------------------------------------------
-# External API Endpoints
-# ---------------------------------------------------------------------------
-
-WEATHER_API_URL: str = "https://api.open-meteo.com/v1/forecast"
+    @classmethod
+    def from_env(cls) -> "Settings":
+        return cls(
+            airports_file=Path(os.getenv("AIRPORTS_FILE", PROJECT_ROOT / "data" / "airports.csv")),
+            weather_url=os.getenv("WEATHER_URL", "https://api.open-meteo.com/v1/forecast"),
+            weather_timeout=float(os.getenv("WEATHER_TIMEOUT", "5")),
+            weather_cache_seconds=int(os.getenv("WEATHER_CACHE_SECONDS", "600")),
+        )

@@ -389,7 +389,7 @@ class SelectMissionScene extends Phaser.Scene {
                 temp: weather.temperature != null ? `${weather.temperature}${weather.temperature_unit || '°C'}` : "N/A",
                 cond: weather.weather_code != null ? this.getWeatherDescription(weather.weather_code) : "Unknown",
                 wind: weather.wind_speed != null ? `${weather.wind_speed} ${weather.wind_unit || 'km/h'}` : "N/A",
-                is_day: this.isDay(weather.sunrise, weather.sunset) ? "Day" : "Night",
+                is_day: (weather.is_day ?? this.isDay(weather.sunrise, weather.sunset)) ? "Day" : "Night",
                 sunrise: weather.sunrise || null,
                 sunset: weather.sunset || null,
                 humidity: weather.humidity || null,
@@ -426,14 +426,16 @@ class SelectMissionScene extends Phaser.Scene {
      * @returns {string}
      */
     getWeatherDescription(code) {
-        const map = {
-            0: "Clear",
-            1: "Partly Cloudy",
-            2: "Cloudy",
-            3: "Rain",
-            80: "Thunderstorm",
-        };
-        return map[code] || "Unknown";
+        if (code === 0) return "Clear";
+        if (code <= 2) return "Partly cloudy";
+        if (code === 3) return "Overcast";
+        if (code <= 48) return "Fog";
+        if (code <= 57) return "Drizzle";
+        if (code <= 67) return "Rain";
+        if (code <= 77) return "Snow";
+        if (code <= 82) return "Rain showers";
+        if (code <= 86) return "Snow showers";
+        return "Thunderstorm";
     }
 
     /**

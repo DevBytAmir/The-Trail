@@ -1,124 +1,105 @@
+<div align="center">
+
 # The Trail
 
-![Version](https://img.shields.io/badge/version-0.5.0-FF8C00?style=for-the-badge)
-![Python](https://img.shields.io/badge/python-backend-27496D?style=for-the-badge&logo=python&logoColor=white)
-![JavaScript](https://img.shields.io/badge/javascript-frontend-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white)
-![Phaser](https://img.shields.io/badge/phaser-game_engine-1B75BB?style=for-the-badge&logo=phaser&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-388E3C?style=for-the-badge)
+### A detective game in the browser where you pick an airport on a world map, solve the puzzles in its terminal and accuse the right passenger.
 
+Pick a real airport on a world map, walk around its terminal and solve the puzzles that hold the clues.
+It runs in the browser, with a small Flask server behind it.
 
-*The Trail* is an investigative puzzle game project featuring a structured web interface and support for future interactive gameplay.
+[![Release](https://img.shields.io/github/v/release/DevBytAmir/The-Trail?style=for-the-badge&label=Version&labelColor=0a0f1c&color=ffb74d)](https://github.com/DevBytAmir/The-Trail/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8792a8?style=for-the-badge&labelColor=0a0f1c)](LICENSE)
+<br/>
+[![Phaser](https://img.shields.io/badge/Phaser-3.90-8792a8?style=for-the-badge&labelColor=0a0f1c)](static/vendor)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776ab?style=for-the-badge&labelColor=0a0f1c&logo=python&logoColor=white)](pyproject.toml)
+[![Flask](https://img.shields.io/badge/Flask-3.1-8792a8?style=for-the-badge&labelColor=0a0f1c&logo=flask&logoColor=white)](requirements.txt)
+[![SQLite](https://img.shields.io/badge/SQLite-in%20memory-003b57?style=for-the-badge&labelColor=0a0f1c&logo=sqlite&logoColor=white)](#the-data)
 
-## Overview
+</div>
 
-- Website pages: Home, Leaderboard, About, Game
-- Flask backend serving dynamic content and API endpoints
-- Modular Phaser-based game scenes.
+---
 
-## Development Notes
+## Table of Contents
 
-- Modular front-end and backend architecture for future features and gameplay expansion
+1. [What it does](#what-it-does)
+2. [Quick start](#quick-start)
+3. [Configuration](#configuration)
+4. [The data](#the-data)
+5. [API](#api)
+6. [Testing](#testing)
+7. [Credits and licensing](#credits-and-licensing)
 
-## Development Checklist
+## What it does
 
-### Completed
-- [x] **Backend**
-  - [x] Flask backend setup
-  - [x] `/api/leaderboard` endpoint
-  - [x] `/game` endpoint in `app.py`
-  - [x] Airport API module (`backend/airport`)
-  - [x] Passenger API module (`backend/passenger`)
-  - [x] Leaderboard, Airport, and Passenger service layers implemented
-  - [x] Database utility modules (`database_manager.py`, `json_storage.py`)
-  - [x] Centralized configuration system (`config.py`)
-- [x] **Integrate Airport Database & API handling**
-  - [x] Set up airport database
-  - [x] Implement API endpoints
-  - [x] Integrate DB queries into game logic
-  - [x] Test retrieval + display
-- [x] **Website Pages**
-  - [x] index, about, leaderboard, game, api
-- [x] **Leaderboard Functionality**
-  - [x] Sorting
-  - [x] Filters
-  - [x] UI updates
-- [x] **Phaser Game Integration**
-  - [x] BootLoader.js
-  - [x] GameConfig.js
-  - [x] GameUtils.js
-  - [x] SessionManager.js
-- [x] **Scenes Implemented**
-  - [x] LoadingScene
-  - [x] MenuScene
-  - [x] IntroScene
-  - [x] SelectMissionScene
-  - [x] GameScene.js
-- [x] **Puzzles**
-  - [x] Puzzle1–Puzzle7 core logic improved
-  - [x] Integrated into mission flow
-  - [x] PuzzleUtils.js added
-  - [x] Proper return-to-game flow
-- [x] **Options / Settings**
-  - [x] Control settings added
-  - [x] Account settings added
-  - [x] Audio sliders
-- [x] **Game Assets**
-  - [x] Backgrounds
-  - [x] Theme music
-  - [x] New Detective sprite
-  - [x] New NPC sprites
-- [x] **UI / CSS**
-  - [x] Containers styled
-  - [x] Consistent UI
+- **Real airports.** Every case happens at a real airport that you pick on a world map, and the briefing shows
+  that airport's weather right now, from Open-Meteo.
 
-### To Do
-- [ ] **GameScene.js Final Polish**
-  - [x] NPCs + icons integrated
-  - [ ] Scoring / mission progress
-  - [ ] Audio/visual feedback cleanup
-- [ ] **SelectMissionScene Enhancements**
-  - [ ] Locked/unlocked indicators
-  - [x] Mission transition
-- [ ] **OptionsScene.js**
-  - [x] Control rebinding
-  - [ ] Visual polish for mission loading
-- [ ] **SupportScene.js**
-  - [ ] Credits
-  - [ ] FAQ
-  - [ ] Contact links
-- [ ] **Finalize Puzzle Logic (1–7)**
-  - [ ] Add final UI
-- [ ] **UI/UX Optimization**
-  - [ ] Animation polish
-  - [ ] Responsive scaling
-  - [ ] Feedback improvements
-- [ ] **Testing**
-  - [ ] Game flow
-  - [ ] Puzzle validation
-  - [ ] Audio balancing
-  - [ ] Interaction testing
-- [ ] **Deployment**
-  - [ ] Release notes
-  - [ ] Hosting setup
-  - [ ] README + changelog sync
+## Quick start
 
-## Usage
+You need Python 3.12 or newer. There is no database server to set up.
 
-1. **Update Environment Variables**
-   - Copy `.env.example` to `.env` and set your database credentials there.
-2. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. **Run the Flask server**
-   ```bash
-   python app.py
-   ```
-4. **Access the project**
-   - Open your browser and go to `http://localhost:5000/` to view the website.
-5. **API Access**
-   - API documentation: [http://localhost:5000/api/docs](http://localhost:5000/api/docs)
+```sh
+git clone https://github.com/DevBytAmir/The-Trail.git
+cd The-Trail
+python -m venv .venv
+source .venv/bin/activate        # on Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
 
-## License
+Then open <http://127.0.0.1:5000>. The mission briefing needs internet access for the live weather;
+without it, cases still start and the weather is left out.
 
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+## Configuration
+
+Everything works with the defaults. To change one, copy `.env.example` to `.env` and set it there.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `AIRPORTS_FILE` | `data/airports.csv` | The airport list the server loads at start. |
+| `WEATHER_URL` | `https://api.open-meteo.com/v1/forecast` | The Open-Meteo forecast endpoint. |
+| `WEATHER_TIMEOUT` | `5` | Seconds to wait for the weather before leaving it out. |
+| `WEATHER_CACHE_SECONDS` | `600` | How long one airport's weather is reused. |
+
+## The data
+
+- **Airports:** `data/airports.csv` holds 43,478 airports from [OurAirports](https://ourairports.com/), with name,
+  size, IATA code, position, country and continent. The server loads it into an in-memory SQLite database when it
+  starts. Cases are drawn from the large and medium airports that have an IATA code.
+- **Passengers:** `data/passengers.json` is the cast of invented passengers, each with an age and a fingerprint.
+
+## API
+
+The game talks to the server through a small JSON API. The full reference, with every parameter, example and error,
+is on the game's API page at `/api/docs`.
+
+| Endpoint | What it returns |
+| --- | --- |
+| `GET /api/airport/` | Airports sorted by name, without weather. |
+| `GET /api/airport/iata/<code>` | One airport by IATA code, with its weather. |
+| `GET /api/airport/name/<name>` | One airport by name, with its weather. |
+| `GET /api/airport/random` | Random case airports with their weather, by total or per continent. |
+| `GET /api/passenger/` | The passenger list. |
+| `GET /api/passenger/random` | Random passengers for a case. |
+| `GET /api/passenger/search` | Passengers by name. |
+| `GET /api/passenger/fingerprint/<hash>` | One passenger by fingerprint. |
+
+## Testing
+
+```sh
+pip install -r requirements-dev.txt
+ruff check . && ruff format --check .
+pytest -q
+```
+
+The server tests run against a small airport CSV and never touch the network.
+
+## Credits and licensing
+
+The Trail is released under the [MIT License](LICENSE).
+
+- [Phaser 3](https://phaser.io/), MIT License, included in `static/vendor`.
+- Airport list from [OurAirports](https://ourairports.com/), public domain.
+- Live weather from [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
+</content>
+</invoke>
