@@ -7,7 +7,7 @@ from backend.config import Settings
 from backend.db import Database, DatabaseError
 from backend.leaderboard import leaderboard_api
 from backend.pages import pages
-from backend.passenger import passenger_api
+from backend.passengers import PassengerList, passengers_api
 from backend.weather import WeatherClient
 
 
@@ -20,8 +20,9 @@ def create_app(settings: Settings | None = None, *, db=None, weather=None) -> Fl
     app.extensions["trail.weather"] = weather or WeatherClient(
         settings.weather_url, settings.weather_timeout, settings.weather_cache_seconds
     )
+    app.extensions["trail.passengers"] = PassengerList(settings.passengers_file)
 
-    for blueprint in (pages, airports_api, passenger_api, leaderboard_api):
+    for blueprint in (pages, airports_api, passengers_api, leaderboard_api):
         app.register_blueprint(blueprint)
 
     @app.errorhandler(DatabaseError)

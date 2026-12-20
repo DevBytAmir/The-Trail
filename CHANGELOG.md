@@ -17,6 +17,7 @@ All notable changes to The Trail are listed here. The format follows
 - The airports load from `data/airports.csv` into an in-memory SQLite database at start, so no MySQL server is needed.
 - The server is built by an app factory with settings read from the environment.
 - Weather for many airports comes in one request and is cached for ten minutes.
+- The passenger API reads `data/passengers.json` once and checks its query counts.
 
 ### Removed
 

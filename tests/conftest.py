@@ -1,7 +1,7 @@
 import pytest
 
 from backend import create_app
-from backend.config import Settings
+from backend.config import PROJECT_ROOT, Settings
 from backend.db import Database
 
 AIRPORTS_CSV = """name,category,iata_code,latitude,longitude,country,continent
@@ -40,6 +40,7 @@ def airports_file(tmp_path):
 def settings(tmp_path, airports_file):
     return Settings(
         airports_file=airports_file,
+        passengers_file=PROJECT_ROOT / "data" / "passengers.json",
         weather_url="https://api.open-meteo.com/v1/forecast",
         weather_timeout=5,
         weather_cache_seconds=600,
