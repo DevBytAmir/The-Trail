@@ -38,8 +38,11 @@ def airports_file(tmp_path):
 
 @pytest.fixture
 def settings(tmp_path, airports_file):
+    leaderboard_file = tmp_path / "instance" / "leaderboard.json"
+    leaderboard_file.parent.mkdir()
     return Settings(
         airports_file=airports_file,
+        leaderboard_file=leaderboard_file,
         passengers_file=PROJECT_ROOT / "data" / "passengers.json",
         weather_url="https://api.open-meteo.com/v1/forecast",
         weather_timeout=5,

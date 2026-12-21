@@ -57,6 +57,7 @@ Everything works with the defaults. To change one, copy `.env.example` to `.env`
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `AIRPORTS_FILE` | `data/airports.csv` | The airport list the server loads at start. |
+| `LEADERBOARD_FILE` | `instance/leaderboard.json` | Where saved scores are kept. Created on the first save. |
 | `WEATHER_URL` | `https://api.open-meteo.com/v1/forecast` | The Open-Meteo forecast endpoint. |
 | `WEATHER_TIMEOUT` | `5` | Seconds to wait for the weather before leaving it out. |
 | `WEATHER_CACHE_SECONDS` | `600` | How long one airport's weather is reused. |
@@ -83,6 +84,8 @@ is on the game's API page at `/api/docs`.
 | `GET /api/passenger/random` | Random passengers for a case. |
 | `GET /api/passenger/search` | Passengers by name. |
 | `GET /api/passenger/fingerprint/<hash>` | One passenger by fingerprint. |
+| `GET /api/leaderboard/` | Every player's best run. |
+| `POST /api/leaderboard/` | Save a run. Each player keeps only their best one. |
 
 ## Testing
 

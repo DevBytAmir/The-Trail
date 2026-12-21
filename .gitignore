@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Runtime data: the leaderboard the server writes
+instance/
+
 # Python
 .venv/
 __pycache__/
