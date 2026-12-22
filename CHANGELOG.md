@@ -32,6 +32,7 @@ All notable changes to The Trail are listed here. The format follows
 
 - Airport names with broken characters, and the weather names on the mission map.
 - Bad counts in airport queries return 400 instead of failing.
+- The mission map called the API on a fixed local address.
 
 ## [0.5.0] - 2025-12-19
 

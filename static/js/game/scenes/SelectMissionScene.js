@@ -63,7 +63,7 @@ class SelectMissionScene extends Phaser.Scene {
     async fetchRandomAirports() {
         try {
             const perContinent = GameConfig.MISSIONS.airportsPerContinent();
-            const url = `http://127.0.0.1:5000/api/airport/random?per_continent=${perContinent}`;
+            const url = GameConfig.API.route(`/api/airport/random?per_continent=${perContinent}`);
 
             const response = await fetch(url);
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);

@@ -226,21 +226,9 @@ const GameConfig = {
     },
 
     API: {
-        BASE_URL: (() => {
-            try {
-                const { protocol, host } = window.location;
-                const url = `${protocol}//${host}`;
-                console.log('%c[GameUtils] API Base URL: ' + url, 'color:#3498db;font-weight:bold;');
-                return url;
-            } catch (err) {
-                console.warn('%c[GameUtils] Failed to detect BASE_URL, using fallback', 'color:#f39c12;font-weight:bold;');
-                return 'http://localhost:5000';
-            }
-        })(),
-
-        /** Helper for constructing URLs */
+        // The game is served by the same Flask app as its API, so paths stay relative.
         route(endpoint) {
-            return `${this.BASE_URL}${endpoint}`;
+            return endpoint;
         }
     }
 };
