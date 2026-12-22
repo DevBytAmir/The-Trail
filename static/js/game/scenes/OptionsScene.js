@@ -1,20 +1,4 @@
-/**
- * @class OptionsScene
- * @extends Phaser.Scene
- * @summary
- * Settings overlay scene with audio, controls, and gameplay configuration.
- *
- * @description
- * Responsible for:
- *  - Displaying a semi-transparent overlay on top of the current scene.
- *  - Blocking interaction with the underlying scene.
- *  - Rendering selectable tabs.
- *  - Showing dynamic tab content, including interactive audio sliders.
- */
 class OptionsScene extends Phaser.Scene {
-    /**
-     * Constructs the OptionsScene.
-     */
     constructor() {
         super(GameConfig.SCENES.OPTIONS);
         this.musicVolumeText = null;
@@ -26,7 +10,6 @@ class OptionsScene extends Phaser.Scene {
         this.tabTexts = {};
         this.overlay = null;
         this.isListeningForKey = false;
-        GameUtils.logger.debug(`[OptionsScene] Scene constructed: ${GameConfig.SCENES.MENU}`);
     }
 
     /**
@@ -42,16 +25,13 @@ class OptionsScene extends Phaser.Scene {
         const overlayX = width * 0.1;
         const overlayY = height * 0.1;
 
-        // ---------------- Dim background ----------------
         const dim = this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6)
             .setScrollFactor(0)
             .setInteractive();
         dim.setDepth(10);
 
-        // ---------------- Overlay container ----------------
         this.overlay = this.add.container(overlayX, overlayY).setDepth(20);
 
-        // ---------------- Overlay background ----------------
         const overlayBg = this.add.graphics();
         overlayBg.fillStyle(P.BACKGROUND.CONTAINER, 0.95);
         overlayBg.lineStyle(4, P.ACCENTS.PRIMARY, 0.9);
@@ -60,7 +40,6 @@ class OptionsScene extends Phaser.Scene {
         overlayBg.setInteractive();
         this.overlay.add(overlayBg);
 
-        // ---------------- Header ----------------
         const titleFontSize = Math.floor(height * GameConfig.SIZES.TITLE_RATIO * 0.6);
         const title = this.add.text(overlayWidth / 2, 30, 'SETTINGS', {
             fontFamily: A.FONT.PRIMARY,
@@ -73,10 +52,8 @@ class OptionsScene extends Phaser.Scene {
         }).setOrigin(0.5, 0);
         this.overlay.add(title);
 
-        // ---------------- Tabs ----------------
         this.createTabs(this.overlay, overlayWidth, overlayHeight);
 
-        // ---------------- Back button ----------------
         const arrowSize = 40;
         const backArrow = GameUtils.createButton(
             this,
@@ -106,15 +83,8 @@ class OptionsScene extends Phaser.Scene {
 
         backArrow.setAlpha(0);
         this.tweens.add({targets: backArrow, alpha: 1, duration: 500, delay: 200, ease: 'Linear'});
-        GameUtils.logger.info(`[OptionsScene] Scene creation complete.`);
     }
 
-    /**
-     * Creates selectable tabs inside the overlay.
-     * @param {Phaser.GameObjects.Container} overlay - Parent container.
-     * @param {number} overlayWidth - Width of the overlay container.
-     * @param {number} overlayHeight - Height of the overlay container.
-     */
     createTabs(overlay, overlayWidth, overlayHeight) {
         const P = GameConfig.PALETTE;
         const tabNames = ['Audio', 'Controls', 'Account'];
@@ -150,12 +120,6 @@ class OptionsScene extends Phaser.Scene {
         this.selectTab(this.selectedTab, overlayWidth, overlayHeight);
     }
 
-    /**
-     * Highlights the selected tab and updates its content.
-     * @param {string} name - Tab name to select.
-     * @param {number} overlayWidth
-     * @param {number} overlayHeight
-     */
     selectTab(name, overlayWidth, overlayHeight) {
         this.selectedTab = name;
 
@@ -187,15 +151,8 @@ class OptionsScene extends Phaser.Scene {
         }
 
         this.showTabContent(name, overlayWidth, overlayHeight);
-        GameUtils.logger.debug(`[OptionsScene] Selected tab: ${name}`);
     }
 
-    /**
-     * Renders the content of the selected tab.
-     * @param {string} name
-     * @param {number} overlayWidth
-     * @param {number} overlayHeight
-     */
     showTabContent(name, overlayWidth, overlayHeight) {
         const contentX = overlayWidth * 0.22;
         const contentY = 100;
@@ -233,12 +190,6 @@ class OptionsScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * Creates the Audio tab UI with interactive sliders.
-     * @param {Phaser.GameObjects.Container} container
-     * @param {number} width
-     * @param {number} height
-     */
     createAudioTab(container, width, height) {
         const { PALETTE } = GameConfig;
         const padding = 20;
@@ -298,9 +249,6 @@ class OptionsScene extends Phaser.Scene {
         this.sfxBar = sfxSlider;
     }
 
-    /**
-     * Creates the Controls tab UI with individual key remapping and resets.
-     */
     createControlsTab(container, width, height) {
         const defaults = {
             up: Phaser.Input.Keyboard.KeyCodes.W,
@@ -333,9 +281,6 @@ class OptionsScene extends Phaser.Scene {
         });
     }
 
-    /**
-     * Creates a single row for remapping a specific key.
-     */
     createKeybindRow(container, x, y, width, labelText, stateKey, defaultKeyCode) {
         const P = GameConfig.PALETTE;
         const label = this.add.text(x, y + 15, labelText, {
@@ -413,10 +358,6 @@ class OptionsScene extends Phaser.Scene {
         container.add([label, mainBg, mainText, resetBg, resetText]);
     }
 
-    /**
-     * Creates the Account tab with username display and update input, and control buttons.
-     * Uses Hit Zones for reliable interaction.
-     */
     createAccountTab(container, width, height) {
         const P = GameConfig.PALETTE;
         const A = GameConfig.ASSETS;
@@ -544,7 +485,6 @@ class OptionsScene extends Phaser.Scene {
                     }
                 });
 
-                GameUtils.logger.info(`[Options] Username updated to: ${GameState.username}`);
             }
         });
 
@@ -619,9 +559,6 @@ class OptionsScene extends Phaser.Scene {
         GameUtils.logger.error('[Options] Delete Account button clicked. Implement confirmation dialog and logic here.');
     }
 
-    /**
-     * Helper to convert Phaser KeyCode integers to readable strings.
-     */
     formatKeyName(keyCode) {
         if (keyCode === Phaser.Input.Keyboard.KeyCodes.UP) return "UP";
         if (keyCode === Phaser.Input.Keyboard.KeyCodes.DOWN) return "DOWN";
@@ -636,9 +573,4 @@ class OptionsScene extends Phaser.Scene {
     }
 }
 
-/**
- * Expose `OptionsScene` globally for access across all scenes.
- * @global
- * @type {typeof OptionsScene}
- */
 window.OptionsScene = OptionsScene;

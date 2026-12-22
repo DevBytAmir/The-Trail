@@ -1,18 +1,9 @@
-    /**
-     * @module SessionManager
-     * @description
-     * Singleton to manage the global game session, fetch API data, and hold state for GameScene.
-     */
     class SessionManagerClass {
-
         constructor() {
             this.reset();
 
         }
 
-        /**
-         * Resets session to initial clean state.
-         */
         reset() {
             this.session = {
                 active: false,
@@ -25,13 +16,11 @@
                 puzzleData: null,
                 boardingPasses: []
             };
-            GameUtils.logger.info("[SessionManager] Session state reset.");
         }
 
         async prepareAndStart(payload, currentScene) {
             try {
                 this.reset();
-                GameUtils.logger.info("[SessionManager] Preparing session with payload:", payload);
 
                 if (!payload || typeof payload !== "object") {
                     throw new Error("Invalid session payload provided.");
@@ -68,7 +57,6 @@
                 await this._fetchPassengers(this.session.missionConfig.difficulty, numberImposters);
 
                 this.session.puzzleData = PuzzleGenerator.generateAll(this.session.missionConfig.difficulty);
-                GameUtils.logger.info("[SessionManager] Generated puzzle data:", this.session.puzzleData);
 
                 this._transitionToGame(currentScene);
 
@@ -78,10 +66,6 @@
             }
         }
 
-        /**
-         * Fetches passenger data from API and selects imposters.
-         * @private
-         */
         async _fetchPassengers(difficulty, numberImposters = 1) {
             const difficultyMap = { Easy: 12, Medium: 15, Hard: 17, Expert: 20 };
             const totalPassengers = difficultyMap[difficulty] ?? 12;
@@ -178,7 +162,6 @@
             return;
         }
 
-        GameUtils.logger.info(`[SessionManager] Launching scene: ${sceneKey}`);
         currentScene.scene.start(sceneKey, { missionData: this.session });
     }
         getSessionData() { return this.session; }
@@ -190,11 +173,6 @@
         getPuzzleData() { return this.session.puzzleData; }
     }
 
-    /**
-     * @class PuzzleGeneratorClass
-     * @description
-     * Generates all puzzle data based on mission difficulty.
-     */
     class PuzzleGeneratorClass {
         constructor(){
             this.NAMES = [
@@ -231,13 +209,7 @@
             ];
         }
 
-        /**
-         * Generates all puzzles for a mission
-         * @param {string} difficulty - 'Easy', 'Medium', 'Hard', 'Expert'
-         * @returns {Object} Puzzle data
-         */
         generateAll(difficulty) {
-            GameUtils.logger.info(`[PuzzleGenerator] Generating puzzles for difficulty: ${difficulty}`);
             const settings = this._getDifficultySettings(difficulty);
 
             return {
@@ -259,10 +231,6 @@
             };
         }
 
-        /**
-         * Difficulty-based configuration
-         * @private
-         */
         _getDifficultySettings(difficulty) {
             const base = {
                 Easy:   { globalTimeLimit: 120, P1: { clips: 4, minGap: 20, maxGap: 100, startH: 10 } },
@@ -273,10 +241,6 @@
             return base[difficulty] || base.Medium;
         }
 
-        /**
-         * Puzzle 1: CCTV timeline reconstruction
-         * @private
-         */
         _generatePuzzle1Data(config) {
             const { clips: totalClips, minGap, maxGap, startH } = config;
             const generatedClips = [];
@@ -397,10 +361,6 @@
             };
         }
 
-        /**
-         * Format time as HH:MM:SS
-         * @private
-         */
         _formatTime(h, m, s) {
             const pad = n => n.toString().padStart(2, '0');
             return `${pad(h)}:${pad(m)}:${pad(s)}`;

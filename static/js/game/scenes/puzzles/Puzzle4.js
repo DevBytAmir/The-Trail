@@ -1,15 +1,3 @@
-/**
- * @class Puzzle4
- * @extends Phaser.Scene
- *
- * @summary
- * Passenger Manifest Inspection Puzzle.
- * Expanded to 3-column layout: Queue -> Comparison -> Database.
- * Visuals updated to match Puzzle 3/1 (Unified Dark Panel style).
- * - Implements PERSISTENCE: Data is saved when closing/reopening.
- */
-
-
 class Puzzle4 extends Phaser.Scene {
     static SESSION_DATA = null;
 

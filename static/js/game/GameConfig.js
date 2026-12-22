@@ -1,36 +1,9 @@
-/**
- * @module GameConfig
- * @summary Global game configuration and runtime state definitions.
- * @description
- * Defines all static configuration for the game, including:
- *  - Environment flags
- *  - Script loading order
- *  - Scene identifiers
- *  - Engine and renderer configuration (canvas size, scaling, physics)
- *  - Color palette definitions
- *  - Asset keys and file paths
- *  - Mission definitions and mission-related calculations
- *  - API
- */
-
-/**
- * Central configuration object for the game.
- * @namespace GameConfig
- */
 const GameConfig = {
-    /**
-     * Environment-specific flags.
-     * @type {{ IS_PRODUCTION: boolean }}
-     */
     ENVIRONMENT: {
-        /** Indicates whether the game is running in production mode. */
-        IS_PRODUCTION: false,
+        // Debug and info logs only show with ?debug in the address.
+        IS_PRODUCTION: !new URLSearchParams(window.location.search).has('debug'),
     },
 
-    /**
-     * Ordered array of script paths to load before game initialization.
-     * @type {string[]}
-     */
     LOAD_SCRIPTS: [
         'js/game/GameUtils.js',
         'js/game/SessionManager.js',
@@ -51,10 +24,6 @@ const GameConfig = {
         'js/game/scenes/puzzles/Puzzle7.js',
     ],
 
-    /**
-     * Scene identifiers for registering and switching between scenes.
-     * @type {Object<string,string>}
-     */
     SCENES: {
         INTRO: 'IntroScene',
         MENU: 'MenuScene',
@@ -84,10 +53,6 @@ const GameConfig = {
         })()
     },
 
-    /**
-     * Asset keys and file paths for audio, fonts, and other resources.
-     * @type {Object}
-     */
     ASSETS: {
         AUDIO: {
             MAIN_THEME: { key: 'music_main_theme', file: '/static/assets/audio/music/theme.ogg' }
@@ -141,10 +106,6 @@ const GameConfig = {
         }
     },
 
-    /**
-     * Engine configuration for rendering and physics.
-     * @type {Object}
-     */
     ENGINE: {
         TYPE: 'AUTO',
         WIDTH: window.innerWidth,
@@ -163,20 +124,12 @@ const GameConfig = {
         },
     },
 
-    /**
-     * UI scaling ratios relative to canvas height.
-     * @type {Object}
-     */
     SIZES: {
         TITLE_RATIO: 0.12,      // 12% of screen height
         SUBTITLE_RATIO: 0.05,   // 5% of screen height
         BUTTON_FONT_RATIO: 0.04 // 4% of screen height
     },
 
-    /**
-     * Centralized color palette for UI and scene styling.
-     * @type {Object}
-     */
     PALETTE: {
         BACKGROUND: {
             DEFAULT: 0x0c0c10,
@@ -227,10 +180,6 @@ const GameConfig = {
 
     },
 
-    /**
-     * Styles applied to logger console messages.
-     * @type {Object<string,string>}
-     */
     LOG_STYLE: {
         DEBUG: 'color: #7f8c8d; font-weight: bold;',
         INFO: 'color: #3498db; font-weight: bold;',
@@ -239,15 +188,7 @@ const GameConfig = {
         DEFAULT: 'color: inherit; font-weight: normal;'
     },
 
-    /**
-     * Central configuration for all mission-related data.
-     * @type {Object}
-      */
     MISSIONS: {
-        /**
-         * Master list of all missions and their active status.
-         * @type {Array<{name: string, type: string, active: boolean}>}
-         */
         LIST: [
             { name: 'Murder Mystery', type: 'Murder', active: true },
             { name: 'Luggage Mystery', type: 'Luggage', active: true },
@@ -257,10 +198,6 @@ const GameConfig = {
             { name: 'Smuggling Case', type: 'Smuggling', active: false }
         ],
 
-        /**
-         * Color values used to represent each mission type.
-         * @type {Object<string, number>}
-         */
         PIN_COLORS: {
             Murder: 0xff5555,
             Luggage: 0xffd369,
@@ -270,47 +207,24 @@ const GameConfig = {
             Smuggling: 0xe67e22
         },
 
-        /**
-         * Standard difficulty levels for all missions.
-         * @type {string[]}
-         */
         DIFFICULTIES: ['Easy', 'Medium', 'Hard', 'Expert'],
 
-        /**
-         * Fixed number of continents for API calls.
-         * @type {number}
-         */
         NUMBER_OF_CONTINENTS: 6,
 
-        /**
-         * Returns a list of all active missions.
-         * @returns {Array<{name: string, type: string, active: boolean}>} Active mission objects
-         */
         getActiveMissions() {
             return this.LIST.filter(mission => mission.active);
         },
 
-        /**
-         * Calculates the total number of airports needed based on active missions and difficulties.
-         * @returns {number} Total number of airports needed
-         */
         totalAirportsNeeded() {
             const activeMissionCount = this.getActiveMissions().length;
             return activeMissionCount * this.DIFFICULTIES.length;
         },
 
-        /**
-         * Calculates the number of airports needed per continent.
-         * @returns {number} Number of airports per continent
-         */
         airportsPerContinent() {
             return Math.ceil(this.totalAirportsNeeded() / this.NUMBER_OF_CONTINENTS);
         }
     },
 
-     /**
-     * Automatically detected base URL for backend communication.
-     */
     API: {
         BASE_URL: (() => {
             try {
@@ -331,19 +245,6 @@ const GameConfig = {
     }
 };
 
-/**
- * @namespace GameState
- * @summary Mutable runtime data for the current game session.
- * @description
- * Stores dynamic values that change during gameplay. These are session-specific
- * and should not be treated as static configuration.
- *
- * @property {number} musicVolume Global music volume (0.0–1.0)
- * @property {number} sfxVolume Global SFX volume (0.0–1.0)
- * @property {number} currentScore Score accumulated during the session
- * @property {Array<any>} playerInventory Items acquired by the player
- * @property {boolean} isMusicPlaying Whether background music is currently active
- */
 let GameState = {
     musicVolume: 0.5,
     sfxVolume: 0.8,

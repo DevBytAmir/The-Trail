@@ -1,3 +1,4 @@
+// The objects in the terminal that open a puzzle. Each one except the name screen holds a clue.
 const PUZZLE_CONFIG = [
     { key: 'Puzzle1', x: 232.66668701171875 , y: 901.1666564941406, texture: 'cliptape', scale: 0.05 },
     { key: 'Puzzle2', x: 752.6666870117188 , y: 885.1666564941406, texture: 'rippedbp', scale: 0.03},
@@ -8,15 +9,9 @@ const PUZZLE_CONFIG = [
     { key: 'Puzzle7', x: 825.1666564941406 , y: 680.1666870117188, texture:'namescreen', scale: 0.05 },
 ];
 
-/**
- * @class GameScene
- * @extends Phaser.Scene
- */
 class GameScene extends Phaser.Scene {
-
     constructor() {
         super(GameConfig.SCENES.GAME);
-        GameUtils.logger.debug(`[GameScene] Scene constructed: ${GameConfig.SCENES.GAME}`);
 
         this.player = null;
         this.cursors = null;

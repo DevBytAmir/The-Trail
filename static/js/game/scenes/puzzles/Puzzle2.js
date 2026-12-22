@@ -1,18 +1,3 @@
-/**
- * @class Puzzle2
- * @extends Phaser.Scene
- *
- * @summary
- * Boarding Pass Assembly Puzzle.
- * Visuals updated to match specific "Gold Header" design.
- * Features:
- * - Uses specific passenger list from JSON.
- * - Session Persistence (Remembers Passenger & Solved State).
- * - Removed Hint Button.
- * - Removed Reset Button.
- * - Displays Fingerprint ID (first 6 chars) on pass.
- */
-
 class Puzzle2 extends Phaser.Scene {
     static SESSION_DATA = null;
 
@@ -95,7 +80,6 @@ class Puzzle2 extends Phaser.Scene {
 
     initializeSession() {
         if (!Puzzle2.SESSION_DATA) {
-
             const session = window.SessionManager?.getSessionData?.();
             const missing = session?.boardingPasses?.find(bp => bp.is_missing);
 

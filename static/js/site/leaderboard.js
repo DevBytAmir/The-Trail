@@ -1,14 +1,3 @@
-/**
- * @file leaderboard.js
- * @summary Handles loading, processing, filtering, sorting, and rendering of the leaderboard.
- * @description
- * Fetches leaderboard data from the backend API, processes it (parsing scores, times,
- * and achievements),
- * and renders it into an HTML table. Supports filtering by difficulty and sorting by score,
- * time, or cases solved.
- * Provides fallback UI when no data is available or an error occurs.
- */
-
 document.addEventListener('DOMContentLoaded', () => {
     const leaderboardBody = document.getElementById('leaderboard-body');
     const leaderboardNote = document.getElementById('leaderboard-note');
@@ -20,12 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let rawPlayerRanks = [];
     let processedPlayerRanks = [];
 
-    /**
-     * Converts a time string in MM:SS format into total seconds.
-     * Returns Infinity if the input is invalid.
-     * @param {string} timeStr - Time string
-     * @returns {number} Total seconds
-     */
     function timeToSeconds(timeStr) {
         const parts = timeStr.split(':');
         if (parts.length === 2) {
@@ -38,10 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return Infinity;
     }
 
-    /**
-     * Loads leaderboard data from the API and processes it for display.
-     * Handles errors gracefully and updates UI elements.
-     */
     async function loadLeaderboard() {
         if (loadingIndicator) loadingIndicator.style.display = 'block';
         if (tableWrapper) tableWrapper.style.display = 'none';
@@ -75,10 +54,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /**
-     * Processes leaderboard data according to the selected filters and sort order,
-     * then calls renderTableRows() to display.
-     */
     function processAndRenderLeaderboard() {
         const selectedSort = sortBy.value;
         const selectedDifficulty = filterDifficulty.value;
@@ -102,10 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         renderTableRows(filteredData);
     }
-    /**
-     * Renders leaderboard data into the table body.
-     * @param {Array<Object>} data - Array of processed player objects
-     */
     function renderTableRows(data) {
         leaderboardBody.innerHTML = '';
 

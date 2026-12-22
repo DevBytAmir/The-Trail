@@ -1,15 +1,3 @@
-/**
- * @class Puzzle1
- * @extends Phaser.Scene
- *
- * @summary
- * CCTV Timeline Reconstruction Puzzle.
- * Visuals updated to match Unified Dark Panel style.
- * Updates:
- * - Removed CAM-ID numbers from clips (Hidden Information).
- * - Added Session Persistence (Remembers Solved State).
- */
-
 class Puzzle1 extends Phaser.Scene {
     static SESSION_DATA = null;
 
@@ -61,7 +49,6 @@ class Puzzle1 extends Phaser.Scene {
         const sessionPuzzleData = window.SessionManager.getPuzzleData();
         if (sessionPuzzleData && sessionPuzzleData.P1) {
             this.p1Data = sessionPuzzleData.P1;
-            GameUtils.logger.info("[Puzzle1] Loaded P1 data from SessionManager:", this.p1Data);
         } else {
             GameUtils.logger.error("[Puzzle1] Failed to load P1 data from SessionManager. Check SessionManager prepareAndStart.");
             PuzzleUtils.handleClose(this, this.pausedScenes);
@@ -508,9 +495,4 @@ class Puzzle1 extends Phaser.Scene {
     }
 }
 
-/**
- * Expose `Puzzle1` globally for access across all scenes.
- * @global
- * @type {typeof Puzzle1}
- */
 window.Puzzle1 = Puzzle1;

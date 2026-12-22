@@ -1,17 +1,4 @@
-/**
- * @class SelectMissionScene
- * @extends Phaser.Scene
- * @module Scenes
- *
- * @classdesc
- * Mission Selection Scene
- */
 class SelectMissionScene extends Phaser.Scene {
-
-    /**
-     * Constructs the mission selection scene.
-     * Initializes state, logging, and scene-level containers.
-     */
     constructor() {
         super(GameConfig.SCENES.MISSION_SELECT);
 
@@ -22,13 +9,8 @@ class SelectMissionScene extends Phaser.Scene {
 
         this.mapDimensions = { w: 0, h: 0 };
 
-        GameUtils.logger.debug(`[SelectMissionScene] Scene constructed: ${GameConfig.SCENES.MISSION_SELECT}`);
     }
 
-    /**
-     * Preloads assets used in the mission selection scene.
-     * Specifically loads the world map declared in GameConfig.
-     */
     preload() {
         const worldMap = GameConfig.ASSETS.IMAGES.WORLD_MAP;
         if (worldMap && worldMap.key && worldMap.file) {
@@ -38,10 +20,6 @@ class SelectMissionScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * Creates the scene: world map, pins, camera settings, title HUD, etc.
-     * Called automatically by Phaser after preload() completes.
-     */
     create() {
         const { width, height } = this.scale;
         const P = GameConfig.PALETTE;
@@ -82,13 +60,6 @@ class SelectMissionScene extends Phaser.Scene {
         }).setOrigin(0.5).setScrollFactor(0);
     }
 
-    /**
-     * Fetches random airports from the backend API.
-     * The API returns airports grouped per continent based on active mission count.
-     *
-     * @async
-     * @returns {Promise<Array<Object>>} Array of airport JSON objects.
-     */
     async fetchRandomAirports() {
         try {
             const perContinent = GameConfig.MISSIONS.airportsPerContinent();
@@ -104,15 +75,6 @@ class SelectMissionScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * Pairs airports with missions + difficulties based on:
-     * - Active mission count
-     * - Available airports
-     * - GameConfig difficulty list
-     *
-     * @param {Array<Object>} airportData - Raw airport entries from backend.
-     * @returns {Array<Object>} Mission-ready airport objects.
-     */
     selectMissions(airportData) {
         if (!airportData?.length) return [];
 
@@ -145,10 +107,6 @@ class SelectMissionScene extends Phaser.Scene {
         return missions;
     }
 
-    /**
-     * Creates one pin texture per mission type using GameConfig mission colors.
-     * Textures are registered globally for use by markers on the map.
-     */
     createPinTexture() {
         const missionTypes = GameConfig.MISSIONS.LIST.map(m => m.type);
         const colors = GameConfig.MISSIONS.PIN_COLORS;
@@ -166,19 +124,9 @@ class SelectMissionScene extends Phaser.Scene {
                 innerDotColor: 0xffffff
             });
 
-            GameUtils.logger.debug(`[SelectMissionScene] Created texture: ${key}`);
         });
     }
 
-    /**
-     * Creates a tooltip above a hovered pin showing mission name + difficulty.
-     *
-     * @param {string} name - Mission name.
-     * @param {string} difficulty - Mission difficulty label.
-     * @param {number} x - World X position.
-     * @param {number} y - World Y position (top of pin).
-     * @returns {Phaser.GameObjects.Container} Tooltip container.
-     */
     createTooltip(name, difficulty, x, y) {
         const A = GameConfig.ASSETS;
         const P = GameConfig.PALETTE;
@@ -236,9 +184,6 @@ class SelectMissionScene extends Phaser.Scene {
         return container;
     }
 
-    /**
-     * Closes the currently open mission/airport modal if one exists.
-     */
     closeModal() {
         if (!this.airportModal) return;
 
@@ -262,11 +207,6 @@ class SelectMissionScene extends Phaser.Scene {
         });
     }
 
-    /**
-     * Fetches airport data, assigns missions, and plots all mission airports.
-     *
-     * @async
-     */
     async plotAirports() {
         this.scene.launch(GameConfig.SCENES.LOADING, { message: "Loading airports..." });
         try {
@@ -286,12 +226,6 @@ class SelectMissionScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * Converts airport coordinates into map coordinates using Mercator projection,
-     * then creates an interactive marker.
-     *
-     * @param {Object} airport - Airport + mission assignment data.
-     */
     createAirportMarker(airport) {
         try {
             const latRad = Phaser.Math.DegToRad(airport.latitude);
@@ -352,16 +286,6 @@ class SelectMissionScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * Displays an interactive modal above the marker showing:
-     * - Airport name + country
-     * - Mission type, difficulty
-     * - Weather data (converted + formatted)
-     * - Action buttons ("Start Mission", Close)
-     *
-     * @param {Object} airport - Airport object from mission assignment.
-     * @param {Phaser.GameObjects.Image} marker - Map pin tied to this modal.
-     */
     showAirportInfo(airport, marker) {
         try {
             if (this.activeMarker === marker) return;
@@ -420,11 +344,7 @@ class SelectMissionScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * Converts API weather code to readable text.
-     * @param {number} code
-     * @returns {string}
-     */
+    // WMO weather codes, as Open-Meteo reports them.
     getWeatherDescription(code) {
         if (code === 0) return "Clear";
         if (code <= 2) return "Partly cloudy";
@@ -438,13 +358,6 @@ class SelectMissionScene extends Phaser.Scene {
         return "Thunderstorm";
     }
 
-    /**
-     * Determines day vs night based on sunrise/sunset timestamps.
-     *
-     * @param {string} sunrise - ISO timestamp.
-     * @param {string} sunset - ISO timestamp.
-     * @returns {boolean} True if daytime.
-     */
     isDay(sunrise, sunset) {
         if (!sunrise || !sunset) return true;
         const now = new Date();
@@ -585,13 +498,6 @@ class SelectMissionScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * Adds the "Start Mission" button to the modal.
-     *
-     * @param {Phaser.GameObjects.Container} container
-     * @param {number} modalHeight
-     * @param {string} missionName
-     */
     addStartButton(container, modalHeight, missionName) {
         try {
             const btnWidth = 160;
@@ -670,9 +576,4 @@ class SelectMissionScene extends Phaser.Scene {
 
 }
 
-/**
- * Expose `SelectMissionScene` globally for access across all scenes.
- * @global
- * @type {typeof SelectMissionScene}
- */
 window.SelectMissionScene = SelectMissionScene;

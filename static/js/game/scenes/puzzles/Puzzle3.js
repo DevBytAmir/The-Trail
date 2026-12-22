@@ -1,15 +1,3 @@
-/**
- * @class Puzzle3
- * @extends Phaser.Scene
- *
- * @summary
- * Terminal Access Puzzle (Fuses & Code).
- * Visuals updated to match Puzzle 1 (Unified Dark Panel style).
- * - Title removed, instructions moved to top.
- * - Input numbers are now White.
- * - ADDED: Persistence. State is saved so closing/reopening preserves progress.
- */
-
 class Puzzle3 extends Phaser.Scene {
     static SESSION_DATA = null;
 

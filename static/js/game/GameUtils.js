@@ -1,33 +1,4 @@
-/**
- * @module GameUtils
- * @class GameUtils
- * @summary Provides general-purpose utilities for logging, UI buttons, audio playback,
- *   and time formatting.
- * @description
- * Exposes the `GameUtils` class with static methods:
- *  - `logger`: Environment-aware logging with debug/info/warn/error levels
- *  - `createButton`: Creates a flexible and stylized interactive Phaser button
- *  - `createSlider`: Creates a professional, draggable slider with fill and handle
- *  - `createMapPinTexture`: Generates a polished teardrop map-pin texture with optional
- *    glossy highlight
- *  - `playSound`: Plays Phaser sound objects with volume management
- *  - `formatTime`: Converts seconds into "MM:SS" formatted string
- *  - `setBackgroundImage`: Adds a background image and automatically scales it using aspect-ratio.
- *  - `fetchJSON`
- */
 class GameUtils {
-    /**
-     * Environment-aware logger.
-     * Debug/info logs are suppressed automatically in production
-     * (`GameConfig.ENVIRONMENT.IS_PRODUCTION`).
-     *
-     * @type {{
-     *   debug: (...args: any[]) => void,
-     *   info: (...args: any[]) => void,
-     *   warn: (...args: any[]) => void,
-     *   error: (...args: any[]) => void
-     * }}
-     */
     static logger = (() => {
         const STYLE = GameConfig.LOG_STYLE;
         const isProd = () => GameConfig?.ENVIRONMENT?.IS_PRODUCTION === true;
@@ -41,53 +12,16 @@ class GameUtils {
         };
 
         return {
-            /**
-             * Debug-level log (dev-only).
-             * @param {...any} args
-             */
             debug(...args) { if (!isProd()) print('debug', 'DEBUG', STYLE.DEBUG, args); },
 
-            /**
-             * Info-level log (dev-only).
-             * @param {...any} args
-             */
             info(...args) { if (!isProd()) print('info', 'INFO', STYLE.INFO, args); },
 
-            /**
-             * Warning-level log (always shown).
-             * @param {...any} args
-             */
             warn(...args) { print('warn', 'WARN', STYLE.WARN, args); },
 
-            /**
-             * Error-level log (always shown).
-             * @param {...any} args
-             */
             error(...args) { print('error', 'ERROR', STYLE.ERROR, args); }
         };
     })();
 
-    /**
-     * Creates a professional, interactive Phaser button with hover and click effects.
-     * @param {Phaser.Scene} scene - Scene to attach the button.
-     * @param {number} x - Center X position.
-     * @param {number} y - Center Y position.
-     * @param {number} w - Button width.
-     * @param {number} h - Button height.
-     * @param {string} label - Button text.
-     * @param {() => void} callback - Function executed on click.
-     * @param {Object} [options] - Optional style overrides.
-     * @param {string} [options.fontFamily]
-     * @param {string} [options.fontSize]
-     * @param {string} [options.textColor]
-     * @param {number} [options.fillColor]
-     * @param {number} [options.borderColor]
-     * @param {number} [options.borderWidth]
-     * @param {number} [options.radius]
-     * @param {number} [options.hoverScale]
-     * @param {number} [options.downScale]
-     * @returns {Phaser.GameObjects.Container} Interactive button container.
-     */
     static createButton(scene, x, y, w, h, label, callback, options = {}) {
         try {
             const cfgBtn = GameConfig.PALETTE.BUTTON;
@@ -141,7 +75,6 @@ class GameUtils {
                 });
             });
 
-            GameUtils.logger.debug(`[GameUtils] Button created: ${label}`);
             return button;
         } catch (err) {
             GameUtils.logger.error(`[GameUtils] Failed to create button "${label}":`, err);
@@ -149,23 +82,6 @@ class GameUtils {
         }
     }
 
-    /**
-     * Creates a professional, draggable slider with fill and handle.
-     * @param {Phaser.Scene} scene - Scene to attach the slider.
-     * @param {number} x - X position of the slider start.
-     * @param {number} y - Y position of the slider.
-     * @param {number} width - Total width of the slider track.
-     * @param {number} height - Height of the slider track.
-     * @param {number} initialValue - Initial value (0 to 1).
-     * @param {(value: number) => void} onChange - Callback called when slider value changes (0 to 1).
-     * @param {Object} [options] - Optional style overrides.
-     * @param {number} [options.trackColor] - Color of the track.
-     * @param {number} [options.fillColor] - Color of the filled portion.
-     * @param {number} [options.handleColor] - Color of the handle.
-     * @param {number} [options.handleRadius] - Radius of the handle circle.
-     * @returns {{container: Phaser.GameObjects.Container, setValue: (v:number) => void}}
-     *   Slider object with container and setter.
-     */
     static createSlider(scene, x, y, width, height, initialValue, onChange, options = {}) {
         const P = GameConfig.PALETTE;
 
@@ -213,20 +129,6 @@ class GameUtils {
         return { container, setValue: updateValue };
     }
 
-    /**
-     * Generates a professional, smooth teardrop map-pin texture.
-     *
-     * @param {Phaser.Scene} scene - The Phaser scene to attach the graphics to.
-     * @param {string} key - Unique key for the generated texture.
-     * @param {Object} [options] - Optional configuration overrides.
-     * @param {number} [options.size=64] - Total size (width & height) of the texture in pixels.
-     * @param {number} [options.fillColor=0xff0000] - Fill color of the pin body (hex).
-     * @param {number} [options.outlineColor=0xffffff] - Color of the pin outline (hex).
-     * @param {number} [options.outlineWidth=3] - Width of the outline stroke.
-     * @param {number} [options.innerDotColor=0xffffff] - Color of the inner circle dot (hex).
-     * @param {boolean} [options.innerDot=true] - Whether to render the inner circle dot.
-     * @returns {string|null} The texture key if successfully created, or `null` on error.
-     */
     static createMapPinTexture(scene, key, options = {}) {
         try {
             const {
@@ -272,7 +174,6 @@ class GameUtils {
             g.generateTexture(key, size, size);
             g.destroy();
 
-            GameUtils.logger.debug(`[GameUtils] Map pin texture created: ${key}`);
             return key;
         } catch (err) {
             GameUtils.logger.error(`[GameUtils] Failed to create map pin texture "${key}":`, err);
@@ -280,12 +181,6 @@ class GameUtils {
         }
     }
 
-    /**
-     * Plays a Phaser sound object respecting volume keys in GameState.
-     * @param {Phaser.Scene} scene
-     * @param {Phaser.Sound.BaseSound} soundObject - The sound to play.
-     * @param {'musicVolume' | 'sfxVolume'} volumeKey - Key for volume control in GameState.
-     */
     static playSound(scene, soundObject, volumeKey) {
         try {
             if (!soundObject) return;
@@ -300,11 +195,6 @@ class GameUtils {
         }
     }
 
-    /**
-     * Converts seconds into "MM:SS" formatted string.
-     * @param {number} totalSeconds
-     * @returns {string} Formatted time string.
-     */
     static formatTime(totalSeconds) {
         try {
             const pad = (n) => String(n).padStart(2, '0');
@@ -315,14 +205,6 @@ class GameUtils {
         }
     }
 
-    /**
-     * Adds an image to the scene and scales it to cover the entire viewport (Aspect Ratio Cover).
-     * @param {Phaser.Scene} scene - The scene to add the image to.
-     * @param {string} key - The texture key of the preloaded image.
-     * @param {number} [alpha=1] - The transparency of the image.
-     * @param {number} [blendMode=Phaser.BlendModes.NORMAL] - The blend mode to apply.
-     * @returns {Phaser.GameObjects.Image} The scaled background image object.
-     */
     static setBackgroundImage(scene, key, alpha = 1, blendMode = Phaser.BlendModes.NORMAL) {
         const { width, height } = scene.scale;
 
@@ -343,35 +225,16 @@ class GameUtils {
         bg.setAlpha(alpha);
         bg.setBlendMode(blendMode);
 
-        GameUtils.logger.debug(`[GameUtils] Background image set: ${key}`);
         return bg;
     }
 
-    /**
-     * Performs a fully logged, timeout-safe HTTP request returning JSON.
-     *
-     * Messages follow the exact "[GameUtils]" prefix used across the utility suite.
-     *
-     * @static
-     * @method fetchJSON
-     * @param {string} url - API endpoint.
-     * @param {Object} [options] - Fetch customization options.
-     * @param {'GET'|'POST'|'PUT'|'DELETE'|'PATCH'} [options.method='GET']
-     * @param {Object} [options.headers] - Additional request headers.
-     * @param {Object} [options.body] - JSON body (auto-stringified).
-     * @param {number} [options.timeout=8000] - Timeout in ms.
-     * @param {number} [options.retries=0] - Retry attempts before failing.
-     * @param {boolean} [options.silent=false] - Disable logging.
-     * @returns {Promise<any>} Parsed JSON response.
-     */
     static async fetchJSON(url, options = {}) {
         const {
             method = 'GET',
             headers = {},
             body = null,
             timeout = 8000,
-            retries = 0,
-            silent = false
+            retries = 0
         } = options;
 
         const attemptRequest = async (attempt) => {
@@ -379,10 +242,6 @@ class GameUtils {
             const timeoutId = setTimeout(() => controller.abort(), timeout);
 
             try {
-                if (!silent) {
-                    GameUtils.logger.info(`[GameUtils] Fetch request: ${method} ${url} (Attempt ${attempt + 1}/${retries + 1})`);
-                }
-
                 const response = await fetch(url, {
                     method,
                     headers: {
@@ -400,11 +259,6 @@ class GameUtils {
                 }
 
                 const json = await response.json();
-
-                if (!silent) {
-                    GameUtils.logger.debug('[GameUtils] Fetch response:', json);
-                    GameUtils.logger.info(`[GameUtils] Fetch completed: ${method} ${url}`);
-                }
 
                 return json;
 
@@ -427,9 +281,4 @@ class GameUtils {
 
 }
 
-/**
- * Expose the `GameUtils` class globally for utility access across all scenes.
- * @global
- * @type {typeof GameUtils}
- */
 window.GameUtils = GameUtils;

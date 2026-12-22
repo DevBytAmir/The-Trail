@@ -20,11 +20,13 @@ All notable changes to The Trail are listed here. The format follows
 - The passenger API reads `data/passengers.json` once and checks its query counts.
 - `POST /api/leaderboard/` checks every field and keeps only the best run for each player.
 - The leaderboard is kept in `instance/leaderboard.json`, which is never committed.
+- Debug and info logs only show with `?debug` in the address.
 
 ### Removed
 
 - The MySQL connection, `data/airport.sql` and the database settings in `.env`.
 - The leaderboard endpoints that edited or deleted entries, and the sample players.
+- Boilerplate doc comments, step-by-step logging, trailing spaces and two unused images.
 
 ### Fixed
 

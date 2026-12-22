@@ -1,41 +1,15 @@
-/**
- * @class PuzzleUtils
- * @summary
- * Utility methods for Phaser puzzles: panel, background, UI, and buttons.
- */
 class PuzzleUtils {
-
-    /**
-     * Closes the current puzzle scene and resumes any paused scenes.
-     * @param {Phaser.Scene} scene
-     * @param {string[]} pausedScenes
-     */
     static handleClose(scene, pausedScenes = []) {
         pausedScenes.forEach(key => scene.scene.resume(key));
         scene.scene.stop();
     }
 
-    /**
-     * Calculates and updates the panel bounds for centering.
-     * @param {Phaser.Scene} scene
-     * @param {number} panelWidth
-     * @param {number} panelHeight
-     * @returns {{panelX:number,panelY:number}}
-     */
     static updatePanelBounds(scene, panelWidth, panelHeight) {
         const panelX = (scene.scale.width - panelWidth) / 2;
         const panelY = (scene.scale.height - panelHeight) / 2;
         return { panelX, panelY };
     }
 
-    /**
-     * Creates a styled background with noise and grid.
-     * @param {Phaser.Scene} scene
-     * @param {number} panelWidth
-     * @param {number} panelHeight
-     * @returns {{bgGraphics: Phaser.GameObjects.Graphics, grid: Phaser.GameObjects.Grid,
-     *   noise: Phaser.GameObjects.Rectangle}}
-     */
     static createBackground(scene, panelWidth, panelHeight) {
         const bgGraphics = scene.add.graphics();
         const grid = scene.add.grid(
@@ -60,19 +34,6 @@ class PuzzleUtils {
         return { bgGraphics, grid, noise };
     }
 
-    /**
-     * Rebuilds the background and positions noise/grid correctly.
-     * @param {Phaser.Scene} scene
-     * @param {Phaser.GameObjects.Graphics} bgGraphics
-     * @param {Phaser.GameObjects.Grid} grid
-     * @param {Phaser.GameObjects.Rectangle} noise
-     * @param {number} panelX
-     * @param {number} panelY
-     * @param {number} panelWidth
-     * @param {number} panelHeight
-     * @param {number} w
-     * @param {number} h
-     */
     static rebuildBackground(scene, bgGraphics, grid, noise, panelX, panelY, panelWidth, panelHeight, w, h) {
         if (!bgGraphics) return;
 
@@ -92,18 +53,6 @@ class PuzzleUtils {
         if (noise?.scene) noise.setPosition(w / 2, h / 2);
     }
 
-    /**
-     * Creates a footer container with a close button.
-     * * @param {Phaser.Scene} scene
-     * @param {number} panelX
-     * @param {number} panelY
-     * @param {number} panelWidth
-     * @param {number} panelHeight
-     * @param {number} footerHeight
-     * @param {Function} [closeCallback]
-     * @returns {{footerContainer: Phaser.GameObjects.Container, btnClose: Phaser.GameObjects.Container,
-     *   footerDivider: Phaser.GameObjects.Rectangle}}
-     */
     static createUI(scene, panelX, panelY, panelWidth, panelHeight, footerHeight = 70, closeCallback) {
         const footerContainer = scene.add.container(0, 0);
         const footerDivider = scene.add.rectangle(0, 0, panelWidth, 1, GameConfig.PALETTE.INTERNAL_HIGHLIGHT).setOrigin(0.5);
@@ -120,15 +69,6 @@ class PuzzleUtils {
         return { footerContainer, btnClose, footerDivider };
     }
 
-    /**
-     * Creates a styled button container.
-     * @param {Phaser.Scene} scene
-     * @param {string} label
-     * @param {number} x
-     * @param {number} y
-     * @param {Function} callback
-     * @returns {Phaser.GameObjects.Container}
-     */
     static createButton(scene, label, x, y, callback) {
         const btn = scene.add.container(x, y);
         const w = 130, h = 40, r = 10;
@@ -157,14 +97,6 @@ class PuzzleUtils {
         return btn;
     }
 
-    /**
-     * Positions the footer container at the bottom of the panel.
-     * @param {Phaser.Scene} scene
-     * @param {Phaser.GameObjects.Container} footerContainer
-     * @param {number} panelY
-     * @param {number} panelHeight
-     * @param {number} footerHeight
-     */
     static repositionUI(scene, footerContainer, panelY, panelHeight, footerHeight) {
         if (!scene || !scene.scale || !footerContainer) {
             console.warn('repositionUI: invalid parameters');
@@ -177,12 +109,6 @@ class PuzzleUtils {
         footerContainer.setPosition(cx, footerY);
     }
 
-    /**
-     * Adds a safe resize listener to a Phaser.Scene.
-     * Ensures cameras and UI are updated only if initialized.
-     * @param {Phaser.Scene} scene
-     * @param {Function} [onResizeCallback] Optional additional callback to run on resize
-     */
     static addSafeResizeListener(scene, onResizeCallback) {
         scene.scale.on("resize", (gameSize) => {
             if (scene.cameras && scene.cameras.main) {

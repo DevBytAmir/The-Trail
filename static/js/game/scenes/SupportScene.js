@@ -1,32 +1,7 @@
-/**
- * @class SupportScene
- * @extends Phaser.Scene
- *
- * @summary
- * Temporary placeholder for the Help & Credits interface.
- * Displays a title and message, then auto-returns to the Menu Scene.
- *
- * @description
- * Current Placeholder Behavior:
- *  - Displays a centered title "HELP & CREDITS"
- *  - Secondary description explaining this is a placeholder
- *  - Automatically returns to the Menu Scene after a timed delay
- *  - Logging through GameUtils for clean debugging
- *  - Uses global GameConfig palette, fonts, and sizes
- *
- * Intended Future Features:
- *  - Credits for developers, contributors, and assets
- *  - Support contacts and help resources
- *  - Possibly FAQ panels, scrollable info lists, or external link buttons
- */
+// How to play, and who made what the game uses.
 class SupportScene extends Phaser.Scene {
-
-    /**
-     * Constructs the SupportScene.
-     */
     constructor() {
         super(GameConfig.SCENES.SUPPORT);
-        GameUtils.logger.debug(`[SupportScene] Scene constructed: ${GameConfig.SCENES.SUPPORT}`);
     }
 
     /**
@@ -45,7 +20,6 @@ class SupportScene extends Phaser.Scene {
         const P = GameConfig.PALETTE;
         const A = GameConfig.ASSETS;
 
-        // ---------------- Background ----------------
         this.cameras.main.setBackgroundColor(P.BACKGROUND.DEFAULT);
 
         // ---------------- Title ----------------
@@ -93,9 +67,4 @@ class SupportScene extends Phaser.Scene {
     }
 }
 
-/**
- * Expose `SupportScene` globally for access across all scenes.
- * @global
- * @type {typeof SupportScene}
- */
 window.SupportScene = SupportScene;

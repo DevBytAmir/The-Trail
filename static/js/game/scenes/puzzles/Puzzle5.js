@@ -1,17 +1,3 @@
-/**
- * @class Puzzle5
- * @extends Phaser.Scene
- *
- * @summary
- * Forensic Analysis Puzzle (UV, Powder, Tape).
- * Visuals updated to match Puzzle 5 (Unified Dark Panel style).
- * Updates:
- * - Titles removed.
- * - Fingerprint positions are fixed.
- * - PERSISTENCE UPDATE: Switched from localStorage to Static Memory.
- * (Resets on Page Refresh, persists on Scene Close/Open).
- */
-
 const knifeSVG = `
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300">
     <defs>
@@ -531,9 +517,4 @@ class Fingerprint {
     }
 }
 
-/**
- * Expose `Puzzle5` globally for access across all scenes.
- * @global
- * @type {typeof Puzzle5}
- */
 window.Puzzle5 = Puzzle5;

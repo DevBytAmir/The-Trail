@@ -1,17 +1,3 @@
-/**
- * @class Puzzle6
- * @extends Phaser.Scene
- *
- * @summary
- * Fingerprint Analysis & Identification Puzzle.
- * Matches collected prints against the Passenger Database.
- * Visuals updated to match Puzzle 1 (Unified Dark Panel style).
- * Features:
- * - Session Persistence (Remembers progress/solved state).
- * - Live Scanning Percentage.
- */
-
-
 const p6_fingerprintSVG = `
 <svg xmlns="http://www.w3.org/2000/svg" width="120" height="160" viewBox="0 0 120 160">
     <defs>

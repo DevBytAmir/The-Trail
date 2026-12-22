@@ -1,52 +1,16 @@
-/**
- * @module BootLoader
- * @class BootLoader
- * @summary Bootstraps Phaser and manages scene loading.
- * @description
- * Dynamically loads scripts from `GameConfig.LOAD_SCRIPTS`,
- * auto-detects Phaser.Scene classes, and initializes the game
- * with a preferred start scene or the first available scene.
- *
- * @requires GameConfig
- * @requires Phaser
- */
 class BootLoader {
-    /**
-     * Base URL prefix for static assets/scripts.
-     * @type {string}
-     * @private
-     */
     static STATIC_ROOT = '/static/';
 
-    /**
-     * Tracks loaded scripts.
-     * @type {number}
-     * @private
-     */
     #scriptsLoadedCount = 0;
 
-    /**
-     * Holds detected Phaser.Scene classes.
-     * @type {Object.<string, typeof Phaser.Scene>}
-     * @private
-     */
     #sceneMap = {};
 
-    /**
-     * Starts the bootloader process by loading the first script.
-     * @returns {void}
-     */
     start() {
         console.info('%c[ INFO ]%c [BootLoader] Starting dynamic script loading...',
             'color: #3498db; font-weight: bold;', 'color: inherit; font-weight: normal;');
         this.loadNextScript();
     }
 
-    /**
-     * Initializes Phaser.Game after scripts and scenes are ready.
-     * @private
-     * @returns {void}
-     */
     initializeGame() {
         const isProd = GameConfig.ENVIRONMENT.IS_PRODUCTION;
         const allSceneClasses = Object.values(this.#sceneMap);
@@ -69,8 +33,6 @@ class BootLoader {
 
         const remainingScenes = allSceneClasses.filter(s => s !== startSceneClass);
         const sceneList = [startSceneClass, ...remainingScenes];
-
-        GameUtils.logger.info(`[BootLoader] Initializing Phaser with start scene: ${startSceneKey}`);
 
         try {
             const gameConfig = {
@@ -110,17 +72,10 @@ class BootLoader {
         }
     }
 
-    /**
-     * Loads scripts sequentially and detects Phaser.Scene classes.
-     * @private
-     * @returns {void}
-     */
     loadNextScript() {
         const scriptsToLoad = GameConfig.LOAD_SCRIPTS;
 
         if (this.#scriptsLoadedCount >= scriptsToLoad.length) {
-            GameUtils.logger.info('[BootLoader] All scripts loaded. Detecting scene classes...');
-
             try {
                 if (typeof Phaser === 'undefined' || typeof Phaser.Scene === 'undefined') {
                     throw new Error('Phaser.Scene is undefined. Ensure Phaser library is loaded first.');
@@ -130,7 +85,6 @@ class BootLoader {
                     const candidate = window[key];
                     if (typeof candidate === 'function' && candidate.prototype instanceof Phaser.Scene) {
                         this.#sceneMap[key] = candidate;
-                        GameUtils.logger.debug(`[BootLoader] Detected Scene: ${key}`);
                     }
                 }
 
@@ -140,7 +94,6 @@ class BootLoader {
                     return;
                 }
 
-                GameUtils.logger.info(`[BootLoader] Detected ${detectedCount} scene(s).`);
                 this.initializeGame();
 
             } catch (error) {
@@ -156,7 +109,6 @@ class BootLoader {
         scriptTag.defer = true;
 
         scriptTag.onload = () => {
-            GameUtils.logger.info(`[BootLoader] Loaded script (${this.#scriptsLoadedCount + 1}/${scriptsToLoad.length}): ${scriptPath}`);
             this.#scriptsLoadedCount++;
             this.loadNextScript();
         };
