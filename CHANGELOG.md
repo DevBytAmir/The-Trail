@@ -12,6 +12,8 @@ All notable changes to The Trail are listed here. The format follows
 - Case file that times each case, records the clues, scores the result and keeps which difficulties are open.
 - Tests for the case file with `node:test`.
 - CI that runs ruff and pytest on Python 3.12 and 3.13, and checks and tests the game scripts.
+- Volumes, key bindings and the detective name are saved in the browser.
+- Reset buttons for the settings and for the case progress, each asking for a second press.
 
 ### Changed
 
@@ -24,6 +26,7 @@ All notable changes to The Trail are listed here. The format follows
 - `POST /api/leaderboard/` checks every field and keeps only the best run for each player.
 - The leaderboard is kept in `instance/leaderboard.json`, which is never committed.
 - Debug and info logs only show with `?debug` in the address.
+- A key that is already bound swaps with the other action, and Esc cancels a rebind or closes Settings.
 
 ### Removed
 

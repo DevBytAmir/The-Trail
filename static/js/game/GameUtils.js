@@ -228,6 +228,12 @@ class GameUtils {
         return bg;
     }
 
+    // A key code as the player would name it: 69 is "E".
+    static keyName(code) {
+        const name = Object.keys(Phaser.Input.Keyboard.KeyCodes).find((k) => Phaser.Input.Keyboard.KeyCodes[k] === code);
+        return name ? name.replace(/_/g, ' ') : '?';
+    }
+
     static async fetchJSON(url, options = {}) {
         const {
             method = 'GET',

@@ -12,13 +12,24 @@ class OptionsScene extends Phaser.Scene {
         this.isListeningForKey = false;
     }
 
-    /**
-     * Initializes options scene and creates the overlay, tabs, and back button.
-     */
+    // A restart after a reset or a key swap comes back to the tab the player was on.
+    init(data) {
+        this.selectedTab = data?.tab || 'Audio';
+    }
+
     create() {
         const { width, height } = this.scale;
         const P = GameConfig.PALETTE;
         const A = GameConfig.ASSETS;
+        this.isListeningForKey = false;
+        this.isTypingName = false;
+        this.pendingReset = null;
+
+        // Esc closes Settings, except while a key is being rebound or a name typed.
+        this.input.keyboard.on('keydown-ESC', (event) => {
+            if (this.isListeningForKey || this.isTypingName || event === this.consumedEvent) return;
+            this.close();
+        });
 
         const overlayWidth = width * 0.8;
         const overlayHeight = height * 0.8;
@@ -62,10 +73,7 @@ class OptionsScene extends Phaser.Scene {
             arrowSize,
             arrowSize,
             '←',
-            () => {
-                this.scene.stop();
-                this.input.keyboard.removeAllListeners('keydown');
-            },
+            () => this.close(),
             {
                 fontFamily: A.FONT.PRIMARY,
                 fontSize: `${Math.floor(height * GameConfig.SIZES.BUTTON_FONT_RATIO)}px`,
@@ -87,7 +95,7 @@ class OptionsScene extends Phaser.Scene {
 
     createTabs(overlay, overlayWidth, overlayHeight) {
         const P = GameConfig.PALETTE;
-        const tabNames = ['Audio', 'Controls', 'Account'];
+        const tabNames = ['Audio', 'Controls', 'Detective'];
         const tabWidth = overlayWidth * 0.18;
         const tabHeight = 60;
         const spacingY = 15;
@@ -173,7 +181,7 @@ class OptionsScene extends Phaser.Scene {
             this.createAudioTab(this.contentContainer, panelWidth, panelHeight);
         } else if (name === 'Controls') {
             this.createControlsTab(this.contentContainer, panelWidth, panelHeight);
-        } else if (name === 'Account') {
+        } else if (name === 'Detective') {
             this.createAccountTab(this.contentContainer, panelWidth, panelHeight);
         } else {
             const text = this.add.text(panelWidth / 2, panelHeight / 2,
@@ -215,7 +223,7 @@ class OptionsScene extends Phaser.Scene {
 
         y += 30;
         const musicSlider = GameUtils.createSlider(this, padding, y, barWidth, 16, GameState.musicVolume, value => {
-            GameState.musicVolume = value;
+            GameState.musicVolume = value; saveSettings();
             this.musicVolumeText.setText(`${Math.round(value * 100)}%`);
             const music = this.sound.get(GameConfig.ASSETS.AUDIO.MAIN_THEME.key);
             if (music) music.setVolume(value);
@@ -242,7 +250,7 @@ class OptionsScene extends Phaser.Scene {
 
         y += 30;
         const sfxSlider = GameUtils.createSlider(this, padding, y, barWidth, 16, GameState.sfxVolume, value => {
-            GameState.sfxVolume = value;
+            GameState.sfxVolume = value; saveSettings();
             this.sfxVolumeText.setText(`${Math.round(value * 100)}%`);
         });
         container.add(sfxSlider.container);
@@ -250,18 +258,7 @@ class OptionsScene extends Phaser.Scene {
     }
 
     createControlsTab(container, width, height) {
-        const defaults = {
-            up: Phaser.Input.Keyboard.KeyCodes.W,
-            down: Phaser.Input.Keyboard.KeyCodes.S,
-            left: Phaser.Input.Keyboard.KeyCodes.A,
-            right: Phaser.Input.Keyboard.KeyCodes.D,
-            interact: Phaser.Input.Keyboard.KeyCodes.E,
-            inventory: Phaser.Input.Keyboard.KeyCodes.I,
-            leave: Phaser.Input.Keyboard.KeyCodes.Q
-        };
-
-        if (!GameState.controls) GameState.controls = { ...defaults, ...GameState.controls };
-        else GameState.controls = { ...defaults, ...GameState.controls };
+        const defaults = DEFAULT_CONTROLS;
 
         const actions = [
             { label: 'Move Up', key: 'up', defaultKey: defaults.up },
@@ -322,8 +319,16 @@ class OptionsScene extends Phaser.Scene {
                 drawMainButton(true);
 
                 const inputHandler = (event) => {
-                    GameState.controls[stateKey] = event.keyCode;
+                    this.consumedEvent = event;
                     this.isListeningForKey = false;
+                    // Esc cancels. A key already used by another action swaps with it, so no two actions share a key.
+                    if (event.keyCode !== Phaser.Input.Keyboard.KeyCodes.ESC) {
+                        const taken = Object.keys(GameState.controls).find((k) => k !== stateKey && GameState.controls[k] === event.keyCode);
+                        if (taken) GameState.controls[taken] = GameState.controls[stateKey];
+                        GameState.controls[stateKey] = event.keyCode;
+                        saveSettings();
+                        if (taken) return this.scene.restart({ tab: 'Controls' });
+                    }
                     drawMainButton(false);
                 };
                 this.input.keyboard.once('keydown', inputHandler);
@@ -348,7 +353,7 @@ class OptionsScene extends Phaser.Scene {
         resetBg.setInteractive(new Phaser.Geom.Rectangle(resetBtnX, y - 10, resetBtnSize, btnHeight), Phaser.Geom.Rectangle.Contains)
             .on('pointerdown', () => {
                 if (this.isListeningForKey) return;
-                GameState.controls[stateKey] = defaultKeyCode;
+                GameState.controls[stateKey] = defaultKeyCode; saveSettings();
                 this.tweens.add({ targets: [resetBg, resetText], alpha: 0.5, duration: 50, yoyo: true });
                 drawMainButton(false);
             })
@@ -362,16 +367,16 @@ class OptionsScene extends Phaser.Scene {
         const P = GameConfig.PALETTE;
         const A = GameConfig.ASSETS;
 
-        if (!GameState.username) GameState.username = "Player1";
+        if (!GameState.username) GameState.username = "Detective";
 
         let currentInputText = "";
         let isTyping = false;
 
-        const labelText = this.add.text(40, 40, 'Account Details', {
+        const labelText = this.add.text(40, 40, 'Your detective', {
             fontFamily: A.FONT.PRIMARY, fontSize: '28px', color: P.TEXT.TITLE, fontWeight: '900'
         });
 
-        const currentNameLabel = this.add.text(40, 90, `Current Username:`, {
+        const currentNameLabel = this.add.text(40, 90, 'Name on the leaderboard:', {
             fontFamily: A.FONT.PRIMARY, fontSize: '20px', color: P.TEXT.PRIMARY
         });
 
@@ -421,6 +426,7 @@ class OptionsScene extends Phaser.Scene {
 
         inputZone.on('pointerdown', () => {
             isTyping = true;
+            this.isTypingName = true;
             drawInputBox(true);
             inputTextObj.setColor('#000000');
             inputTextObj.setText(currentInputText + "|");
@@ -436,6 +442,7 @@ class OptionsScene extends Phaser.Scene {
 
             if (isTyping) {
                 isTyping = false;
+                this.isTypingName = false;
                 drawInputBox(false);
 
                 if (currentInputText === "") {
@@ -469,13 +476,14 @@ class OptionsScene extends Phaser.Scene {
         btnZone.on('pointerout', () => drawButton('idle'));
         btnZone.on('pointerdown', () => {
             if (currentInputText.trim().length > 0) {
-                GameState.username = currentInputText.trim();
+                GameState.username = currentInputText.trim(); saveSettings();
                 currentNameValue.setText(GameState.username);
 
                 currentInputText = "";
                 inputTextObj.setText("Saved!");
                 inputTextObj.setColor(P.ACCENTS.PRIMARY);
                 isTyping = false;
+                this.isTypingName = false;
                 drawInputBox(false);
 
                 this.time.delayedCall(1500, () => {
@@ -489,6 +497,9 @@ class OptionsScene extends Phaser.Scene {
         });
 
         const buttonY = height - 120;
+        this.resetStatus = this.add.text(width / 2, buttonY - 60, '', {
+            fontFamily: A.FONT.PRIMARY, fontSize: '18px', color: P.TEXT.PRIMARY, align: 'center', wordWrap: { width: width - 80 }
+        }).setOrigin(0.5);
         const btnH = 60;
         const btnW = (width - 140) / 2;
         const btnPad = 20;
@@ -522,8 +533,8 @@ class OptionsScene extends Phaser.Scene {
             buttonY,
             btnW,
             btnH,
-            'DELETE ACCOUNT',
-            () => this.deleteAccountConfirm(),
+            'RESET SETTINGS',
+            () => this.resetSettingsConfirm(),
             {
                 fontFamily: A.FONT.PRIMARY,
                 fontSize: '20px',
@@ -541,35 +552,47 @@ class OptionsScene extends Phaser.Scene {
             labelText, currentNameLabel, currentNameValue,
             inputBox, inputTextObj, inputZone,
             btnBg, btnText, btnZone,
-            resetButton, deleteButton
+            resetButton, deleteButton, this.resetStatus
         ]);
     }
 
-    /**
-     * Placeholder function for the Reset Progress confirmation/logic.
-     */
-    resetProgressConfirm() {
-        GameUtils.logger.warn('[Options] Reset Progress button clicked. Implement confirmation dialog and logic here.');
+    close() {
+        this.scene.stop();
     }
 
-    /**
-     * Placeholder function for the Delete Account confirmation/logic.
-     */
-    deleteAccountConfirm() {
-        GameUtils.logger.error('[Options] Delete Account button clicked. Implement confirmation dialog and logic here.');
+    // Both resets ask for a second press within a few seconds before they act.
+    confirmReset(kind, message, action) {
+        if (this.pendingReset === kind) {
+            this.pendingReset = null;
+            action();
+            return;
+        }
+        this.pendingReset = kind;
+        this.resetStatus.setText(message).setColor(GameConfig.PALETTE.LOGIC.WARNING);
+        this.time.delayedCall(4000, () => {
+            if (this.pendingReset !== kind) return;
+            this.pendingReset = null;
+            this.resetStatus.setText('');
+        });
+    }
+
+    resetProgressConfirm() {
+        this.confirmReset('progress', 'Press RESET PROGRESS again to lock Medium, Hard and Expert and clear your solved cases.', () => {
+            CaseFile.resetProgress();
+            this.resetStatus.setText('Progress cleared. Only Easy cases are open now.').setColor(GameConfig.PALETTE.TEXT.PRIMARY);
+        });
+    }
+
+    resetSettingsConfirm() {
+        this.confirmReset('settings', 'Press RESET SETTINGS again to restore the default keys, volumes and name.', () => {
+            resetSettings();
+            this.sound.get(GameConfig.ASSETS.AUDIO.MAIN_THEME.key)?.setVolume(GameState.musicVolume);
+            this.scene.restart({ tab: 'Detective' });
+        });
     }
 
     formatKeyName(keyCode) {
-        if (keyCode === Phaser.Input.Keyboard.KeyCodes.UP) return "UP";
-        if (keyCode === Phaser.Input.Keyboard.KeyCodes.DOWN) return "DOWN";
-        if (keyCode === Phaser.Input.Keyboard.KeyCodes.LEFT) return "LEFT";
-        if (keyCode === Phaser.Input.Keyboard.KeyCodes.RIGHT) return "RIGHT";
-        if (keyCode === Phaser.Input.Keyboard.KeyCodes.SPACE) return "SPACE";
-        if (keyCode === Phaser.Input.Keyboard.KeyCodes.SHIFT) return "SHIFT";
-        if (keyCode === Phaser.Input.Keyboard.KeyCodes.ENTER) return "ENTER";
-
-        const char = String.fromCharCode(keyCode);
-        return char ? char.toUpperCase() : `KEY ${keyCode}`;
+        return GameUtils.keyName(keyCode);
     }
 }
 

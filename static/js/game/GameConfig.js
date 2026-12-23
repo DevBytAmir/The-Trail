@@ -175,7 +175,8 @@ const GameConfig = {
             SUCCESS: 0x00e600,
             SUCCESS_STR: '#00e600',
             DANGER: 0xff4444,
-            DANGER_STR: '#ff4444'
+            DANGER_STR: '#ff4444',
+            WARNING: '#FFB74D'
         },
         FONT: 'Arial, Verdana, sans-serif'
 
@@ -243,16 +244,52 @@ const GameConfig = {
     }
 };
 
+const SETTINGS_KEY = 'trail.settings';
+
+const DEFAULT_CONTROLS = {
+    up: Phaser.Input.Keyboard.KeyCodes.W,
+    down: Phaser.Input.Keyboard.KeyCodes.S,
+    left: Phaser.Input.Keyboard.KeyCodes.A,
+    right: Phaser.Input.Keyboard.KeyCodes.D,
+    interact: Phaser.Input.Keyboard.KeyCodes.E,
+    leave: Phaser.Input.Keyboard.KeyCodes.Q
+};
+
 let GameState = {
     musicVolume: 0.5,
     sfxVolume: 0.8,
-    controls: {
-        up: Phaser.Input.Keyboard.KeyCodes.W,
-        down: Phaser.Input.Keyboard.KeyCodes.S,
-        left: Phaser.Input.Keyboard.KeyCodes.A,
-        right: Phaser.Input.Keyboard.KeyCodes.D,
-        interact: Phaser.Input.Keyboard.KeyCodes.E,
-        leave: Phaser.Input.Keyboard.KeyCodes.Q
-    },
+    username: '',
+    controls: { ...DEFAULT_CONTROLS },
     isMusicPlaying: false,
 };
+
+// Settings the player changed last time: volumes, key bindings and their detective name.
+try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    if (typeof saved.musicVolume === 'number') GameState.musicVolume = saved.musicVolume;
+    if (typeof saved.sfxVolume === 'number') GameState.sfxVolume = saved.sfxVolume;
+    if (typeof saved.username === 'string') GameState.username = saved.username;
+    if (saved.controls && typeof saved.controls === 'object') {
+        GameState.controls = { ...GameState.controls, ...saved.controls };
+    }
+} catch {
+    localStorage.removeItem(SETTINGS_KEY);
+}
+
+function resetSettings() {
+    Object.assign(GameState, { musicVolume: 0.5, sfxVolume: 0.8, username: '', controls: { ...DEFAULT_CONTROLS } });
+    try {
+        localStorage.removeItem(SETTINGS_KEY);
+    } catch {
+        // Nothing was stored.
+    }
+}
+
+function saveSettings() {
+    const { musicVolume, sfxVolume, username, controls } = GameState;
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({ musicVolume, sfxVolume, username, controls }));
+    } catch {
+        // Private browsing can refuse storage; the settings then last for this visit only.
+    }
+}
