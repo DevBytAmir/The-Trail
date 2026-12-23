@@ -7,6 +7,7 @@
 Pick a real airport on a world map, walk around its terminal and solve the puzzles that hold the clues.
 It runs in the browser, with a small Flask server behind it.
 
+[![CI](https://img.shields.io/github/actions/workflow/status/DevBytAmir/The-Trail/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0a0f1c&color=ffb74d)](https://github.com/DevBytAmir/The-Trail/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/DevBytAmir/The-Trail?style=for-the-badge&label=Version&labelColor=0a0f1c&color=ffb74d)](https://github.com/DevBytAmir/The-Trail/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8792a8?style=for-the-badge&labelColor=0a0f1c)](LICENSE)
 <br/>
@@ -97,7 +98,8 @@ node --test "tests/js/*.test.js"
 ```
 
 The server tests run against a small airport CSV and never touch the network. The game tests cover the case file:
-the clock, the clues, scoring, achievements and which difficulties are open.
+the clock, the clues, scoring, achievements and which difficulties are open. CI runs all of them on every push and
+pull request.
 
 ## Credits and licensing
 
