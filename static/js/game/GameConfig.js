@@ -7,6 +7,7 @@ const GameConfig = {
     LOAD_SCRIPTS: [
         'js/game/GameUtils.js',
         'js/game/SessionManager.js',
+        'js/game/CaseFile.js',
         'js/game/scenes/IntroScene.js',
         'js/game/scenes/MenuScene.js',
         'js/game/scenes/OptionsScene.js',
@@ -230,6 +231,15 @@ const GameConfig = {
         route(endpoint) {
             return endpoint;
         }
+    },
+
+    CASE: {
+        TIME_LIMIT_SECONDS: { Easy: 15 * 60, Medium: 12 * 60, Hard: 9 * 60, Expert: 6 * 60 },
+        BASE_SCORE: { Easy: 1000, Medium: 1500, Hard: 2200, Expert: 3000 },
+        EVIDENCE_POINTS: 150,
+        POINTS_PER_SECOND_LEFT: 1,
+        // A difficulty opens once a case on the one before it is solved.
+        UNLOCK_ORDER: ['Easy', 'Medium', 'Hard', 'Expert']
     }
 };
 

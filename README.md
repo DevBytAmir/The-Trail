@@ -93,9 +93,11 @@ is on the game's API page at `/api/docs`.
 pip install -r requirements-dev.txt
 ruff check . && ruff format --check .
 pytest -q
+node --test "tests/js/*.test.js"
 ```
 
-The server tests run against a small airport CSV and never touch the network.
+The server tests run against a small airport CSV and never touch the network. The game tests cover the case file:
+the clock, the clues, scoring, achievements and which difficulties are open.
 
 ## Credits and licensing
 

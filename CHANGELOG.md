@@ -9,6 +9,8 @@ All notable changes to The Trail are listed here. The format follows
 ### Added
 
 - `pyproject.toml` with the ruff and pytest settings, and `requirements-dev.txt` for the tools.
+- Case file that times each case, records the clues, scores the result and keeps which difficulties are open.
+- Tests for the case file with `node:test`.
 
 ### Changed
 
