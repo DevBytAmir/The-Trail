@@ -34,6 +34,7 @@ All notable changes to The Trail are listed here. The format follows
 - Debug and info logs only show with `?debug` in the address.
 - A key that is already bound swaps with the other action, and Esc cancels a rebind or closes Settings.
 - The clues of one case point to one passenger.
+- Help and credits describe the case, the keys and the accusation, and name the data sources.
 
 ### Removed
 

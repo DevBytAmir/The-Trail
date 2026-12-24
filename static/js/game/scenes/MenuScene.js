@@ -80,7 +80,7 @@ class MenuScene extends Phaser.Scene {
         const buttonsData = [
             { label: "START NEW RUN", sceneKey: GameConfig.SCENES.MISSION_SELECT, action: 'start' },
             { label: "SETTINGS", sceneKey: GameConfig.SCENES.OPTIONS, action: 'launch' },
-            { label: "HELP & CREDITS", sceneKey: GameConfig.SCENES.SUPPORT, action: 'launch' }
+            { label: "HELP & CREDITS", sceneKey: GameConfig.SCENES.SUPPORT, action: 'start' }
         ];
 
         buttonsData.forEach((data, index) => {

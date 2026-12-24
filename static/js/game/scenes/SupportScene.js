@@ -4,66 +4,72 @@ class SupportScene extends Phaser.Scene {
         super(GameConfig.SCENES.SUPPORT);
     }
 
-    /**
-     * Preloads assets needed for the scene.
-     * @private
-     */
-    preload() {
-        // Placeholder
-    }
-
-    /**
-     * Creates the placeholder UI elements and schedules automatic return.
-     */
     create() {
         const { width, height } = this.scale;
         const P = GameConfig.PALETTE;
         const A = GameConfig.ASSETS;
+        const key = (name) => GameUtils.keyName(GameState.controls[name]);
 
         this.cameras.main.setBackgroundColor(P.BACKGROUND.DEFAULT);
 
-        // ---------------- Title ----------------
-        const titleFontSize = Math.floor(height * GameConfig.SIZES.TITLE_RATIO);
-
-        this.add.text(width / 2, height * 0.35, 'HELP & CREDITS', {
+        this.add.text(width / 2, Math.max(50, height * 0.1), 'HELP & CREDITS', {
             fontFamily: A.FONT.PRIMARY,
-            fontSize: `${titleFontSize}px`,
+            fontSize: `${Math.floor(height * GameConfig.SIZES.TITLE_RATIO * 0.6)}px`,
             color: P.TEXT.TITLE,
-            fontWeight: '900',
             stroke: P.STROKE,
-            strokeThickness: 6,
-            shadow: {
-                color: P.ACCENTS.PRIMARY,
-                blur: 20,
-                fill: true
-            }
+            strokeThickness: 6
         }).setOrigin(0.5);
 
-        // ---------------- Description ----------------
-        const descFontSize = Math.floor(height * 0.035);
+        const left = [
+            ['HOW TO PLAY', [
+                'Pick an airport on the map. Each pin is a case at a real airport, with its weather right now.',
+                `Walk with ${key('up')} ${key('left')} ${key('down')} ${key('right')} or the arrow keys. Press ${key('interact')} next to a marked object to examine it, and ${key('leave')} or Esc to put it down again.`,
+                'Six objects hold a clue. Solve their puzzles and each clue goes into your case notes. Press Tab to read them, and Esc twice to leave a case.',
+                'The name screen opens once you have found the changed passenger records and matched the prints on the knife. Accuse the person they point to. Accuse the wrong one, or run out of time, and the case is lost.'
+            ]]
+        ];
+        const right = [
+            ['SCORE', [
+                'A solved case earns points for its difficulty, 150 for each clue and 1 for each second left on the clock.',
+                'Solving a case opens the next difficulty: Easy, then Medium, Hard and Expert.',
+                'Key bindings, volume and your name stay in this browser. Change them in Settings.'
+            ]],
+            ['CREDITS', [
+                'Built with Phaser 3 (phaser.io).',
+                'Airport list from OurAirports (ourairports.com), public domain.',
+                'Live weather from Open-Meteo (open-meteo.com), CC BY 4.0.',
+                'World map drawn from Natural Earth country outlines, public domain.'
+            ]]
+        ];
 
-        this.add.text(
-            width / 2,
-            height * 0.58,
-            'This is a placeholder scene.\nSupport and credits information will be implemented here.',
-            {
-                fontFamily: A.FONT.PRIMARY,
-                fontSize: `${descFontSize}px`,
-                color: P.TEXT.MUTED,
-                fontStyle: 'italic',
-                align: 'center',
-                wordWrap: { width: width * 0.75 }
-            }
-        ).setOrigin(0.5);
+        const columnWidth = Math.min(520, width * 0.4);
+        const top = Math.max(120, height * 0.2);
+        this.writeColumn(left, width / 2 - columnWidth - 30, top, columnWidth);
+        this.writeColumn(right, width / 2 + 30, top, columnWidth);
 
-        GameUtils.logger.debug(`[SupportScene] Placeholder UI displayed.`);
+        GameUtils.createButton(this, width / 2, height - 70, 200, 48, 'BACK', () => this.back(), { fontSize: '16px' });
+        this.input.keyboard.on('keydown-ESC', () => this.back());
+        this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+        this.keyLeave.on('down', () => this.back());
+    }
 
-        // ---------------- Auto-Return to Menu ----------------
-        const delay = 10000;
-        this.time.delayedCall(delay, () => {
-            GameUtils.logger.info(`[SupportScene] Returning to menu after ${delay / 1000}s placeholder wait.`);
-            this.scene.start(GameConfig.SCENES.MENU);
+    writeColumn(sections, x, y, columnWidth) {
+        const P = GameConfig.PALETTE;
+        sections.forEach(([heading, paragraphs]) => {
+            this.add.text(x, y, heading, { fontFamily: P.FONT, fontSize: '15px', color: P.TEXT.TITLE, fontStyle: 'bold' });
+            y += 30;
+            paragraphs.forEach((text) => {
+                const t = this.add.text(x, y, text, {
+                    fontFamily: P.FONT, fontSize: '16px', color: P.TEXT.MUTED, lineSpacing: 5, wordWrap: { width: columnWidth }
+                });
+                y += t.height + 12;
+            });
+            y += 18;
         });
+    }
+
+    back() {
+        this.scene.start(GameConfig.SCENES.MENU);
     }
 }
 
