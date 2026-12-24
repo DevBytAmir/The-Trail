@@ -4,8 +4,9 @@
 
 ### A detective game in the browser where you pick an airport on a world map, solve the puzzles in its terminal and accuse the right passenger.
 
-Pick a real airport on a world map, walk around its terminal and solve the puzzles that hold the clues.
-It runs in the browser, with a small Flask server behind it.
+Pick a real airport on a world map, walk around its terminal, solve the puzzles that hold the clues,
+and accuse the right passenger before the clock runs out. It runs in the browser, with a small Flask server
+behind it.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/DevBytAmir/The-Trail/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=0a0f1c&color=ffb74d)](https://github.com/DevBytAmir/The-Trail/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/DevBytAmir/The-Trail?style=for-the-badge&label=Version&labelColor=0a0f1c&color=ffb74d)](https://github.com/DevBytAmir/The-Trail/releases)
@@ -23,17 +24,47 @@ It runs in the browser, with a small Flask server behind it.
 ## Table of Contents
 
 1. [What it does](#what-it-does)
-2. [Quick start](#quick-start)
-3. [Configuration](#configuration)
-4. [The data](#the-data)
-5. [API](#api)
-6. [Testing](#testing)
-7. [Credits and licensing](#credits-and-licensing)
+2. [How a case works](#how-a-case-works)
+3. [Quick start](#quick-start)
+4. [Configuration](#configuration)
+5. [The data](#the-data)
+6. [API](#api)
+7. [Testing](#testing)
+8. [Credits and licensing](#credits-and-licensing)
 
 ## What it does
 
 - **Real airports.** Every case happens at a real airport that you pick on a world map, and the briefing shows
   that airport's weather right now, from Open-Meteo.
+- **Six clues.** The CCTV tapes, a torn boarding pass, the fuse box, the passenger records, the knife and the
+  fingerprint scanner each hold a puzzle. Each solved puzzle adds a clue to your case notes.
+- **One accusation.** The changed passenger records and the prints on the knife point to one person. The name
+  screen opens once you have both, and accusing the wrong passenger loses the case.
+- **Against the clock.** Each difficulty has a time limit, and the clock keeps running while a puzzle is open.
+- **Leaderboard.** A solved case is scored, and your best run is saved to the leaderboard with your name.
+- **New every time.** The passengers, the clues and the culprit are drawn fresh for every case.
+
+## How a case works
+
+1. **Pick an airport** on the world map.
+2. **Search the terminal.** Walk with WASD or the arrow keys and press E next to a marked object. Each object is a
+   puzzle: put the CCTV clips in order, rebuild the torn boarding pass, restore the power at the fuse box, find the
+   changed passenger records, dust the knife for prints and match them on the fingerprint scanner.
+3. **Read your notes.** Tab shows every clue found so far. The changed records and the prints on the knife overlap
+   on exactly one passenger.
+4. **Accuse.** The name screen opens once the records and the fingerprint matches are found. Drag the suspect into
+   the slot and press ACCUSE.
+
+| Difficulty | Time | Passengers | Base score |
+| --- | --- | --- | --- |
+| Easy | 15:00 | 12 | 1000 |
+| Medium | 12:00 | 15 | 1500 |
+| Hard | 9:00 | 17 | 2200 |
+| Expert | 6:00 | 20 | 3000 |
+
+A solved case scores the difficulty's base score, plus 150 for each clue found, plus 1 for each second left on the
+clock. A wrong accusation, or running out of time, scores nothing. Esc closes a puzzle, and pressing Esc twice in the
+terminal leaves the case. Keys, volumes and your name can be changed in Settings, and are kept in the browser.
 
 ## Quick start
 

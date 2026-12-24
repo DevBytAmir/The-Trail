@@ -15,6 +15,8 @@ const GameConfig = {
         'js/game/scenes/SupportScene.js',
         'js/game/scenes/SelectMissionScene.js',
         'js/game/scenes/LoadingScene.js',
+        'js/game/scenes/HudScene.js',
+        'js/game/scenes/MissionEndScene.js',
         'js/game/scenes/puzzles/PuzzleUtils.js',
         'js/game/scenes/puzzles/Puzzle1.js',
         'js/game/scenes/puzzles/Puzzle2.js',
@@ -33,6 +35,7 @@ const GameConfig = {
         MISSION_SELECT: 'SelectMissionScene',
         SUPPORT: 'SupportScene',
         LOADING: 'LoadingScene',
+        HUD: 'HudScene',
         PUZZLES: {
             P1: 'Puzzle1',
             P2: 'Puzzle2',
@@ -51,7 +54,8 @@ const GameConfig = {
                 console.warn('[GameConfig] Failed to determine START_SCENE, defaulting to IntroScene', err);
                 return 'IntroScene';
             }
-        })()
+        })(),
+        END: 'MissionEndScene',
     },
 
     ASSETS: {
@@ -148,6 +152,7 @@ const GameConfig = {
             TITLE: '#FFB74D',
             PRIMARY: '#FFFFFF',
             MUTED: '#e5e5e5ff',
+            BLACK: '#000000',
             SECONDARY: '#5DADE2'
         },
         BUTTON: {

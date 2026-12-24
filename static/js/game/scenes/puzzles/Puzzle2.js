@@ -28,7 +28,7 @@ class Puzzle2 extends Phaser.Scene {
         this.pausedScenes = [];
 
         this.scene.manager.getScenes(false).forEach(s => {
-            if (s.scene.key !== this.scene.key && s.scene.isActive()) {
+            if (s.scene.key !== this.scene.key && s.scene.key !== GameConfig.SCENES.HUD && s.scene.isActive()) {
                 s.scene.pause();
                 this.pausedScenes.push(s.scene.key);
             }
@@ -63,6 +63,7 @@ class Puzzle2 extends Phaser.Scene {
         }
 
         this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+        this.keyEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
         PuzzleUtils.addSafeResizeListener(this, (gameSize) => {
             this.updatePanelBounds();
@@ -73,7 +74,7 @@ class Puzzle2 extends Phaser.Scene {
     }
 
     update() {
-        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave) || Phaser.Input.Keyboard.JustDown(this.keyEscape)) {
             PuzzleUtils.handleClose(this, this.pausedScenes);
         }
     }
@@ -104,8 +105,6 @@ class Puzzle2 extends Phaser.Scene {
                 completed: false,
                 boardingPassId: missing.id
             };
-
-            console.log("[Puzzle2] Loaded missing passenger:", passenger);
         }
     }
 
@@ -358,7 +357,7 @@ class Puzzle2 extends Phaser.Scene {
 
     addLabelVal(c, x, y, txt, size, color, bold=false, align=0) {
         c.add(this.add.text(x, y, txt, {
-            fontFamily: 'Arial',
+            fontFamily: GameConfig.PALETTE.FONT,
             fontSize: `${size}px`,
             color: color,
             fontStyle: bold ? 'bold' : 'normal'
@@ -388,11 +387,9 @@ class Puzzle2 extends Phaser.Scene {
                 const bp = session.boardingPasses?.find(
                     b => b.id === Puzzle2.SESSION_DATA.boardingPassId
                 );
-                if (bp) {
-                    bp.is_missing = false;
-                    console.log("[Puzzle2] Verified missing passenger:", bp.name);
-                }
+                if (bp) bp.is_missing = false;
             }
+            CaseFile.solve('P2', `Torn boarding pass belongs to ${Puzzle2.SESSION_DATA.passenger.name}.`);
 
             const gw = this.frameZone.width;
             const gh = this.frameZone.height;

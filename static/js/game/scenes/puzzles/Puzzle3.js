@@ -82,7 +82,7 @@ class Puzzle3 extends Phaser.Scene {
         this.pausedScenes = [];
 
         this.scene.manager.getScenes(false).forEach(s => {
-            if (s.scene.key !== this.scene.key && s.scene.isActive()) {
+            if (s.scene.key !== this.scene.key && s.scene.key !== GameConfig.SCENES.HUD && s.scene.isActive()) {
                 s.scene.pause();
                 this.pausedScenes.push(s.scene.key);
             }
@@ -117,6 +117,7 @@ class Puzzle3 extends Phaser.Scene {
         }
 
         this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+        this.keyEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
         PuzzleUtils.addSafeResizeListener(this, (gameSize) => {
             if (!this.cameras || !this.cameras.main) return;
@@ -145,7 +146,7 @@ class Puzzle3 extends Phaser.Scene {
     }
 
     update() {
-        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave) || Phaser.Input.Keyboard.JustDown(this.keyEscape)) {
             PuzzleUtils.handleClose(this, this.pausedScenes);
         }
     }
@@ -432,6 +433,7 @@ class Puzzle3 extends Phaser.Scene {
         if (Puzzle3.SESSION_DATA) {
             Puzzle3.SESSION_DATA.isSolved = true;
         }
+        CaseFile.solve('P3', 'Power to the terminal is back on.');
 
         this.instructionText.setText("SUCCESS: SYSTEM UNLOCKED.");
         this.instructionText.setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);

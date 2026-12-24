@@ -47,16 +47,18 @@
                     dayCycle: payload.weather?.is_day ?? "Unknown"
                 };
 
-                GameUtils.logger.info("[SessionManager] Stored mission, location, and weather info:", {
-                    mission: this.session.missionConfig,
-                    location: this.session.location,
-                    weather: this.session.weather
-                });
-
                 const numberImposters = 1;
                 await this._fetchPassengers(this.session.missionConfig.difficulty, numberImposters);
 
                 this.session.puzzleData = PuzzleGenerator.generateAll(this.session.missionConfig.difficulty);
+
+                this._clearPuzzleState();
+                CaseFile.start({
+                    difficulty: this.session.missionConfig.difficulty,
+                    missionName: this.session.missionConfig.name,
+                    airport: payload.airport?.name ?? '',
+                    imposterFingerprint: this.session.imposters[0].fingerprint
+                });
 
                 this._transitionToGame(currentScene);
 
@@ -135,20 +137,18 @@
             const missingIndex = Math.floor(Math.random() * this.session.boardingPasses.length);
             this.session.boardingPasses[missingIndex].is_missing = true;
 
-            GameUtils.logger.info(`[SessionManager] Generated ${this.session.boardingPasses.length} boarding passes.`);
-            GameUtils.logger.info(`[SessionManager] Loaded ${shuffledPassengers.length} passengers and ${imposters.length} imposters.`);
-
-            imposters.forEach((imp, i) => {
-                const fullName = `${imp.first_name.toUpperCase()} ${imp.last_name.toUpperCase()}`;
-                GameUtils.logger.debug(`[SessionManager] Imposter #${i + 1}: ${fullName}`);
-            });
         }
 
-        /**
-         * Switches to GameScene using the current scene context
-         * @param {Phaser.Scene} currentScene - Scene that triggers the start (e.g., MissionSelectScene)
-         * @private
-         */
+        // Puzzles keep their progress in static fields so it survives closing and reopening them.
+        // A new case must start from nothing.
+        _clearPuzzleState() {
+            Object.values(GameConfig.SCENES.PUZZLES).forEach((key) => {
+                const puzzle = window[key];
+                if (puzzle) puzzle.SESSION_DATA = null;
+            });
+            if (window.Puzzle5) window.Puzzle5.PUZZLE_COMPLETED = null;
+        }
+
         _transitionToGame(currentScene) {
         const sceneKey = GameConfig.SCENES.GAME;
 
@@ -212,15 +212,11 @@
         generateAll(difficulty) {
             const settings = this._getDifficultySettings(difficulty);
 
+            const P4 = this._generatePuzzle4Data();
             return {
-                timeLimit: settings.globalTimeLimit,
                 P1: this._generatePuzzle1Data(settings.P1),
-                P2: { initialized: false },
-                P3: { initialized: false },
-                P4: this._generatePuzzle4Data(),
-                P5: this._generatePuzzle5Data(),
-                P6: { initialized: false },
-                P7: this._generatePuzzle7Data(),
+                P4,
+                P5: this._generatePuzzle5Data(P4)
             };
         }
 
@@ -233,10 +229,10 @@
 
         _getDifficultySettings(difficulty) {
             const base = {
-                Easy:   { globalTimeLimit: 120, P1: { clips: 4, minGap: 20, maxGap: 100, startH: 10 } },
-                Medium: { globalTimeLimit: 90,  P1: { clips: 5, minGap: 15, maxGap: 90, startH: 14 } },
-                Hard:   { globalTimeLimit: 60,  P1: { clips: 6, minGap: 10, maxGap: 80, startH: 18 } },
-                Expert: { globalTimeLimit: 45,  P1: { clips: 7, minGap: 5, maxGap: 70, startH: 22 } },
+                Easy:   { P1: { clips: 4, minGap: 20, maxGap: 100, startH: 10 } },
+                Medium: { P1: { clips: 5, minGap: 15, maxGap: 90, startH: 14 } },
+                Hard:   { P1: { clips: 6, minGap: 10, maxGap: 80, startH: 18 } },
+                Expert: { P1: { clips: 7, minGap: 5, maxGap: 70, startH: 22 } },
             };
             return base[difficulty] || base.Medium;
         }
@@ -280,12 +276,12 @@
             const config = difficultySettings[difficulty] || difficultySettings.Medium;
 
             const database = passengers.map(p => ({ ...p }));
-            const imposters = window.SessionManager.getImposters();
-            const imposter = imposters[Math.floor(Math.random() * imposters.length)];
+            const imposter = window.SessionManager.getImposters()[0];
             const imposterIndex = passengers.findIndex(p => p.fingerprint === imposter.fingerprint);
 
             const mismatchIndices = new Set([imposterIndex]);
-            while (mismatchIndices.size < Math.min(config.mismatches, passengers.length)) {
+            // Leave enough untouched passengers to fill the list of prints in Puzzle 5.
+            while (mismatchIndices.size < Math.min(config.mismatches, passengers.length - 6)) {
                 mismatchIndices.add(Math.floor(Math.random() * passengers.length));
             }
 
@@ -304,61 +300,23 @@
             };
         }
 
-        _generatePuzzle5Data() {
+        // The prints on the weapon belong to the imposter and a few others. None of the others
+        // has a changed record in Puzzle 4, so the two clues together point at one person.
+        _generatePuzzle5Data(p4) {
             const passengers = window.SessionManager.getPassengers();
-            const imposters = window.SessionManager.getImposters();
-
-            if (!passengers.length || !imposters.length) return { selected: [] };
-
-            const difficulty = window.SessionManager.getMissionConfig()?.difficulty || "Medium";
-
-            const difficultyMap = { Easy: 3, Medium: 4, Hard: 5, Expert: 6 };
-            const numToSelect = Math.min(difficultyMap[difficulty], passengers.length);
-
-            const imposter = imposters[Math.floor(Math.random() * imposters.length)];
-
-            const shuffled = passengers.sort(() => 0.5 - Math.random());
-
-            const selected = shuffled.slice(0, numToSelect - 1);
-            if (!selected.find(p => p.fingerprint === imposter.fingerprint)) {
-                selected.push(imposter);
-            }
-
-            const finalSelection = selected.sort(() => 0.5 - Math.random());
-
-            return { selected: finalSelection };
-        }
-
-        _generatePuzzle7Data() {
-            const passengers = window.SessionManager.getPassengers();
-            const imposters = window.SessionManager.getImposters();
-
-            if (!passengers.length || !imposters.length) return { allPassengers: [], selectablePassengers: [], score: 0 };
-
-            const allPassengers = [ ...passengers];
+            const imposter = window.SessionManager.getImposters()[0];
+            if (!passengers.length || !imposter) return { selected: [] };
 
             const difficulty = window.SessionManager.getMissionConfig()?.difficulty || "Medium";
             const difficultyMap = { Easy: 3, Medium: 4, Hard: 5, Expert: 6 };
-            const numSelectable = Math.min(difficultyMap[difficulty], passengers.length);
+            const tampered = new Set(p4.mismatchIndices.map((i) => p4.leftList[i].fingerprint));
+            const others = Phaser.Utils.Array.Shuffle(
+                passengers.filter((p) => p.fingerprint !== imposter.fingerprint && !tampered.has(p.fingerprint))
+            );
+            const count = Math.min(difficultyMap[difficulty] ?? 4, others.length + 1);
+            const selected = Phaser.Utils.Array.Shuffle([imposter, ...others.slice(0, count - 1)]);
 
-            const imposter = imposters[Math.floor(Math.random() * imposters.length)];
-
-            const shuffled = [...passengers].sort(() => 0.5 - Math.random());
-
-            let selectablePassengers = shuffled.slice(0, numSelectable);
-
-            if (!selectablePassengers.find(p => p.fingerprint === imposter.fingerprint)) {
-                selectablePassengers[numSelectable - 1] = imposter;
-            }
-
-            selectablePassengers = selectablePassengers.sort(() => 0.5 - Math.random());
-
-            return {
-                allPassengers,
-                selectablePassengers,
-                imposterFingerprint: imposter.fingerprint,
-                score: 0
-            };
+            return { selected };
         }
 
         _formatTime(h, m, s) {

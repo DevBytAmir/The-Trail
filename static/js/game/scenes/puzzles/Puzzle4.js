@@ -38,7 +38,7 @@ class Puzzle4 extends Phaser.Scene {
         this.pausedScenes = [];
 
         this.scene.manager.getScenes(false).forEach(s => {
-            if (s.scene.key !== this.scene.key && s.scene.isActive()) {
+            if (s.scene.key !== this.scene.key && s.scene.key !== GameConfig.SCENES.HUD && s.scene.isActive()) {
                 s.scene.pause();
                 this.pausedScenes.push(s.scene.key);
             }
@@ -57,6 +57,7 @@ class Puzzle4 extends Phaser.Scene {
         this.createCenterPanel();
 
         this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+        this.keyEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
         this.input.on('wheel', (pointer, gameObjects, deltaX, deltaY) => {
             const relX = pointer.x - this.panelX;
@@ -102,7 +103,7 @@ class Puzzle4 extends Phaser.Scene {
     }
 
     update() {
-        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave) || Phaser.Input.Keyboard.JustDown(this.keyEscape)) {
             PuzzleUtils.handleClose(this, this.pausedScenes);
         }
     }
@@ -130,39 +131,10 @@ class Puzzle4 extends Phaser.Scene {
             return;
         }
 
-        const hasSessionMgr = !!(window.SessionManager && window.SessionManager.getSessionData);
-        const hasPuzzleGen = !!window.PuzzleGenerator;
-        let leftList = null;
-        let rightList = null;
-        let mismatchIndices = [];
-
-        if (hasSessionMgr && hasPuzzleGen) {
-            try {
-                const session = window.SessionManager.getSessionData() || {};
-                const boarding = session.boardingPasses && session.boardingPasses.length > 0
-                    ? session.boardingPasses
-                    : (session.passengers && session.passengers.length > 0 ? session.passengers : null);
-
-                const difficulty = session.missionConfig?.difficulty || 'Medium';
-
-                if (boarding && typeof window.PuzzleGenerator._generatePuzzle4Data === 'function') {
-                    const p4 = window.PuzzleGenerator._generatePuzzle4Data(difficulty, boarding);
-                    leftList = p4.leftList || boarding;
-                    rightList = p4.rightList || boarding;
-                    mismatchIndices = Array.isArray(p4.mismatchIndices) ? p4.mismatchIndices.slice() : [];
-                } else if (window.PuzzleGenerator.generateAll) {
-                    const all = window.PuzzleGenerator.generateAll(difficulty);
-                    if (all && all.P4) {
-                        leftList = all.P4.leftList;
-                        rightList = all.P4.rightList;
-                        mismatchIndices = all.P4.mismatchIndices || [];
-                    }
-                }
-            } catch (err) {
-                console.warn("[Puzzle4] PuzzleGenerator integration failed:", err);
-                leftList = rightList = null;
-            }
-        }
+        const p4 = window.SessionManager.getPuzzleData()?.P4;
+        const leftList = p4?.leftList;
+        const rightList = p4?.rightList;
+        const mismatchIndices = p4?.mismatchIndices ?? [];
 
         if (!leftList || !rightList) {
             console.warn("[Puzzle4] No passenger or database data available. Puzzle cannot be generated.");
@@ -208,7 +180,6 @@ class Puzzle4 extends Phaser.Scene {
             mismatchIndices: this._mismatchIndices
         };
 
-        console.log("[Puzzle4] Session data loaded:", Puzzle4.SESSION_DATA);
     }
 
     getPassengerList() {
@@ -704,6 +675,20 @@ class Puzzle4 extends Phaser.Scene {
 
         if (this.btnFlagText) {
             this.btnFlagText.setText(this.currentPassenger.isFlagged ? "REMOVE FLAG" : "FLAG MISMATCH");
+        }
+        this.checkSolved();
+    }
+
+    // Solved when exactly the passengers whose records were changed are flagged.
+    checkSolved() {
+        const flagged = this.passengers.map((p, i) => (p.isFlagged ? i : -1)).filter((i) => i >= 0);
+        const solved = flagged.length === this._mismatchSet.size && flagged.every((i) => this._mismatchSet.has(i));
+        if (!solved) return;
+
+        const names = flagged.map((i) => this.passengers[i].name).join(', ');
+        if (CaseFile.solve('P4', `Records changed for: ${names}`)) {
+            this.headerText.setText("RECORDS VERIFIED:\nEvery changed record is flagged. Case file updated.");
+            this.headerText.setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);
         }
     }
 }

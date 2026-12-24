@@ -41,19 +41,27 @@ class Puzzle7 extends Phaser.Scene {
     }
 
     create() {
+        this.pausedScenes = [];
+        this.scene.manager.getScenes(false).forEach(s => {
+            if (s.scene.key !== this.scene.key && s.scene.key !== GameConfig.SCENES.HUD && s.scene.isActive()) {
+                s.scene.pause();
+                this.pausedScenes.push(s.scene.key);
+            }
+        });
+
         const session = window.SessionManager.getSessionData();
         const allPassengers = session.passengers || [];
-        const selectablePassengers = window.SessionManager.getPuzzleData()?.P5?.selected || [];
 
         this.updatePanelBounds();
         this.createBackground();
         this.createUI();
-        this.setupPuzzle(allPassengers, selectablePassengers.length);
+        this.setupPuzzle(allPassengers, 1);
+        this.createCaseNotes();
 
         this.add.text(
             this.panelX + 170,
             this.panelY + 85,
-            "PERSONNEL MANIFEST",
+            "PASSENGERS",
             {
                 fontFamily: GameConfig.PALETTE.FONT,
                 fontSize: "14px",
@@ -65,7 +73,7 @@ class Puzzle7 extends Phaser.Scene {
         this.add.text(
             this.panelX + 650,
             this.panelY + 85,
-            "SEATING ASSIGNMENTS",
+            "ACCUSED",
             {
                 fontFamily: GameConfig.PALETTE.FONT,
                 fontSize: "14px",
@@ -77,7 +85,7 @@ class Puzzle7 extends Phaser.Scene {
         this.instructionText = this.add.text(
             this.panelX + 30,
             this.panelY + 30,
-            "MANUAL OVERRIDE :: Drag data cards to assign seating slots.",
+            "ACCUSATION :: Drag the passenger you suspect into the slot, then press ACCUSE.",
             {
                 fontFamily: GameConfig.PALETTE.FONT,
                 fontSize: "16px",
@@ -86,6 +94,7 @@ class Puzzle7 extends Phaser.Scene {
         ).setDepth(10);
 
         this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+        this.keyEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
         this.input.on("wheel", (pointer, gameObjects, deltaX, deltaY) => {
             const relX = pointer.x - this.panelX;
@@ -124,7 +133,7 @@ class Puzzle7 extends Phaser.Scene {
     }
 
     update() {
-        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave) || Phaser.Input.Keyboard.JustDown(this.keyEscape)) {
             PuzzleUtils.handleClose(this, this.pausedScenes);
         }
     }
@@ -181,6 +190,8 @@ class Puzzle7 extends Phaser.Scene {
     }
 
     initScrollPanel(view) {
+        view.scrollY = 0;
+        view.maxScroll = 0;
         const trough = this.add.graphics();
         trough.fillStyle(0x000000, 0.3);
         trough.fillRoundedRect(view.x, view.y, view.w, view.h, 8);
@@ -534,19 +545,32 @@ class Puzzle7 extends Phaser.Scene {
         }
     }
 
+    // What the player has found so far, under the slot, so the choice can be made here.
+    createCaseNotes() {
+        const notes = CaseFile.notes();
+        const lines = notes.length
+            ? notes.map((n) => `${n.label}\n  ${n.note}`).join('\n\n')
+            : 'No evidence yet.';
+        const text = this.add.text(this.rightView.x + 20, this.rightView.y + 100, `CASE NOTES\n\n${lines}`, {
+            fontFamily: GameConfig.PALETTE.FONT,
+            fontSize: '13px',
+            color: GameConfig.PALETTE.TEXT.SECONDARY,
+            lineSpacing: 4,
+            wordWrap: { width: this.rightView.w - 30 }
+        });
+        this.mainContainer.add(text);
+    }
+
     handleSubmit() {
-        const session = window.SessionManager.getSessionData();
-        const imposterFP = session.imposters[0]?.fingerprint;
-
-        const selectedFPs = this.dropZones
-            .filter((z) => z.occupiedBy)
-            .map((z) => z.occupiedBy.passengerFingerprint);
-
-        let score = 0;
-        if (selectedFPs.includes(imposterFP)) score = 1000;
-
-        this.instructionText.setText(`MANIFEST SUBMITTED :: SCORE ${score}/1000`);
-        this.instructionText.setColor(GameConfig.PALETTE.TEXT.PRIMARY);
+        if (!CaseFile.active()) return;
+        const accused = this.dropZones.find((z) => z.occupiedBy)?.occupiedBy;
+        if (!accused) {
+            this.instructionText.setText("ACCUSATION :: Drag a passenger into the slot first.");
+            this.instructionText.setColor(GameConfig.PALETTE.LOGIC.DANGER_STR);
+            return;
+        }
+        const result = CaseFile.accuse(accused.passengerFingerprint);
+        GameUtils.endCase(this, result);
     }
 
     updatePanelBounds() {
@@ -610,7 +634,7 @@ class Puzzle7 extends Phaser.Scene {
         const btnY = this.footerHeight / 2;
 
         this.btnClose = this.createButton("CLOSE", -100, btnY, () => this.scene.stop());
-        this.btnSubmit = this.createButton("SUBMIT", 100, btnY, () => this.handleSubmit());
+        this.btnSubmit = this.createButton("ACCUSE", 100, btnY, () => this.handleSubmit());
 
         this.footerContainer.add([this.btnClose, this.btnSubmit]);
         this.footerContainer.setDepth(100);

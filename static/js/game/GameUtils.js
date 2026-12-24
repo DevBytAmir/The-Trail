@@ -234,6 +234,27 @@ class GameUtils {
         return name ? name.replace(/_/g, ' ') : '?';
     }
 
+    // Close every scene of the case and show the result.
+    static endCase(scene, result) {
+        GameUtils.stopCaseScenes(scene);
+        scene.scene.start(GameConfig.SCENES.END, { result });
+    }
+
+    // Leaving a case early: nothing is scored and nothing is unlocked.
+    static leaveCase(scene) {
+        CaseFile.reset();
+        GameUtils.stopCaseScenes(scene);
+        scene.scene.start(GameConfig.SCENES.MENU);
+    }
+
+    static stopCaseScenes(scene) {
+        const S = GameConfig.SCENES;
+        [...Object.values(S.PUZZLES), S.HUD].forEach((key) => {
+            if (scene.scene.isActive(key) || scene.scene.isPaused(key)) scene.scene.stop(key);
+        });
+        scene.scene.stop(S.GAME);
+    }
+
     static async fetchJSON(url, options = {}) {
         const {
             method = 'GET',

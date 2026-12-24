@@ -14,6 +14,10 @@ All notable changes to The Trail are listed here. The format follows
 - CI that runs ruff and pytest on Python 3.12 and 3.13, and checks and tests the game scripts.
 - Volumes, key bindings and the detective name are saved in the browser.
 - Reset buttons for the settings and for the case progress, each asking for a second press.
+- HUD with the case clock, the clues found and what to do next, and case notes on Tab.
+- Accusation that opens once the changed records and the prints are found, and a result screen with the score.
+- A solved case is saved to the leaderboard with the detective name.
+- Esc closes a puzzle, and Esc twice in the terminal leaves the case.
 
 ### Changed
 
@@ -27,6 +31,7 @@ All notable changes to The Trail are listed here. The format follows
 - The leaderboard is kept in `instance/leaderboard.json`, which is never committed.
 - Debug and info logs only show with `?debug` in the address.
 - A key that is already bound swaps with the other action, and Esc cancels a rebind or closes Settings.
+- The clues of one case point to one passenger.
 
 ### Removed
 
@@ -39,6 +44,7 @@ All notable changes to The Trail are listed here. The format follows
 - Airport names with broken characters, and the weather names on the mission map.
 - Bad counts in airport queries return 400 instead of failing.
 - The mission map called the API on a fixed local address.
+- A second case started with the state, animations and timers of the first.
 
 ## [0.5.0] - 2025-12-19
 

@@ -25,7 +25,6 @@ class SelectMissionScene extends Phaser.Scene {
         const P = GameConfig.PALETTE;
         const A = GameConfig.ASSETS;
 
-        this.cameras.main.setBackgroundColor(P.BACKGROUND.DEFAULT);
         this.createPinTexture();
 
         this.map = this.add.image(0, 0, A.IMAGES.WORLD_MAP.key).setOrigin(0, 0);
@@ -511,9 +510,14 @@ class SelectMissionScene extends Phaser.Scene {
                 btnHeight,
                 'START MISSION',
                 async () => {
-                    startButton.disableInteractive();
-                    const payload = container.sessionPayload;
-                    await SessionManager.prepareAndStart(payload, this);
+                    if (this.isStarting) return;
+                    this.isStarting = true;
+                    try {
+                        await SessionManager.prepareAndStart(container.sessionPayload, this);
+                    } catch {
+                        this.isStarting = false;
+                        this.showStartError(container, modalHeight);
+                    }
                 },
                 {
                     fontFamily: GameConfig.ASSETS.FONT.PRIMARY,
@@ -535,13 +539,14 @@ class SelectMissionScene extends Phaser.Scene {
         }
     }
 
-    /**
-     * Adds the Close ("X") button to the modal.
-     *
-     * @param {Phaser.GameObjects.Container} container
-     * @param {number} modalWidth
-     * @param {number} modalHeight
-     */
+    showStartError(container, modalHeight) {
+        if (container.errorText) container.errorText.destroy();
+        container.errorText = this.add.text(0, modalHeight / 2 - 62, 'Could not reach the case server. Try again.', {
+            fontFamily: GameConfig.ASSETS.FONT.PRIMARY, fontSize: '12px', color: GameConfig.PALETTE.LOGIC.DANGER_STR
+        }).setOrigin(0.5);
+        container.add(container.errorText);
+    }
+
     addCloseButton(container, modalWidth, modalHeight) {
         try {
             const btnSize = 30;

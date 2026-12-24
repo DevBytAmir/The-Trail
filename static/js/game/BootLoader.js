@@ -55,8 +55,7 @@ class BootLoader {
                 }
             };
 
-            new Phaser.Game(gameConfig);
-            GameUtils.logger.info('[BootLoader] Phaser.Game initialized successfully.');
+            window.game = new Phaser.Game(gameConfig);
 
         } catch (error) {
             GameUtils.logger.error('[BootLoader] Failed to initialize Phaser.Game.', error);

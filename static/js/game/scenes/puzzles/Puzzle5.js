@@ -74,7 +74,7 @@ class Puzzle5 extends Phaser.Scene {
         this.pausedScenes = [];
 
         this.scene.manager.getScenes(false).forEach(s => {
-            if (s.scene.key !== this.scene.key && s.scene.isActive()) {
+            if (s.scene.key !== this.scene.key && s.scene.key !== GameConfig.SCENES.HUD && s.scene.isActive()) {
                 s.scene.pause();
                 this.pausedScenes.push(s.scene.key);
             }
@@ -117,6 +117,7 @@ class Puzzle5 extends Phaser.Scene {
         });
 
         this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+        this.keyEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
         this.repositionGameObjects();
         this.setTool('uv');
@@ -158,7 +159,7 @@ class Puzzle5 extends Phaser.Scene {
     }
 
     update() {
-        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave) || Phaser.Input.Keyboard.JustDown(this.keyEscape)) {
             PuzzleUtils.handleClose(this, this.pausedScenes);
         }
         const pointer = this.input.activePointer;
@@ -279,9 +280,9 @@ class Puzzle5 extends Phaser.Scene {
         const btnY = this.footerHeight / 2;
         this.buttons = {};
 
-        this.buttons.uv = this.createToolButton("UV LIGHT", "🔦", 0, btnY, 'uv');
-        this.buttons.powder = this.createToolButton("POWDER", "🖌️", 0, btnY, 'powder');
-        this.buttons.tape = this.createToolButton("TAPE LIFT", "🩹", 0, btnY, 'tape');
+        this.buttons.uv = this.createToolButton("UV LIGHT", "", 0, btnY, 'uv');
+        this.buttons.powder = this.createToolButton("POWDER", "", 0, btnY, 'powder');
+        this.buttons.tape = this.createToolButton("TAPE LIFT", "", 0, btnY, 'tape');
         this.btnClose = this.createToolButton("CLOSE", "", 0, btnY, 'close', () => this.handleClose());
         this.footerContainer.add([this.footerDivider, this.buttons.uv, this.buttons.powder, this.buttons.tape, this.btnClose]);
         this.repositionUI();
@@ -405,6 +406,7 @@ class Puzzle5 extends Phaser.Scene {
                 completed: true,
                 passengers: this.passengerPrints
             };
+            CaseFile.solve('P5', `${this.totalPrints} sets of prints lifted from the knife.`);
 
             this.tweens.killTweensOf(this.knife);
             this.tweens.add({

@@ -32,7 +32,7 @@ class Puzzle1 extends Phaser.Scene {
         this.pausedScenes = [];
 
         this.scene.manager.getScenes(false).forEach(s => {
-            if (s.scene.key !== this.scene.key && s.scene.isActive()) {
+            if (s.scene.key !== this.scene.key && s.scene.key !== GameConfig.SCENES.HUD && s.scene.isActive()) {
                 s.scene.pause();
                 this.pausedScenes.push(s.scene.key);
             }
@@ -81,6 +81,7 @@ class Puzzle1 extends Phaser.Scene {
         }
 
         this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+        this.keyEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
         PuzzleUtils.addSafeResizeListener(this, (gameSize) => {
             this.panelWidth = this.calculateRequiredPanelWidth();
@@ -93,7 +94,7 @@ class Puzzle1 extends Phaser.Scene {
     }
 
     update() {
-        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave) || Phaser.Input.Keyboard.JustDown(this.keyEscape)) {
             PuzzleUtils.handleClose(this, this.pausedScenes);
         }
     }
@@ -446,6 +447,7 @@ class Puzzle1 extends Phaser.Scene {
         if (Puzzle1.SESSION_DATA) {
             Puzzle1.SESSION_DATA.completed = true;
         }
+        CaseFile.solve('P1', 'The camera clips are back in order.');
 
         this.instructionText.setText("SUCCESS: Timeline reconstruction verified.");
         this.instructionText.setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);

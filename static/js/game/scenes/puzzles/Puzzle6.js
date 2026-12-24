@@ -22,6 +22,10 @@ const p6_blobToImg = (svgString) => {
 class Puzzle6 extends Phaser.Scene {
     static SESSION_DATA = null;
 
+    static nameOf(passenger) {
+        return `${passenger.first_name} ${passenger.last_name}`.toUpperCase();
+    }
+
     constructor() {
         super(GameConfig.SCENES.PUZZLES.P6);
 
@@ -45,7 +49,7 @@ class Puzzle6 extends Phaser.Scene {
         this.pausedScenes = [];
 
         this.scene.manager.getScenes(false).forEach(s => {
-            if (s.scene.key !== this.scene.key && s.scene.isActive()) {
+            if (s.scene.key !== this.scene.key && s.scene.key !== GameConfig.SCENES.HUD && s.scene.isActive()) {
                 s.scene.pause();
                 this.pausedScenes.push(s.scene.key);
             }
@@ -86,6 +90,7 @@ class Puzzle6 extends Phaser.Scene {
         }
 
         this.keyLeave = this.input.keyboard.addKey(GameState.controls.leave);
+        this.keyEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
         PuzzleUtils.addSafeResizeListener(this, (gameSize) => {
             if (!this.cameras || !this.cameras.main) return;
@@ -111,7 +116,7 @@ class Puzzle6 extends Phaser.Scene {
     }
 
     update() {
-        if (Phaser.Input.Keyboard.JustDown(this.keyLeave)) {
+        if (Phaser.Input.Keyboard.JustDown(this.keyLeave) || Phaser.Input.Keyboard.JustDown(this.keyEscape)) {
             PuzzleUtils.handleClose(this, this.pausedScenes);
         }
     }
@@ -125,7 +130,7 @@ class Puzzle6 extends Phaser.Scene {
                 suspects: [],
                 completed: false
             };
-            this.instructionText.setText("COMPLETE PUZZLE 5 TO UNLOCK THIS PUZZLE.");
+            this.instructionText.setText("NO PRINTS TO MATCH YET.\nDust the knife for prints first, then come back.");
             this.instructionText.setColor(GameConfig.PALETTE.LOGIC.WARNING);
             return;
         }
@@ -349,8 +354,7 @@ class Puzzle6 extends Phaser.Scene {
             }).setOrigin(0.5);
 
             if (isDone) {
-                const fpId = suspect.fingerprint.substring(0, 6).toUpperCase();
-                nameText.setText(`ID: ${fpId}`).setVisible(true);
+                nameText.setText(Puzzle6.nameOf(suspect)).setVisible(true);
                 infoText.setText("MATCH CONFIRMED").setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR).setVisible(true);
             } else {
                 nameText.setVisible(false);
@@ -444,15 +448,15 @@ class Puzzle6 extends Phaser.Scene {
 
         slot.infoText.setVisible(true);
         slot.infoText.setText("MATCH CONFIRMED").setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);
-        const fpId = slot.data.fingerprint.substring(0, 6).toUpperCase();
-
         slot.nameText.setVisible(true);
-        slot.nameText.setText(`ID: ${fpId}`);
+        slot.nameText.setText(Puzzle6.nameOf(slot.data));
         slot.data.isIdentified = true;
 
         const allDone = this.suspectsData.every(s => s.isIdentified);
         if (allDone) {
             Puzzle6.SESSION_DATA.completed = true;
+            const names = this.suspectsData.map((s) => Puzzle6.nameOf(s)).join(', ');
+            CaseFile.solve('P6', `Prints on the knife belong to: ${names}`);
             this.instructionText.setText("ALL SUBJECTS IDENTIFIED. CASE FILE UPDATED.");
             this.instructionText.setColor(GameConfig.PALETTE.LOGIC.SUCCESS_STR);
             if (this.scanner) this.scanner.setVisible(false);

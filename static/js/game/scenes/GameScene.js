@@ -1,12 +1,12 @@
 // The objects in the terminal that open a puzzle. Each one except the name screen holds a clue.
 const PUZZLE_CONFIG = [
-    { key: 'Puzzle1', x: 232.66668701171875 , y: 901.1666564941406, texture: 'cliptape', scale: 0.05 },
-    { key: 'Puzzle2', x: 752.6666870117188 , y: 885.1666564941406, texture: 'rippedbp', scale: 0.03},
-    { key: 'Puzzle3', x: 955.6, y: 485.1, texture: 'electricity', scale: 0.05 },
-    { key: 'Puzzle4', x: 528.6, y: 335.1, texture: 'computer', scale: 0.08 },
-    { key: 'Puzzle5', x: 600, y: 500, scale: 0.5 },
-    { key: 'Puzzle6', x: 136.83334350585938, y: 294.16668701171875, texture: 'fingerprintscanner', scale: 0.03  },
-    { key: 'Puzzle7', x: 825.1666564941406 , y: 680.1666870117188, texture:'namescreen', scale: 0.05 },
+    { key: 'Puzzle1', evidence: 'P1', action: 'examine the CCTV tapes', x: 232.7, y: 901.2, texture: 'cliptape', scale: 0.05 },
+    { key: 'Puzzle2', evidence: 'P2', action: 'piece together the torn boarding pass', x: 752.7, y: 885.2, texture: 'rippedbp', scale: 0.03 },
+    { key: 'Puzzle3', evidence: 'P3', action: 'open the fuse box', x: 955.6, y: 485.1, texture: 'electricity', scale: 0.05 },
+    { key: 'Puzzle4', evidence: 'P4', action: 'check the passenger records', x: 528.6, y: 335.1, texture: 'computer', scale: 0.08 },
+    { key: 'Puzzle5', evidence: 'P5', action: 'dust the knife for prints', x: 600, y: 520, texture: 'station-knife', scale: 1 },
+    { key: 'Puzzle6', evidence: 'P6', action: 'use the fingerprint scanner', x: 136.8, y: 294.2, texture: 'fingerprintscanner', scale: 0.03 },
+    { key: 'Puzzle7', evidence: null, action: 'accuse a passenger', x: 825.2, y: 680.2, texture: 'namescreen', scale: 0.05 },
 ];
 
 class GameScene extends Phaser.Scene {
@@ -23,10 +23,6 @@ class GameScene extends Phaser.Scene {
         this.selected = "man";
         this.lastDirection = "down";
 
-        this.isDrawing = false;
-        this.startX = 0;
-        this.startY = 0;
-        this.rectangleGraphics = null;
         this.npcs = null;
         this.wallData = null;
 
@@ -53,7 +49,8 @@ class GameScene extends Phaser.Scene {
 
     create() {
         const { width, height } = this.scale;
-        GameUtils.logger.debug(`[GameScene] Starting Gameplay.`);
+        // The scene object is reused for every case, so clear what the last case left behind.
+        this.isInteractionOnCooldown = false;
 
         this.physics.world.drawDebug = false;
         if (this.physics.world.debugGraphic) {
@@ -87,17 +84,20 @@ class GameScene extends Phaser.Scene {
         }
 
         this.createNPCAnimations();
+        this.createKnifeTexture();
 
         this.puzzleInteractables = this.physics.add.staticGroup();
         PUZZLE_CONFIG.forEach(config => {
-            const textureKey = config.texture || 'machine';
-            const scaleVal = (config.scale !== undefined) ? config.scale : 0.5;
-            const obj = this.puzzleInteractables.create(config.x, config.y, textureKey);
-            obj.setScale(scaleVal);
-            obj.refreshBody();            obj.body.setSize(obj.body.width, obj.body.height * 0.5);
+            const obj = this.puzzleInteractables.create(config.x, config.y, config.texture);
+            obj.setScale(config.scale);
+            obj.refreshBody();
+            obj.body.setSize(obj.body.width, obj.body.height * 0.5);
             obj.body.setOffset(0, obj.body.height * 0.5);
             obj.setDepth(9);
-            obj.setData('puzzleKey', config.key);
+            obj.setData('config', config);
+            obj.marker = this.add.circle(config.x, config.y - obj.displayHeight / 2 - 8, 4, GameConfig.PALETTE.ACCENTS.PRIMARY)
+                .setDepth(10);
+            this.tweens.add({ targets: obj.marker, y: obj.marker.y - 4, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         });
 
         this.player = this.physics.add.sprite(400, 300, idleSheet);
@@ -187,34 +187,14 @@ class GameScene extends Phaser.Scene {
         this.wasd = this.input.keyboard.addKeys(GameState.controls);
         this.keyInteract = this.input.keyboard.addKey(GameState.controls.interact);
 
-        this.rectangleGraphics = this.add.graphics();
-        this.rectangleGraphics.setDepth(1000);
-        this.input.on('pointerdown', (pointer) => {
-            const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-            this.isDrawing = true;
-            this.startX = worldPoint.x;
-            this.startY = worldPoint.y;
-        });
-
+        // A click on a station opens it too, when the detective is standing close enough.
         this.input.on('pointerup', (pointer) => {
-            if (this.isDrawing) {
-                const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-                const endX = worldPoint.x;
-                const endY = worldPoint.y;
-
-                const x = Math.min(this.startX, endX);
-                const y = Math.min(this.startY, endY);
-                const width = Math.abs(endX - this.startX);
-                const height = Math.abs(endY - this.startY);
-
-                console.log({ x, y, width, height });
-
-                this.rectangleGraphics.clear();
-                this.isDrawing = false;
-            }
-
-            this.checkInteraction();
+            const onStation = this.puzzleInteractables.getChildren()
+                .some((o) => Phaser.Math.Distance.Between(pointer.worldX, pointer.worldY, o.x, o.y) < 60);
+            if (onStation) this.checkInteraction();
         });
+
+        this.scene.launch(GameConfig.SCENES.HUD);
     }
 
     createThunderstormEffect(mapSize) {
@@ -257,6 +237,8 @@ class GameScene extends Phaser.Scene {
     }
 
     createAnimations(walkKey, idleKey) {
+        // Animations are global and outlive the scene, so the second case finds them already made.
+        if (this.anims.exists(this.selected + "-walk-up")) return;
         this.anims.create({ key: this.selected + "-idle-down", frames: this.anims.generateFrameNumbers(idleKey, { start: 0, end: 4 }), frameRate: 5, repeat: -1 });
         this.anims.create({ key: this.selected + "-idle-left", frames: this.anims.generateFrameNumbers(idleKey, { start: 5, end: 9 }), frameRate: 5, repeat: -1 });
         this.anims.create({ key: this.selected + "-idle-right", frames: this.anims.generateFrameNumbers(idleKey, { start: 10, end: 14 }), frameRate: 5, repeat: -1 });
@@ -313,7 +295,7 @@ class GameScene extends Phaser.Scene {
         ];
 
         idleNPCs.forEach(npc => {
-            if (npc.key && this.textures.exists(npc.key)) {
+            if (npc.key && this.textures.exists(npc.key) && !this.anims.exists(npc.name + "-idle-down")) {
                 this.anims.create({ key: npc.name + "-idle-down", frames: this.anims.generateFrameNumbers(npc.key, { start: 0, end: 4 }), frameRate: 5, repeat: -1 });
                 this.anims.create({ key: npc.name + "-idle-left", frames: this.anims.generateFrameNumbers(npc.key, { start: 5, end: 9 }), frameRate: 5, repeat: -1 });
                 this.anims.create({ key: npc.name + "-idle-right", frames: this.anims.generateFrameNumbers(npc.key, { start: 10, end: 14 }), frameRate: 5, repeat: -1 });
@@ -329,7 +311,7 @@ class GameScene extends Phaser.Scene {
         ];
 
         walkNPCs.forEach(npc => {
-            if (npc.key && this.textures.exists(npc.key)) {
+            if (npc.key && this.textures.exists(npc.key) && !this.anims.exists(npc.name + "-walk-down")) {
                 this.anims.create({ key: npc.name + "-walk-down", frames: this.anims.generateFrameNumbers(npc.key, { start: 0, end: 6 }), frameRate: 10, repeat: -1 });
                 this.anims.create({ key: npc.name + "-walk-left", frames: this.anims.generateFrameNumbers(npc.key, { start: 7, end: 13 }), frameRate: 10, repeat: -1 });
                 this.anims.create({ key: npc.name + "-walk-right", frames: this.anims.generateFrameNumbers(npc.key, { start: 14, end: 20 }), frameRate: 10, repeat: -1 });
@@ -342,8 +324,8 @@ class GameScene extends Phaser.Scene {
         const npcConfig = GameConfig.ASSETS.IMAGES.SPRITES.NPC;
 
         const npcPositions = [
-            { x: 150, y: 200, name: 'npc-1', type: 'idle' },
-            { x: 600, y: 500, name: 'npc-2', type: 'idle' },
+            { x: 470, y: 440, name: 'npc-1', type: 'idle' },
+            { x: 540, y: 640, name: 'npc-2', type: 'idle' },
             { x: 800, y: 150, name: 'npc-3', type: 'idle' },
             { x: 200, y: 600, name: 'npc-4', type: 'walk' },
             { x: 900, y: 700, name: 'npc-5', type: 'walk' },
@@ -587,28 +569,29 @@ class GameScene extends Phaser.Scene {
         return Phaser.Utils.Array.GetRandom(directionOptions);
     }
 
+    // A plain knife drawn in code, for the crime scene. The other objects are image files.
+    createKnifeTexture() {
+        if (this.textures.exists('station-knife')) return;
+        const g = this.make.graphics({ add: false });
+        g.fillStyle(0x3b2a1e).fillRoundedRect(0, 5, 10, 6, 2);
+        g.fillStyle(0x777777).fillRect(10, 4, 2, 8);
+        g.fillStyle(0xd8dde3).fillTriangle(12, 5, 30, 8, 12, 11);
+        g.fillStyle(0x8b1a1a, 0.8).fillCircle(24, 9, 1.5);
+        g.generateTexture('station-knife', 30, 16);
+        g.destroy();
+    }
+
     update(time, delta) {
         if (!this.player) return;
+        if (this.isInteractionOnCooldown) {
+            this.player.setVelocity(0);
+            this.safePlayAnimation(this.selected + "-idle-" + this.lastDirection, true);
+            this.updateNPCMovement(delta);
+            return;
+        }
         this.handleMovementAndAnimation();
         this.handleInteractionUpdates();
         this.updateNPCMovement(delta);
-    }
-
-    handleRectangleDrawing() {
-        if (this.isDrawing && this.input.activePointer.isDown) {
-            const worldPoint = this.cameras.main.getWorldPoint(this.input.activePointer.x, this.input.activePointer.y);
-            const currentX = worldPoint.x;
-            const currentY = worldPoint.y;
-
-            const x = Math.min(this.startX, currentX);
-            const y = Math.min(this.startY, currentY);
-            const width = Math.abs(currentX - this.startX);
-            const height = Math.abs(currentY - this.startY);
-
-            this.rectangleGraphics.clear();
-            this.rectangleGraphics.lineStyle(2, 0xff0000, 1);
-            this.rectangleGraphics.strokeRect(x, y, width, height);
-        }
     }
 
     handleMovementAndAnimation() {
@@ -659,11 +642,11 @@ class GameScene extends Phaser.Scene {
         this.puzzleInteractables.getChildren().forEach(obj => {
             const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, obj.x, obj.y);
 
-            if (dist < interactionRadius) {
-                obj.setTint(0x0000ff);
-            } else {
-                obj.clearTint();
-            }
+            const { evidence } = obj.getData('config');
+            const solved = evidence && CaseFile.isSolved(evidence);
+            obj.marker.setFillStyle(solved ? GameConfig.PALETTE.LOGIC.SUCCESS : GameConfig.PALETTE.ACCENTS.PRIMARY);
+            if (dist < interactionRadius) obj.setTint(0x9fd3ff);
+            else obj.clearTint();
 
             if (dist < closestDist) {
                 closestDist = dist;
@@ -673,8 +656,11 @@ class GameScene extends Phaser.Scene {
 
         if (closestDot && closestDist < interactionRadius && !this.isInteractionOnCooldown) {
             this.interactionText.setVisible(true);
-            const puzzleKey = closestDot.getData('puzzleKey');
-            this.interactionText.setText(`Press 'E' to open ${puzzleKey}`);
+            const { key, action } = closestDot.getData('config');
+            const locked = key === GameConfig.SCENES.PUZZLES.P7 && !CaseFile.canAccuse();
+            this.interactionText.setText(locked
+                ? 'Find the changed records and match the prints before you accuse anyone'
+                : `Press ${GameUtils.keyName(GameState.controls.interact)} to ${action}`);
             this.interactionText.setPosition(closestDot.x, closestDot.y - 25);
         } else {
             this.interactionText.setVisible(false);
@@ -706,7 +692,9 @@ class GameScene extends Phaser.Scene {
 
         this.player.setVelocity(0);
 
-        const puzzleKey = obj.getData('puzzleKey');
+        const puzzleKey = obj.getData('config')?.key;
+
+        if (puzzleKey === GameConfig.SCENES.PUZZLES.P7 && !CaseFile.canAccuse()) return;
 
         if (puzzleKey) {
             this.isInteractionOnCooldown = true;
@@ -716,7 +704,6 @@ class GameScene extends Phaser.Scene {
 
             const puzzleScene = this.scene.get(puzzleKey);
             if (puzzleScene) {
-                puzzleScene.events.off('shutdown');
                 puzzleScene.events.once('shutdown', () => {
                     this.time.delayedCall(500, () => {
                         this.isInteractionOnCooldown = false;
