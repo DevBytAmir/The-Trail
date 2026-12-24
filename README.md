@@ -103,6 +103,15 @@ Everything works with the defaults. To change one, copy `.env.example` to `.env`
   size, IATA code, position, country and continent. The server loads it into an in-memory SQLite database when it
   starts. Cases are drawn from the large and medium airports that have an IATA code.
 - **Passengers:** `data/passengers.json` is the cast of invented passengers, each with an age and a fingerprint.
+- **World map:** `static/assets/images/maps/world_map.png` is drawn from
+  [Natural Earth](https://www.naturalearthdata.com/) country outlines by `tools/draw_map.py`, in the same Mercator
+  projection the game uses to place the pins. To draw it again:
+
+  ```sh
+  pip install pillow
+  curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson
+  python tools/draw_map.py ne_50m_admin_0_countries.geojson static/assets/images/maps/world_map.png
+  ```
 
 ## API
 
@@ -142,5 +151,6 @@ The Trail is released under the [MIT License](LICENSE).
 - [Phaser 3](https://phaser.io/), MIT License, included in `static/vendor`.
 - Airport list from [OurAirports](https://ourairports.com/), public domain.
 - Live weather from [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
+- Country outlines from [Natural Earth](https://www.naturalearthdata.com/), public domain.
 </content>
 </invoke>

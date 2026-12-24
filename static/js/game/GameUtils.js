@@ -228,6 +228,20 @@ class GameUtils {
         return bg;
     }
 
+    // Where a latitude and longitude fall on world_map.png, as fractions (0 to 1) of its width
+    // and height. Same projection and bounds as tools/draw_map.py.
+    static projectToMap(latitude, longitude) {
+        const { NORTH, IMAGE_WIDTH, IMAGE_HEIGHT } = GameConfig.MAP;
+        const mercator = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+        const top = mercator(NORTH);
+        const bottom = top - (2 * Math.PI * IMAGE_HEIGHT) / IMAGE_WIDTH;
+        const lat = Math.max(Math.min(latitude, 85), -85);
+        return {
+            u: (longitude + 180) / 360,
+            v: (top - mercator(lat)) / (top - bottom)
+        };
+    }
+
     // A key code as the player would name it: 69 is "E".
     static keyName(code) {
         const name = Object.keys(Phaser.Input.Keyboard.KeyCodes).find((k) => Phaser.Input.Keyboard.KeyCodes[k] === code);

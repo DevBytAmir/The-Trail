@@ -239,6 +239,13 @@ const GameConfig = {
         }
     },
 
+    MAP: {
+        // Mercator bounds of world_map.png, drawn by tools/draw_map.py.
+        NORTH: 83.0,
+        IMAGE_WIDTH: 1536,
+        IMAGE_HEIGHT: 1024
+    },
+
     CASE: {
         TIME_LIMIT_SECONDS: { Easy: 15 * 60, Medium: 12 * 60, Hard: 9 * 60, Expert: 6 * 60 },
         BASE_SCORE: { Easy: 1000, Medium: 1500, Hard: 2200, Expert: 3000 },

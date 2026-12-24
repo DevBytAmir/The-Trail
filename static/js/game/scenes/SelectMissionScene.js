@@ -22,6 +22,11 @@ class SelectMissionScene extends Phaser.Scene {
 
     create() {
         const { width, height } = this.scale;
+        this.placedPins = [];
+        this.airportModal = null;
+        this.activeMarker = null;
+        this.tooltip = null;
+        this.isStarting = false;
         const P = GameConfig.PALETTE;
         const A = GameConfig.ASSETS;
 
@@ -29,18 +34,16 @@ class SelectMissionScene extends Phaser.Scene {
 
         this.map = this.add.image(0, 0, A.IMAGES.WORLD_MAP.key).setOrigin(0, 0);
 
-        const mapOriginalW = this.map.width;
-        const mapOriginalH = this.map.height;
-
-        const scaleX = width / mapOriginalW;
-        const scaleY = height / mapOriginalH;
-        this.map.setScale(scaleX, scaleY);
-
-        this.mapW = mapOriginalW * scaleX;
-        this.mapH = mapOriginalH * scaleY;
-
-        this.cameras.main.setBounds(0, 0, this.mapW, this.mapH);
-        this.cameras.main.centerOn(this.mapW / 2, this.mapH / 2);
+        // Fit the whole map on screen without stretching it.
+        const scale = Math.min(width / this.map.width, height / this.map.height);
+        this.map.setScale(scale);
+        this.mapW = this.map.width * scale;
+        this.mapH = this.map.height * scale;
+        this.mapX = (width - this.mapW) / 2;
+        this.mapY = (height - this.mapH) / 2;
+        this.map.setPosition(this.mapX, this.mapY);
+        // The background colour matches the map's sea, so the letterbox does not show.
+        this.cameras.main.setBackgroundColor('#040812');
 
         this.map.setInteractive();
         this.map.on('pointerdown', () => this.closeModal());
@@ -228,10 +231,14 @@ class SelectMissionScene extends Phaser.Scene {
 
     createAirportMarker(airport) {
         try {
-            const latRad = Phaser.Math.DegToRad(airport.latitude);
-            const worldX = (airport.longitude + 180) * (this.map.width / 360);
-            const mercN = Math.log(Math.tan((Math.PI / 4) + (latRad / 2)));
-            const worldY = (this.map.height / 2) - (this.map.width * mercN / (2 * Math.PI));
+            const { u, v } = GameUtils.projectToMap(airport.latitude, airport.longitude);
+            let worldX = this.mapX + u * this.mapW;
+            const worldY = this.mapY + v * this.mapH;
+            // Two airports close together would hide one pin under the other; move the newer one aside.
+            for (let step = 1; this.placedPins.some((pin) => Math.hypot(pin.x - worldX, pin.y - worldY) < 30); step++) {
+                worldX += (step % 2 ? 1 : -1) * step * 30;
+            }
+            this.placedPins.push({ x: worldX, y: worldY });
 
             const pinKey = `pin_${airport.missionType}`;
             if (!this.textures.exists(pinKey)) {
@@ -240,7 +247,7 @@ class SelectMissionScene extends Phaser.Scene {
             }
 
             const marker = this.add.image(worldX, worldY, pinKey)
-                .setOrigin(0.5, 0.8)
+                .setOrigin(0.5, 0.88)
                 .setDepth(10)
                 .setScale(1)
                 .setInteractive({ useHandCursor: true });
@@ -256,7 +263,7 @@ class SelectMissionScene extends Phaser.Scene {
             marker.on('pointerover', () => {
                 if (this.activeMarker === marker || this.airportModal) return;
 
-                const topOfPinY = marker.y - (marker.height * marker.scaleY * 0.8);
+                const topOfPinY = marker.y - marker.displayHeight * marker.originY;
                 this.tooltip = this.createTooltip(airport.missionName, airport.difficulty, marker.x, topOfPinY);
 
                 this.tweens.add({

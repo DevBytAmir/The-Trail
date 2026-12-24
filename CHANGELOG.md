@@ -19,6 +19,7 @@ All notable changes to The Trail are listed here. The format follows
 - A solved case is saved to the leaderboard with the detective name.
 - Esc closes a puzzle, and Esc twice in the terminal leaves the case.
 - Medium, Hard and Expert open once a case on the difficulty before is solved, and locked pins are greyed out.
+- `tools/draw_map.py`, which draws the world map from Natural Earth outlines.
 
 ### Changed
 
@@ -46,6 +47,7 @@ All notable changes to The Trail are listed here. The format follows
 - Bad counts in airport queries return 400 instead of failing.
 - The mission map called the API on a fixed local address.
 - A second case started with the state, animations and timers of the first.
+- Airport pins landed away from their airports, and close airports hid each other.
 
 ## [0.5.0] - 2025-12-19
 
