@@ -41,12 +41,15 @@ behind it.
 - **One accusation.** The changed passenger records and the prints on the knife point to one person. The name
   screen opens once you have both, and accusing the wrong passenger loses the case.
 - **Against the clock.** Each difficulty has a time limit, and the clock keeps running while a puzzle is open.
+- **Four difficulties.** Easy, Medium, Hard and Expert. Each opens once you solve a case on the one before it, and
+  brings more passengers and less time.
 - **Leaderboard.** A solved case is scored, and your best run is saved to the leaderboard with your name.
 - **New every time.** The passengers, the clues and the culprit are drawn fresh for every case.
 
 ## How a case works
 
-1. **Pick an airport** on the world map.
+1. **Pick an airport.** Easy cases are open from the start. Medium, Hard and Expert open one by one as you solve a
+   case on the difficulty before.
 2. **Search the terminal.** Walk with WASD or the arrow keys and press E next to a marked object. Each object is a
    puzzle: put the CCTV clips in order, rebuild the torn boarding pass, restore the power at the fuse box, find the
    changed passenger records, dust the knife for prints and match them on the fingerprint scanner.

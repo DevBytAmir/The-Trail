@@ -98,7 +98,8 @@ class SelectMissionScene extends Phaser.Scene {
                     ...airport,
                     missionType: mission.type,
                     missionName: `${mission.name} at ${airport.name}`,
-                    difficulty: difficulties[i]
+                    difficulty: difficulties[i],
+                    locked: !CaseFile.isUnlocked(difficulties[i])
                 });
             }
         });
@@ -243,6 +244,7 @@ class SelectMissionScene extends Phaser.Scene {
                 .setDepth(10)
                 .setScale(1)
                 .setInteractive({ useHandCursor: true });
+            if (airport.locked) marker.setAlpha(0.45).setTint(0x9a9a9a);
 
             marker.setData('airport', airport);
 
@@ -483,7 +485,14 @@ class SelectMissionScene extends Phaser.Scene {
 
             container.add(weatherText);
 
-            this.addStartButton(container, MODAL_HEIGHT, data.airport.name);
+            if (data.airport.locked) {
+                const previous = CaseFile.previousDifficulty(data.mission.difficulty);
+                container.add(this.add.text(0, MODAL_HEIGHT / 2 - 35, `LOCKED: solve a ${previous} case first`, {
+                    fontFamily: A.FONT.PRIMARY, fontSize: '14px', color: P.TEXT.TITLE
+                }).setOrigin(0.5));
+            } else {
+                this.addStartButton(container, MODAL_HEIGHT, data.airport.name);
+            }
             this.addCloseButton(container, MODAL_WIDTH, MODAL_HEIGHT);
 
             container.setScale(0).setAlpha(0);

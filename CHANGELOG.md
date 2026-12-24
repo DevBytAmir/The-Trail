@@ -18,6 +18,7 @@ All notable changes to The Trail are listed here. The format follows
 - Accusation that opens once the changed records and the prints are found, and a result screen with the score.
 - A solved case is saved to the leaderboard with the detective name.
 - Esc closes a puzzle, and Esc twice in the terminal leaves the case.
+- Medium, Hard and Expert open once a case on the difficulty before is solved, and locked pins are greyed out.
 
 ### Changed
 
