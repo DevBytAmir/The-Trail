@@ -31,7 +31,7 @@ class LoadingScene extends Phaser.Scene {
         bgGraphics.strokeRoundedRect(centerX - boxW / 2, centerY - boxH / 2, boxW, boxH, 12);
 
         const txt = this.add.text(centerX + 10, centerY, messageText, {
-            fontFamily: 'Arial', fontSize: '18px', color: P.TEXT.TITLE, fontStyle: 'bold'
+            fontFamily: GameConfig.PALETTE.FONT, fontSize: '18px', color: P.TEXT.TITLE, fontStyle: 'bold'
         }).setOrigin(0, 0.5);
 
         const spinnerRadius = 12;

@@ -350,8 +350,9 @@ class Puzzle6 extends Phaser.Scene {
             }).setOrigin(0.5);
 
             const nameText = this.add.text(0, 90, "UNKNOWN", {
-                fontFamily: GameConfig.PALETTE.FONT, fontSize: '20px', color: GameConfig.PALETTE.TEXT.PRIMARY, fontStyle: 'bold'
-            }).setOrigin(0.5);
+                fontFamily: GameConfig.PALETTE.FONT, fontSize: '14px', color: GameConfig.PALETTE.TEXT.PRIMARY, fontStyle: 'bold',
+                align: 'center', wordWrap: { width: 150 }
+            }).setOrigin(0.5, 0);
 
             if (isDone) {
                 nameText.setText(Puzzle6.nameOf(suspect)).setVisible(true);

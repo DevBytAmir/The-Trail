@@ -318,11 +318,11 @@ class Puzzle2 extends Phaser.Scene {
 
         if (type === 'header') {
             container.add(this.add.text(left, 0, "BOARDING PASS", {
-                fontFamily: 'Arial', fontSize: '24px', fontStyle: '900', color: GameConfig.PALETTE.TEXT.BLACK
+                fontFamily: GameConfig.PALETTE.FONT, fontSize: '24px', fontStyle: '900', color: GameConfig.PALETTE.TEXT.BLACK
             }).setOrigin(0, 0.5));
 
             container.add(this.add.text(right, 0, m.flight, {
-                fontFamily: 'Arial', fontSize: '24px', fontStyle: '900', color: GameConfig.PALETTE.TEXT.BLACK
+                fontFamily: GameConfig.PALETTE.FONT, fontSize: '24px', fontStyle: '900', color: GameConfig.PALETTE.TEXT.BLACK
             }).setOrigin(1, 0.5));
         }
         else if (type === 'passenger') {

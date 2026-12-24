@@ -39,7 +39,7 @@ class GameScene extends Phaser.Scene {
 
         this.load.image('electricity', 'static/assets/images/puzzles/electricity.png');
         this.load.image('computer', 'static/assets/images/puzzles/computer.png');
-        this.load.image('fingerprintscanner', 'static/assets/images/puzzles/fingerprintscanner.png');
+        this.load.image('fingerprintscanner', '/static/assets/images/puzzles/fingerprintscanner.webp');
         this.load.image('cliptape', 'static/assets/images/puzzles/cliptape.png');
         this.load.image('rippedbp', 'static/assets/images/puzzles/rippedbp.png');
         this.load.image('namescreen', 'static/assets/images/puzzles/namescreen.png');

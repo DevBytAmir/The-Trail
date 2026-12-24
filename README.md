@@ -152,5 +152,7 @@ The Trail is released under the [MIT License](LICENSE).
 - Airport list from [OurAirports](https://ourairports.com/), public domain.
 - Live weather from [Open-Meteo](https://open-meteo.com/), CC BY 4.0.
 - Country outlines from [Natural Earth](https://www.naturalearthdata.com/), public domain.
+- [Barlow](https://github.com/jpt/barlow) and Barlow Condensed fonts by The Barlow Project Authors, SIL Open Font
+  License 1.1, included in `static/fonts`.
 </content>
 </invoke>

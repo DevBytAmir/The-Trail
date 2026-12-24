@@ -63,9 +63,9 @@ const GameConfig = {
             MAIN_THEME: { key: 'music_main_theme', file: '/static/assets/audio/music/theme.ogg' }
         },
         IMAGES: {
-            MENU_BACKGROUND: { key: 'bg_menu', file: '/static/assets/images/backgrounds/menu.png' },
+            MENU_BACKGROUND: { key: 'bg_menu', file: '/static/assets/images/backgrounds/menu.webp' },
             WORLD_MAP: { key: 'world_map', file: 'static/assets/images/maps/world_map.png' },
-            GAME_BACKGROUND: { key: 'bg_game', file: '/static/assets/images/backgrounds/game.png' },
+            GAME_BACKGROUND: { key: 'bg_game', file: '/static/assets/images/backgrounds/game.webp' },
             SPRITES: {
                 WOMAN: {
                     WALK: { key: 'woman-walk', file: '/static/assets/images/sprites/detective/woman.png' },
@@ -107,7 +107,8 @@ const GameConfig = {
             }
         },
         FONT: {
-            PRIMARY: 'Arial, Verdana, sans-serif'
+            // Signage face for titles and buttons; the body face is PALETTE.FONT. Both are in static/fonts.
+            PRIMARY: "'Barlow Condensed', Arial, sans-serif"
         }
     },
 
@@ -183,7 +184,7 @@ const GameConfig = {
             DANGER_STR: '#ff4444',
             WARNING: '#FFB74D'
         },
-        FONT: 'Arial, Verdana, sans-serif'
+        FONT: "'Barlow', Arial, sans-serif"
 
     },
 

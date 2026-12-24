@@ -8,7 +8,9 @@ class BootLoader {
     start() {
         console.info('%c[ INFO ]%c [BootLoader] Starting dynamic script loading...',
             'color: #3498db; font-weight: bold;', 'color: inherit; font-weight: normal;');
-        this.loadNextScript();
+        // Canvas text cannot wait for a web font, so load the game's two faces before any scene draws.
+        const faces = ["400 16px 'Barlow'", "600 16px 'Barlow'", "600 16px 'Barlow Condensed'", "700 16px 'Barlow Condensed'"];
+        Promise.allSettled(faces.map((face) => document.fonts.load(face))).then(() => this.loadNextScript());
     }
 
     initializeGame() {
