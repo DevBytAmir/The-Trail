@@ -1,119 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Trail | Global Leaderboard</title>
-    <meta name="description" content="Check the top players on The Trail, rank by speed, score, and difficulty, and see who is leading the global investigation.">
+{% extends "base.html" %}
+{% block title %}The Trail | Leaderboard{% endblock %}
+{% block description %}The best solved cases in The Trail, by score, time and difficulty.{% endblock %}
+{% block content %}
+        <h1 id="leaderboard-title">Leaderboard</h1>
 
-    <meta property="og:title" content="The Trail | Global Leaderboard">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url_for('pages.leaderboard', _external=True) }}">
-    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png', _external=True) }}">
-    <meta property="og:description" content="Check the top players on The Trail, rank by speed, score, and difficulty, and see who is leading the global investigation.">
-    <meta property="og:locale" content="en_US">
+        <p class="lede-text">
+            The best solved case of each player. A score adds the points for the difficulty, 150 for each clue found and 1 for each second left on the clock. Save yours from the result screen after you solve a case.
+        </p>
 
-    <link rel="canonical" href="{{ url_for('pages.leaderboard', _external=True) }}">
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
-    <meta name="theme-color" content="#121212">
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <script src="{{ url_for('static', filename='js/site/app.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/site/leaderboard.js') }}" defer></script>
-</head>
-<body itemscope itemtype="http://schema.org/WebPage">
-    <header>
-        <div class="container nav-grid">
-            <div class="nav-left">
-                <a href="{{ url_for('pages.index') }}"><h1 class="site-title">The Trail</h1></a>
-            </div>
-
-            <div class="nav-center">
-                <nav aria-label="Main site navigation">
-                    <ul class="nav-list">
-                        <li><a href="{{ url_for('pages.index') }}" class="nav-link">Play Game</a></li>
-                        <li><a href="{{ url_for('pages.leaderboard') }}" class="nav-link current-page" aria-current="page">Leaderboard</a></li>
-                        <li><a href="{{ url_for('pages.api_docs') }}" class="nav-link">API</a></li>
-                        <li><a href="{{ url_for('pages.about') }}" class="nav-link">About</a></li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="nav-right">
-                <button type="button" class="theme-toggle" aria-label="Toggle light/dark theme">🌙</button>
-            </div>
-        </div>
-    </header>
-
-    <main>
-        <div class="page-content-card">
-            <h1 id="leaderboard-title">Global Detective Ranks</h1>
-
-            <p class="intro-text">
-                Welcome to the official <b>Global Leaderboard</b> for The Trail. Race the clock to solve complex airport crises and see how your detective skills stack up against the best players in the world! Scores are primarily ranked by <b>case resolution speed</b> and <b>accuracy</b>.
-            </p>
-
-            <section class="leaderboard-controls" aria-label="Leaderboard Filters and Settings">
-                <h2>Filter Ranks</h2>
-                <div class="controls-grid">
-                    <div class="filter-group">
-                        <label for="filter-difficulty">Difficulty:</label>
-                        <select id="filter-difficulty">
-                            <option value="all">All Difficulties</option>
-                            <option value="Easy">Easy</option>
-                            <option value="Medium">Medium</option>
-                            <option value="Hard">Hard</option>
-                            <option value="Expert">Expert</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="sort-by">Sort By:</label>
-                        <select id="sort-by">
-                            <option value="score">Highest Score</option>
-                            <option value="time">Fastest Time</option>
-                            <option value="casesSolved">Most Cases Solved</option>
-                        </select>
-                    </div>
+        <section class="leaderboard-controls" aria-label="Filter and sort">
+            <div class="controls-grid">
+                <div class="filter-group">
+                    <label for="filter-difficulty">Difficulty</label>
+                    <select id="filter-difficulty">
+                        <option value="all">All</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                        <option value="Expert">Expert</option>
+                    </select>
                 </div>
-            </section>
 
-            <hr>
-
-            <div id="loading-indicator" class="text-center loading-state">
-                <p>Loading ranking data... Please wait.</p>
+                <div class="filter-group">
+                    <label for="sort-by">Sort by</label>
+                    <select id="sort-by">
+                        <option value="score">Highest score</option>
+                        <option value="time">Fastest time</option>
+                        <option value="casesSolved">Most cases solved</option>
+                    </select>
+                </div>
             </div>
+        </section>
 
-            <div class="table-responsive" id="leaderboard-table-wrapper" style="display: none;">
-                <table id="leaderboard-table">
-                    <caption>Current Top Global Investigative Agents</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col" class="rank-col">Rank</th>
-                            <th scope="col" class="player-col">Agent Name</th>
-                            <th scope="col" class="score-col">Score (Pts)</th>
-                            <th scope="col" class="time-col">Time (Fastest)</th>
-                            <th scope="col" class="cases-col">Cases Solved</th>
-                            <th scope="col" class="difficulty-col">Difficulty</th>
-                            <th scope="col" class="achievements-col">Achievements</th>
-                            <th scope="col" class="date-col">Date Achieved</th>
-                        </tr>
-                    </thead>
 
-                    <tbody id="leaderboard-body"></tbody>
-                </table>
-            </div>
-
-            <p class="text-center italic" id="leaderboard-note">Data reflects all time high scores. New scores update every hour.</p>
+        <div id="loading-indicator" class="loading-state">
+            <p>Loading the leaderboard...</p>
         </div>
-    </main>
 
-    <footer>
-        <div class="container">
-            &copy; 2025 The Trail Project. All Rights Reserved. Licensed under
-            <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a>.
+        <div class="table-responsive" id="leaderboard-table-wrapper" hidden>
+            <table id="leaderboard-table">
+                <caption>Best run of each player</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="rank-col">Rank</th>
+                        <th scope="col" class="player-col">Name</th>
+                        <th scope="col" class="score-col">Score</th>
+                        <th scope="col" class="time-col">Time</th>
+                        <th scope="col" class="cases-col">Cases Solved</th>
+                        <th scope="col" class="difficulty-col">Difficulty</th>
+                        <th scope="col" class="achievements-col">Achievements</th>
+                        <th scope="col" class="date-col">Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="leaderboard-body"></tbody>
+            </table>
         </div>
-    </footer>
 
-</body>
-</html>
+        <p id="leaderboard-note">Scores appear here as soon as they are saved.</p>
+{% endblock %}
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/site/leaderboard.js') }}" defer></script>
+{% endblock %}

@@ -1,81 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Trail | About</title>
-    <meta name="description" content="Discover the mission and vision behind The Trail, a high-stakes detective game.">
-
-    <meta property="og:title" content="The Trail | About">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url_for('pages.about') }}">
-    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png', _external=True) }}">
-    <meta property="og:description" content="Discover the mission and vision behind The Trail, a high-stakes detective game.">
-    <meta property="og:locale" content="en_US">
-
-    <link rel="canonical" href="{{ url_for('pages.about', _external=True) }}">
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
-    <meta name="theme-color" content="#121212">
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <script src="{{ url_for('static', filename='js/site/app.js') }}" defer></script>
-</head>
-<body itemscope itemtype="http://schema.org/WebPage">
-    <header>
-        <div class="container nav-grid">
-            <div class="nav-left">
-                <a href="{{ url_for('pages.index') }}"><h1 class="site-title">The Trail</h1></a>
-            </div>
-
-            <div class="nav-center">
-                <nav aria-label="Main site navigation">
-                    <ul class="nav-list">
-                        <li><a href="{{ url_for('pages.index') }}" class="nav-link">Play Game</a></li>
-                        <li><a href="{{ url_for('pages.leaderboard') }}" class="nav-link">Leaderboard</a></li>
-                        <li><a href="{{ url_for('pages.api_docs') }}" class="nav-link">API</a></li>
-                        <li><a href="{{ url_for('pages.about') }}" class="nav-link current-page" aria-current="page">About</a></li>
-                    </ul>
-                </nav>
-            </div>
-
-            <div class="nav-right">
-                <button type="button" class="theme-toggle" aria-label="Toggle light/dark theme">🌙</button>
-            </div>
-        </div>
-    </header>
-
-    <main>
-        <div class="page-content-card">
-            <h1>About The Trail</h1>
-
-            <section aria-labelledby="mission-heading">
-                <h2 id="mission-heading">Mission & Introduction</h2>
-                <p class="intro">
-                    <strong>The Trail</strong> is a high-stakes, top-down detective game. Players are challenged to race against the clock to resolve complex airport crises and uncover critical evidence. In this environment, <b>every decision is critical</b>, directly influencing the trajectory and success of the investigation.
-                </p>
-
-                <p class="mission">
-                    Our mission is to deliver an <b>immersive investigative experience</b> that rigorously tests analytical skills while maintaining engaging, dynamic gameplay accessible to players across all skill levels.
-                </p>
-            </section>
-
-            <hr>
-
-            <section class="vision-section" aria-labelledby="vision-heading">
-                <h2 id="vision-heading">Our Corporate Vision</h2>
-                <p>
-                    We are dedicated to building a virtual world where every player genuinely embodies the role of a detective, making mission-critical decisions under duress and experiencing the unique <b>thrill of solving intricate, complex cases</b>. The Trail represents the foundational title for a new generation of sophisticated investigative games.
-                </p>
-            </section>
-        </div>
-    </main>
-
-    <footer>
-        <div class="container">
-            &copy; 2025 The Trail Project. All Rights Reserved. Code licensed under
-            <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a>.
-        </div>
-    </footer>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}The Trail | About{% endblock %}
+{% block description %}What The Trail is, how a case works and where its data comes from.{% endblock %}
+{% block main_class %}wrap prose{% endblock %}
+{% block content %}
+        <h1>About The Trail</h1>
+        <section class="prose-section" aria-labelledby="game-heading">
+            <h2 id="game-heading">The game</h2>
+            <p class="lede-text">
+                <strong>The Trail</strong> is a detective game that runs in the browser. You pick a real airport on a world map, walk around its terminal, and work out which passenger committed the murder before the clock runs out.
+            </p>
+            <p>
+                Six objects in the terminal hold a puzzle each: put the CCTV clips in order, rebuild a torn boarding pass, restore the power at the fuse box, find the changed passenger records, dust the knife for prints and match them on the fingerprint scanner. Every solved puzzle adds a clue to your case notes.
+            </p>
+            <p>
+                The changed records and the prints on the knife overlap on exactly one passenger. Accuse them at the name screen to close the case.
+            </p>
+        </section>
+        <section class="prose-section" aria-labelledby="case-heading">
+            <h2 id="case-heading">Each case is new</h2>
+            <p>
+                The passengers, the clues and the culprit are drawn fresh for every case, so a solved airport can be played again. The weather shown in the mission briefing is the real weather at that airport, from Open-Meteo.
+            </p>
+            <p>
+                Easy cases are open from the start. Solving a case opens the next difficulty, which gives you less time and more passengers to check.
+            </p>
+        </section>
+        <section class="prose-section" aria-labelledby="code-heading">
+            <h2 id="code-heading">How it is built</h2>
+            <p>
+                The game is written with Phaser 3. A small Flask server serves the pages and an API for airports, passengers and the leaderboard, with about 43,000 airports from OurAirports loaded into SQLite when it starts. The API is described on the <a href="{{ url_for('pages.api_docs') }}">API page</a>, and the source code is on <a href="https://github.com/DevBytAmir/The-Trail" target="_blank" rel="noopener">GitHub</a>.
+            </p>
+        </section>
+{% endblock %}

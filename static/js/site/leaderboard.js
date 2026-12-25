@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Failed to load leaderboard data:', error);
             if (loadingIndicator) loadingIndicator.style.display = 'none';
             if (leaderboardNote) {
-                leaderboardNote.textContent = 'Error loading leaderboard data. Please try again later.';
+                leaderboardNote.textContent = 'The leaderboard could not be loaded. Reload the page to try again.';
                 leaderboardNote.style.display = 'block';
             }
         }
@@ -84,7 +84,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableWrapper) tableWrapper.style.display = 'block';
 
         if (data.length === 0) {
-            leaderboardBody.innerHTML = '<tr><td colspan="8" class="text-center" style="padding: 2rem; color: #aaa;">No agents meet the current filter criteria.</td></tr>';
+            const empty = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 8;
+            cell.className = 'empty-row';
+            cell.textContent = processedPlayerRanks.length
+                ? 'No solved cases at this difficulty yet.'
+                : 'No solved cases yet. Solve one and save your score from the result screen.';
+            empty.appendChild(cell);
+            leaderboardBody.appendChild(empty);
             if (leaderboardNote) leaderboardNote.style.display = 'none';
             return;
         }
@@ -96,27 +104,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const rankCell = document.createElement('th');
             rankCell.setAttribute('scope', 'row');
+            rankCell.className = 'num';
             rankCell.textContent = rank;
             row.appendChild(rankCell);
 
             const nameCell = document.createElement('td');
+            nameCell.className = 'name';
             nameCell.textContent = player.name || 'N/A';
             row.appendChild(nameCell);
 
             const scoreCell = document.createElement('td');
+            scoreCell.className = 'num';
             scoreCell.textContent = player.score.toLocaleString('en-US');
             row.appendChild(scoreCell);
 
             const timeCell = document.createElement('td');
+            timeCell.className = 'num';
             timeCell.textContent = player.time || 'N/A';
             row.appendChild(timeCell);
 
             const casesCell = document.createElement('td');
+            casesCell.className = 'num';
             casesCell.textContent = player.casesSolved.toLocaleString('en-US');
             row.appendChild(casesCell);
 
             const difficultyCell = document.createElement('td');
-            difficultyCell.innerHTML = `<span class="difficulty-label difficulty-${player.difficulty.toLowerCase()}">${player.difficulty}</span>`;
+            const label = document.createElement('span');
+            label.className = `difficulty-label difficulty-${player.difficulty.toLowerCase()}`;
+            label.textContent = player.difficulty;
+            difficultyCell.appendChild(label);
             row.appendChild(difficultyCell);
 
             const achievementsCell = document.createElement('td');
@@ -125,7 +141,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 achievementList.classList.add('achievement-list');
                 player.achievements.slice(0, 2).forEach(a => {
                     const li = document.createElement('li');
-                    li.innerHTML = `<span class="achievement-badge">${a}</span>`;
+                    li.className = 'achievement-badge';
+                    li.textContent = a;
                     achievementList.appendChild(li);
                 });
                 if (player.achievements.length > 2) {
@@ -136,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 achievementsCell.appendChild(achievementList);
             } else {
-                achievementsCell.textContent = 'None';
+                achievementsCell.textContent = '-';
                 achievementsCell.classList.add('text-muted');
             }
             row.appendChild(achievementsCell);
@@ -153,10 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
             leaderboardBody.appendChild(row);
         });
 
-        if (leaderboardNote) {
-            leaderboardNote.style.display = 'block';
-            leaderboardNote.textContent = 'Data reflects current filtered scores. New scores update every hour.';
-        }
+        if (leaderboardNote) leaderboardNote.style.display = 'block';
     }
 
     filterDifficulty.addEventListener('change', processAndRenderLeaderboard);

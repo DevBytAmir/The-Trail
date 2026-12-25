@@ -124,10 +124,14 @@ class BootLoader {
     }
 }
 
-/**
- * Expose a global `BootLoader` instance for dynamic script loading and game initialization.
- * @global
- * @type {BootLoader}
- */
-window.BootLoader = new BootLoader();
-window.BootLoader.start();
+// The game is played with a keyboard. On a touch-only device, say so instead of starting it.
+const touchOnly = window.matchMedia('(any-pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches;
+const notice = document.getElementById('no-keyboard');
+
+if (touchOnly && notice) {
+    document.getElementById('loading-message')?.remove();
+    notice.hidden = false;
+} else {
+    window.BootLoader = new BootLoader();
+    window.BootLoader.start();
+}

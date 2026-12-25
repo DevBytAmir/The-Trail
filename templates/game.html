@@ -3,33 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Trail | Active Game Session</title>
-    <meta name="description" content="Begin an active session of The Trail - a high-stakes investigative experience with real-time decision-making.">
-
-    <meta property="og:title" content="The Trail | Active Game Session">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url_for('pages.game', _external=True) }}">
-    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png', _external=True) }}">
-    <meta property="og:description" content="Play The Trail - an immersive, real-time detective game where every decision shapes the investigation.">
-    <meta property="og:locale" content="en_US">
-
-    <link rel="canonical" href="{{ url_for('pages.game', _external=True) }}">
+    <title>The Trail | Play</title>
+    <meta name="description" content="Play The Trail, a detective game set in real airports.">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
-    <meta name="theme-color" content="#121212">
-
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/images/ui/apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0a0f1c">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-
     <script src="{{ url_for('static', filename='vendor/phaser.min.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/game/GameConfig.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/game/BootLoader.js') }}" defer></script>
 </head>
-
-<body itemscope itemtype="http://schema.org/WebPage" id="game-body">
-    <div id="game-container" class="game-container" role="application" aria-label="The Trail - Active Game Session">
-        <div id="loading-message">
-            <h2>Preparing Game Environment...</h2>
-            <p>Initializing core systems, loading assets, and configuring your session.</p>
-        </div>
+<body class="game-page">
+    <div id="game-container" class="game-screen" role="application" aria-label="The Trail">
+        <p id="loading-message" class="title-card-loading">Loading the game...</p>
+    </div>
+    <div id="no-keyboard" class="no-keyboard" hidden>
+        <p class="wordmark">The Trail</p>
+        <h1>This game needs a keyboard.</h1>
+        <p>You walk with the arrow keys and examine things with E, so it is played on a computer. Open this page there to start a case.</p>
+        <p><a href="{{ url_for('pages.leaderboard') }}">See the leaderboard</a> or <a href="{{ url_for('pages.about') }}">read how a case works</a>.</p>
     </div>
 </body>
 </html>

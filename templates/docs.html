@@ -1,249 +1,300 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Trail | API Documentation</title>
-    <meta name="description" content="Full API documentation for The Trail, including Airport and Leaderboard endpoints with parameters, example requests, and detailed response structures.">
+{% extends "base.html" %}
+{% block title %}The Trail | API{% endblock %}
+{% block description %}The JSON API behind The Trail: airports with live weather, passengers and the leaderboard.{% endblock %}
+{% block main_class %}wrap docs{% endblock %}
+{% block content %}
+        <h1>API Documentation</h1>
+        <p class="lede-text">The game talks to its Flask server through this JSON API: airports and their weather, the passenger list, and the leaderboard.</p>
+        <ul class="api-jump">
+            <li><a href="#airport-api-title">Airport API</a></li>
+            <li><a href="#passenger-api-title">Passenger API</a></li>
+            <li><a href="#leaderboard-api-title">Leaderboard API</a></li>
+        </ul>
 
-    <meta property="og:title" content="The Trail | API Documentation">
-    <meta property="og:description" content="Explore the full API for The Trail, including airport data, weather details, leaderboard endpoints, and realistic example responses.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url_for('pages.api_docs', _external=True) }}">
-    <meta property="og:image" content="{{ url_for('static', filename='assets/images/ui/social-share-image.png', _external=True) }}">
-    <meta property="og:locale" content="en_US">
 
-    <link rel="canonical" href="{{ url_for('pages.api_docs', _external=True) }}">
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/images/ui/favicon.png') }}">
-    <meta name="theme-color" content="#121212">
+        <section class="api-section" aria-labelledby="airport-api-title">
+            <h2 id="airport-api-title">Airport API</h2>
+            <p>Every airport endpoint reads the airport list. If the list cannot be loaded, these endpoints return status <code>503</code> with <code>{"error": "The airport list is not available."}</code>.</p>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-    <script src="{{ url_for('static', filename='js/site/app.js') }}" defer></script>
-</head>
-<body itemscope itemtype="http://schema.org/WebPage">
-
-    <header>
-        <div class="container nav-grid">
-            <div class="nav-left">
-                <a href="{{ url_for('pages.index') }}"><h1 class="site-title">The Trail</h1></a>
-            </div>
-            <div class="nav-center">
-                <nav aria-label="Main site navigation">
-                    <ul class="nav-list">
-                        <li><a href="{{ url_for('pages.index') }}" class="nav-link">Play Game</a></li>
-                        <li><a href="{{ url_for('pages.leaderboard') }}" class="nav-link">Leaderboard</a></li>
-                        <li><a href="{{ url_for('pages.api_docs') }}" class="nav-link current-page" aria-current="page">API</a></li>
-                        <li><a href="{{ url_for('pages.about') }}" class="nav-link">About</a></li>
-                    </ul>
-                </nav>
-            </div>
-            <div class="nav-right">
-                <button type="button" class="theme-toggle" aria-label="Toggle light/dark theme">🌙</button>
-            </div>
-        </div>
-    </header>
-
-    <main class="container game-main">
-        <div class="page-content-card">
-            <h1>API Documentation</h1>
-            <p class="intro">Welcome to <b>The Trail</b> API documentation. Here you will find detailed information about our <b>Airport</b>, <b>Passenger</b>, and <b>Leaderboard</b> endpoints, including parameters, requests, and example responses.</p>
-            <h2>Jump to API Section:</h2>
-            <ul class="api-jump">
-                <li><a href="#airport-api-title">Airport API</a></li>
-                <li><a href="#passenger-api-title">Passenger API</a></li>
-                <li><a href="#leaderboard-api-title">Leaderboard API</a></li>
-            </ul>
-
-            <hr>
-
-            <section class="api-section" aria-labelledby="airport-api-title">
-                <h2 id="airport-api-title">Airport API</h2>
-
-                <div class="endpoint">
-                    <h3>GET /api/airport/</h3>
-                    <p>Retrieve a list of all airports. You can limit the number of results using the <code>limit</code> query parameter. <b>Note:</b> All airport responses include detailed <b>geographical data</b> and current <b>weather data</b>.</p>
-                    <strong>Query Parameters:</strong>
-                    <table>
-                        <thead>
-                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>limit</td><td>integer</td><td>No</td><td>Maximum number of airports to return. Defaults to all airports.</td></tr>
-                        </tbody>
-                    </table>
-                    <strong>Example Request:</strong>
-                    <pre>GET /api/airport/?limit=1</pre>
-                    <strong>Example Response (illustrating full data structure):</strong>
-                    <pre>[
+            <div class="endpoint">
+                <h3>GET /api/airport/</h3>
+                <p>Retrieve a list of airports, sorted by name. The list does not include weather. To get weather for one airport, use the IATA code or name endpoints below.</p>
+                <strong>Query Parameters:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>limit</td><td>integer</td><td>No</td><td>Number of airports to return. Defaults to 20. Must be from 1 to 100.</td></tr>
+                    </tbody>
+                </table>
+                <strong>Example Request:</strong>
+                <pre>GET /api/airport/?limit=1</pre>
+                <strong>Example Response:</strong>
+                <pre>[
   {
-    "name": "John F. Kennedy International Airport",
-    "category": "large",
-    "iata_code": "JFK",
-    "latitude": 40.6413,
-    "longitude": -73.7781,
-    "country": "USA",
-    "continent": "NA",
-    "weather": {
-      "temperature": 15.5,
-      "temperature_unit": "°C",
-      "wind_speed": 10.2,
-      "wind_direction": 270.0,
-      "wind_unit": "km/h",
-      "humidity": 65.0,
-      "pressure": 1012.5,
-      "cloud_cover": 40.0,
-      "precipitation": 0.0,
-      "weather_code": 3,
-      "sunrise": "2025-12-02T07:01",
-      "sunset": "2025-12-02T16:30"
-    }
+    "category": "small",
+    "continent": "EU",
+    "country": "Germany",
+    "iata_code": "",
+    "latitude": 51.536,
+    "longitude": 9.3805,
+    "name": "\"Der Dingel\" Airfield"
   }
-  // ... more airports if limit > 1 ...
 ]</pre>
-                </div>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>400</td><td><code>{"error": "limit must be a whole number from 1 to 100."}</code></td></tr>
+                        <tr><td>503</td><td><code>{"error": "The airport list is not available."}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-                <div class="endpoint">
-                    <h3>GET /api/airport/iata/&lt;iata_code&gt;</h3>
-                    <p>Retrieve details for a specific airport using its <b>IATA code</b>. The response includes <b>geographic metadata</b> and current <b>weather information</b>.</p>
-                    <strong>Example Request:</strong>
-                    <pre>GET /api/airport/iata/JFK</pre>
-                    <strong>Example Response:</strong>
-                    <pre>{
-  "name": "John F. Kennedy International Airport",
+            <div class="endpoint">
+                <h3>GET /api/airport/iata/&lt;iata_code&gt;</h3>
+                <p>Retrieve one airport by its <b>IATA code</b>. The code is not case sensitive. The response includes the airport details and its current <b>weather</b>. See the weather object below.</p>
+                <strong>Example Request:</strong>
+                <pre>GET /api/airport/iata/JFK</pre>
+                <strong>Example Response:</strong>
+                <pre>{
+  "name": "John F Kennedy International Airport",
   "category": "large",
   "iata_code": "JFK",
-  "latitude": 40.6413,
-  "longitude": -73.7781,
-  "country": "USA",
+  "latitude": 40.639801,
+  "longitude": -73.7789,
+  "country": "United States",
   "continent": "NA",
   "weather": {
-    "temperature": 15.5,
+    "temperature": 6.5,
     "temperature_unit": "°C",
-    "wind_speed": 10.2,
-    "wind_direction": 270.0,
+    "wind_speed": 17.1,
+    "wind_direction": 235,
     "wind_unit": "km/h",
-    "humidity": 65.0,
-    "pressure": 1012.5,
-    "cloud_cover": 40.0,
+    "humidity": 44,
+    "pressure": 1026.3,
+    "cloud_cover": 76,
     "precipitation": 0.0,
-    "weather_code": 3,
-    "sunrise": "2025-12-02T07:01",
-    "sunset": "2025-12-02T16:30"
+    "weather_code": 2,
+    "is_day": true,
+    "sunrise": "2026-12-26T07:17",
+    "sunset": "2026-12-26T16:34"
   }
 }</pre>
-                </div>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>404</td><td><code>{"error": "No airport with IATA code 'ZZZ'"}</code></td></tr>
+                        <tr><td>503</td><td><code>{"error": "The airport list is not available."}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-                <div class="endpoint">
-                    <h3>GET /api/airport/name/&lt;name&gt;</h3>
-                    <p>Retrieve details for a specific airport using its <b>full name</b> (e.g., "Heathrow Airport"). Response includes <b>geographic metadata</b> and current <b>weather information</b>.</p>
-                    <strong>Example Request:</strong>
-                    <pre>GET /api/airport/name/Heathrow Airport</pre>
-                    <strong>Example Response:</strong>
-                    <pre>{
-  "name": "Heathrow Airport",
+            <div class="endpoint">
+                <h3>GET /api/airport/name/&lt;name&gt;</h3>
+                <p>Retrieve one airport by its <b>full name</b>. Upper and lower case do not matter, and spaces around the name are ignored. Spaces in the URL are sent as <code>%20</code>. The response includes the airport details and its current <b>weather</b>. See the weather object below.</p>
+                <strong>Example Request:</strong>
+                <pre>GET /api/airport/name/John%20F%20Kennedy%20International%20Airport</pre>
+                <strong>Example Response:</strong>
+                <pre>{
+  "name": "John F Kennedy International Airport",
   "category": "large",
-  "iata_code": "LHR",
-  "latitude": 51.4700,
-  "longitude": -0.4543,
-  "country": "UK",
-  "continent": "EU",
+  "iata_code": "JFK",
+  "latitude": 40.639801,
+  "longitude": -73.7789,
+  "country": "United States",
+  "continent": "NA",
   "weather": {
-    "temperature": 8.1,
+    "temperature": 6.5,
     "temperature_unit": "°C",
-    "wind_speed": 5.8,
-    "wind_direction": 180.0,
+    "wind_speed": 17.1,
+    "wind_direction": 235,
     "wind_unit": "km/h",
-    "humidity": 85.0,
-    "pressure": 1020.1,
-    "cloud_cover": 90.0,
-    "precipitation": 0.1,
-    "weather_code": 61,
-    "sunrise": "2025-12-02T07:50",
-    "sunset": "2025-12-02T16:00"
+    "humidity": 44,
+    "pressure": 1026.3,
+    "cloud_cover": 76,
+    "precipitation": 0.0,
+    "weather_code": 2,
+    "is_day": true,
+    "sunrise": "2026-12-26T07:17",
+    "sunset": "2026-12-26T16:34"
   }
 }</pre>
-                </div>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>404</td><td><code>{"error": "No airport named 'No Such Airport'"}</code></td></tr>
+                        <tr><td>503</td><td><code>{"error": "The airport list is not available."}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-                <div class="endpoint">
-                    <h3>GET /api/airport/random</h3>
-                    <p>Get a random selection of airports. You can optionally define <code>total</code> and <code>per_continent</code> parameters. Includes weather information for each airport.</p>
-                    <strong>Query Parameters:</strong>
-                    <table>
-                        <thead>
-                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>total</td><td>integer</td><td>No</td><td>Total number of random airports to return. Used only if <code>per_continent</code> is not set.</td></tr>
-                            <tr><td>per_continent</td><td>integer | string</td><td>No</td><td>
-                                - If integer: number of airports to select from <b>each continent</b>.<br>
-                                - If string (comma-separated): specific counts per continent. Example: <code>NA=2,EU=1</code>.
-                            </td></tr>
-                        </tbody>
-                    </table>
-                    <strong>Example Requests:</strong>
-                    <pre>GET /api/airport/random?total=3
+            <div class="endpoint">
+                <h3>GET /api/airport/random</h3>
+                <p>Get random airports with weather. Only large and medium airports that have an IATA code are chosen. Send either <code>per_continent</code> or <code>total</code>. When <code>per_continent</code> is set, <code>total</code> does not change the result, but it is still checked, so an invalid <code>total</code> returns 400.</p>
+                <strong>Query Parameters:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>total</td><td>integer</td><td>No</td><td>Total number of random airports to return. Defaults to 5. Must be from 1 to 50. Used only if <code>per_continent</code> is not set.</td></tr>
+                        <tr><td>per_continent</td><td>integer | string</td><td>No</td><td>
+                            - If integer: number of airports to select from <b>each continent</b>. From 0 to 50. All six continents are used.<br>
+                            - If string (comma-separated): specific counts per continent. Example: <code>EU=2,NA=1</code>. Each count is from 0 to 50. Valid continent codes are <code>AF</code>, <code>AS</code>, <code>EU</code>, <code>NA</code>, <code>OC</code> and <code>SA</code>.
+                        </td></tr>
+                    </tbody>
+                </table>
+                <strong>Example Requests:</strong>
+                <pre>GET /api/airport/random?total=3
 GET /api/airport/random?per_continent=2
-GET /api/airport/random?per_continent=NA=2,EU=1</pre>
-                    <strong>Example Response (Full response includes the `weather` object):</strong>
-                    <pre>[
+GET /api/airport/random?per_continent=EU=2,NA=1</pre>
+                <strong>Example Response:</strong>
+                <pre>[
   {
-    "name": "Charles de Gaulle Airport",
-    "category": "large_airport",
-    "iata_code": "CDG",
-    "latitude": 49.012798,
-    "longitude": 2.550000,
-    "country": "France",
-    "continent": "EU",
-    "weather": {...}
-  },
-  {
-    "name": "Narita International Airport",
-    "category": "large_airport",
-    "iata_code": "NRT",
-    "latitude": 35.7656,
-    "longitude": 140.3861,
-    "country": "Japan",
-    "continent": "AS",
-    "weather": {...}
+    "name": "Cat Lake Airport",
+    "category": "medium",
+    "iata_code": "YAC",
+    "latitude": 51.72719955444336,
+    "longitude": -91.82440185546875,
+    "country": "Canada",
+    "continent": "NA",
+    "weather": {
+      "temperature": -9.8,
+      "temperature_unit": "°C",
+      "wind_speed": 29.5,
+      "wind_direction": 283,
+      "wind_unit": "km/h",
+      "humidity": 70,
+      "pressure": 1009.3,
+      "cloud_cover": 100,
+      "precipitation": 0.0,
+      "weather_code": 3,
+      "is_day": true,
+      "sunrise": "2026-12-26T09:13",
+      "sunset": "2026-12-26T17:02"
+    }
   }
+  // ... more airports ...
 ]</pre>
-                </div>
-            </section>
+                <p>With <code>per_continent</code> as a list, the airports are grouped in the order the continents are listed in the request. With a single number, the groups are in the order <code>AF</code>, <code>AS</code>, <code>EU</code>, <code>NA</code>, <code>OC</code> and <code>SA</code>.</p>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>400</td><td><code>{"error": "total must be a whole number from 1 to 50."}</code></td></tr>
+                        <tr><td>400</td><td><code>{"error": "per_continent must be a number or a list like 'EU=2,NA=1'"}</code></td></tr>
+                        <tr><td>400</td><td><code>{"error": "at most 50 airports per continent"}</code></td></tr>
+                        <tr><td>503</td><td><code>{"error": "The airport list is not available."}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-            <hr>
+            <div class="endpoint">
+                <h3>Weather object</h3>
+                <p>The <code>weather</code> object is included in the IATA code, name and random responses. If the weather service cannot be reached, <code>weather</code> is an empty object <code>{}</code>.</p>
+                <table>
+                    <thead>
+                        <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>temperature</td><td>number</td><td>Air temperature.</td></tr>
+                        <tr><td>temperature_unit</td><td>string</td><td>Unit of <code>temperature</code>. Always <code>°C</code>.</td></tr>
+                        <tr><td>wind_speed</td><td>number</td><td>Wind speed.</td></tr>
+                        <tr><td>wind_direction</td><td>number</td><td>Wind direction in degrees.</td></tr>
+                        <tr><td>wind_unit</td><td>string</td><td>Unit of <code>wind_speed</code>. Always <code>km/h</code>.</td></tr>
+                        <tr><td>humidity</td><td>number</td><td>Relative humidity.</td></tr>
+                        <tr><td>pressure</td><td>number</td><td>Sea level pressure.</td></tr>
+                        <tr><td>cloud_cover</td><td>number</td><td>Cloud cover.</td></tr>
+                        <tr><td>precipitation</td><td>number</td><td>Precipitation.</td></tr>
+                        <tr><td>weather_code</td><td>integer</td><td>Weather condition code.</td></tr>
+                        <tr><td>is_day</td><td>boolean</td><td><code>true</code> during daylight at the airport.</td></tr>
+                        <tr><td>sunrise</td><td>string</td><td>Sunrise today, in the airport's local time.</td></tr>
+                        <tr><td>sunset</td><td>string</td><td>Sunset today, in the airport's local time.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-            <section class="api-section" aria-labelledby="passenger-api-title">
-                <h2 id="passenger-api-title">Passenger API</h2>
 
-                <div class="endpoint">
-                    <h3>GET /api/passenger/</h3>
-                    <p>Retrieve all passengers. You can optionally limit the number of results.</p>
-                    <strong>Query Parameters:</strong>
-                    <table>
-                        <thead>
-                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>limit</td><td>integer</td><td>No</td><td>Maximum number of passengers to return.</td></tr>
-                        </tbody>
-                    </table>
-                    <strong>Example Request:</strong>
-                    <pre>GET /api/passenger/?limit=3</pre>
-                    <strong>Example Response:</strong>
-                    <pre>[
+        <section class="api-section" aria-labelledby="passenger-api-title">
+            <h2 id="passenger-api-title">Passenger API</h2>
+
+            <div class="endpoint">
+                <h3>GET /api/passenger/</h3>
+                <p>Retrieve all passengers. You can optionally limit the number of results. If <code>limit</code> is missing, all passengers are returned. If <code>limit</code> is given, it must be a whole number of 1 or more. Otherwise the response is 400.</p>
+                <strong>Query Parameters:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>limit</td><td>integer</td><td>No</td><td>Maximum number of passengers to return. Must be 1 or more. If missing, all passengers are returned.</td></tr>
+                    </tbody>
+                </table>
+                <strong>Example Request:</strong>
+                <pre>GET /api/passenger/?limit=2</pre>
+                <strong>Example Response:</strong>
+                <pre>[
+  {
+    "age": 27,
+    "fingerprint": "bf5894289ddba5d21a4316c1ed88011f2800c75941a4220fac882d09f3854985",
+    "first_name": "Lorin",
+    "gender": "Male",
+    "last_name": "Vandor"
+  },
   {
     "age": 34,
     "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
     "first_name": "Mira",
     "gender": "Female",
     "last_name": "Selvine"
-  },
+  }
+]</pre>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>400</td><td><code>{"error": "limit must be a positive whole number."}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="endpoint">
+                <h3>GET /api/passenger/search</h3>
+                <p>Search passengers by name. The text is matched without regard to case against the full name, written as first name, a space, then last name. A part of the name is enough to match. If nothing matches, the response is an empty list.</p>
+                <strong>Query Parameters:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>query</td><td>string</td><td>Yes</td><td>Text to search for in the passenger name. Must not be blank.</td></tr>
+                    </tbody>
+                </table>
+                <strong>Example Request:</strong>
+                <pre>GET /api/passenger/search?query=Mira</pre>
+                <strong>Example Response:</strong>
+                <pre>[
   {
-    "age": 33,
-    "fingerprint": "598215b5a6665f4983df4cb33a5cd5f9549884dfca2a28094fb0c0c27fac2422",
-    "first_name": "Miri",
+    "age": 34,
+    "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
+    "first_name": "Mira",
     "gender": "Female",
-    "last_name": "Sundrel"
+    "last_name": "Selvine"
   },
   {
     "age": 26,
@@ -253,200 +304,188 @@ GET /api/airport/random?per_continent=NA=2,EU=1</pre>
     "last_name": "Sallen"
   }
 ]</pre>
-                </div>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>400</td><td><code>{"error": "query is required"}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-                <div class="endpoint">
-                    <h3>GET /api/passenger/search</h3>
-                    <p>Search passengers by first or last name.</p>
-                    <strong>Query Parameters:</strong>
-                    <table>
-                        <thead>
-                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>query</td><td>string</td><td>Yes</td><td>Keyword to search for passengers.</td></tr>
-                        </tbody>
-                    </table>
-                    <strong>Example Request:</strong>
-                    <pre>GET /api/passenger/search?query=Mira</pre>
-                    <strong>Example Response:</strong>
-                    <pre>[
-    {
-    "age": 34,
-    "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
-    "first_name": "Mira",
-    "gender": "Female",
-    "last_name": "Selvine"
-  }
-]</pre>
-                </div>
-
-                <div class="endpoint">
-                    <h3>GET /api/passenger/fingerprint/&lt;fingerprint&gt;</h3>
-                    <p>Retrieve a passenger by fingerprint ID.</p>
-                    <strong>URL Parameter:</strong>
-                    <table>
-                        <thead>
-                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>fingerprint</td><td>string</td><td>Yes</td><td>Passenger fingerprint ID.</td></tr>
-                        </tbody>
-                    </table>
-                    <strong>Example Request:</strong>
-                    <pre>GET /api/passenger/fingerprint/7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb</pre>
-                    <strong>Example Response:</strong>
-                    <pre>{
+            <div class="endpoint">
+                <h3>GET /api/passenger/fingerprint/&lt;fingerprint&gt;</h3>
+                <p>Retrieve a passenger by fingerprint ID. The fingerprint is not case sensitive.</p>
+                <strong>URL Parameter:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>fingerprint</td><td>string</td><td>Yes</td><td>Passenger fingerprint ID.</td></tr>
+                    </tbody>
+                </table>
+                <strong>Example Request:</strong>
+                <pre>GET /api/passenger/fingerprint/7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb</pre>
+                <strong>Example Response:</strong>
+                <pre>{
   "age": 34,
   "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
   "first_name": "Mira",
   "gender": "Female",
   "last_name": "Selvine"
 }</pre>
-                </div>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>404</td><td><code>{"error": "No passenger with fingerprint 'nope'"}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-                <div class="endpoint">
-                    <h3>GET /api/passenger/random</h3>
-                    <p>Retrieve a random selection of passengers.</p>
-                    <strong>Query Parameters:</strong>
-                    <table>
-                        <thead>
-                            <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>total</td><td>integer</td><td>No</td><td>Number of random passengers to return. Defaults to 5.</td></tr>
-                        </tbody>
-                    </table>
-                    <strong>Example Request:</strong>
-                    <pre>GET /api/passenger/random?total=3</pre>
-                    <strong>Example Response:</strong>
-                    <pre>[
+            <div class="endpoint">
+                <h3>GET /api/passenger/random</h3>
+                <p>Retrieve a random selection of passengers. Each passenger appears at most once in the response.</p>
+                <strong>Query Parameters:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>total</td><td>integer</td><td>No</td><td>Number of random passengers to return. Defaults to 5. Must be from 1 to 50.</td></tr>
+                    </tbody>
+                </table>
+                <strong>Example Request:</strong>
+                <pre>GET /api/passenger/random?total=2</pre>
+                <strong>Example Response:</strong>
+                <pre>[
   {
-    "age": 34,
-    "fingerprint": "7d3cc3c0c5ae9f4c5a7c1d798f66fecc5676ebd015c34ea6aaf2a50b866c5dcb",
-    "first_name": "Mira",
-    "last_name": "Selvine"
+    "age": 21,
+    "fingerprint": "372fd93ecbe56ad0051e736690e5aac6f45563665c7160fee98a28625465764a",
+    "first_name": "Selia",
+    "gender": "Female",
+    "last_name": "Mirden"
   },
   {
-    "age": 26,
-    "fingerprint": "75bcde666676428d22aab6f68191ab7aa9fe62b79c979bedb0b65b99b24bcae7",
-    "first_name": "Amira",
-    "last_name": "Sallen"
-  },
-  {
-    "age": 33,
-    "fingerprint": "598215b5a6665f4983df4cb33a5cd5f9549884dfca2a28094fb0c0c27fac2422",
-    "first_name": "Miri",
-    "last_name": "Sundrel"
+    "age": 51,
+    "fingerprint": "6f40a03e6cc083833794dda2ea236c5b3153cb60eb2d9a90360e01d8e14f2d27",
+    "first_name": "Halen",
+    "gender": "Male",
+    "last_name": "Brosk"
   }
 ]</pre>
-                </div>
-            </section>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>400</td><td><code>{"error": "total must be a whole number from 1 to 50."}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-            <hr>
 
-            <section class="api-section" aria-labelledby="leaderboard-api-title">
-                <h2 id="leaderboard-api-title">Leaderboard API</h2>
+        <section class="api-section" aria-labelledby="leaderboard-api-title">
+            <h2 id="leaderboard-api-title">Leaderboard API</h2>
+            <p>The leaderboard stores one best run per player name. Names are compared without regard to case.</p>
 
-                <div class="endpoint">
-                    <h3>GET /api/leaderboard/</h3>
-                    <p>Retrieve all leaderboard entries, sorted by highest score.</p>
-                    <strong>Example Request:</strong>
-                    <pre>GET /api/leaderboard/</pre>
-                    <strong>Example Response:</strong>
-                    <pre>{
+            <div class="endpoint">
+                <h3>GET /api/leaderboard/</h3>
+                <p>Retrieve all leaderboard entries. Entries are returned in the order they were stored. The server does not sort or rank them.</p>
+                <strong>Example Request:</strong>
+                <pre>GET /api/leaderboard/</pre>
+                <strong>Example Response:</strong>
+                <pre>{
+  "status": "success",
   "leaderboard": [
     {
-      "achievements": ["First Place", "Perfect Run", "Speed Demon"],
-      "casesSolved": 25,
-      "date": "2025-10-28",
-      "difficulty": "Expert",
-      "name": "DetectiveAce",
-      "rank": 1,
-      "score": 9800,
-      "time": "02:15"
-    },
-    {
-      "achievements": ["Second Place", "Sharpshooter"],
-      "casesSolved": 24,
-      "date": "2025-10-27",
-      "difficulty": "Expert",
-      "name": "ClueMaster",
-      "rank": 2,
-      "score": 9700,
-      "time": "02:25"
+      "achievements": ["First Case", "Quick Solve"],
+      "casesSolved": 1,
+      "date": "2026-12-26",
+      "difficulty": "Easy",
+      "name": "Tester",
+      "score": 3362,
+      "time": "0:19"
     },
     // ...more entries
-  ],
-  "status": "success"
+  ]
 }</pre>
-                </div>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>503</td><td><code>{"error": "The leaderboard is not available."}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-                <div class="endpoint">
-                    <h3>POST /api/leaderboard/</h3>
-                    <p>Add a new player entry to the leaderboard. Requires <code>name</code> and <code>score</code>. Other fields are optional.</p>
-                    <strong>JSON Body:</strong>
-                    <pre>{
+            <div class="endpoint">
+                <h3>POST /api/leaderboard/</h3>
+                <p>Add a finished run. Send a JSON object. The server adds the <code>date</code> itself, using today's date, and ignores any other field that is not listed below.</p>
+                <p>A player keeps only their best run. The new run replaces the stored run for the same name only when its score is higher, or when its score is equal and its time is shorter.</p>
+                <strong>JSON Body:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>name</td><td>string</td><td>Yes</td><td>1 to 20 characters: letters, numbers, spaces, and the characters <code>.</code> <code>'</code> <code>-</code> <code>_</code>. Leading and trailing spaces are removed.</td></tr>
+                        <tr><td>score</td><td>integer</td><td>Yes</td><td>Whole number from 0 to 100000.</td></tr>
+                        <tr><td>time</td><td>string</td><td>Yes</td><td>Time taken, as <code>m:ss</code>. Minutes are from 0 to 999. Seconds are from 00 to 59 and must have two digits. Example: <code>4:05</code>. Any other format is rejected.</td></tr>
+                        <tr><td>difficulty</td><td>string</td><td>Yes</td><td>One of <code>Easy</code>, <code>Medium</code>, <code>Hard</code> or <code>Expert</code>.</td></tr>
+                        <tr><td>casesSolved</td><td>integer</td><td>No</td><td>Whole number from 0 to 1000. Defaults to 1.</td></tr>
+                        <tr><td>achievements</td><td>list of strings</td><td>No</td><td>Up to 10 names. Leading and trailing spaces are removed. Each name must be 1 to 30 characters after trimming, so blank names are rejected. Defaults to an empty list.</td></tr>
+                    </tbody>
+                </table>
+                <strong>Example Request Body:</strong>
+                <pre>{
   "name": "Player1",
   "score": 100,
-  "casesSolved": 5,
-  "difficulty": "Easy"
+  "time": "1:30",
+  "difficulty": "Easy",
+  "casesSolved": 5
 }</pre>
-                    <strong>Example Response (Status 201):</strong>
-                    <pre>{
+                <strong>Example Response (Status 201):</strong>
+                <pre>{
   "status": "success",
-  "message": "Entry added"
+  "entry": {
+    "achievements": [],
+    "casesSolved": 5,
+    "date": "2026-12-26",
+    "difficulty": "Easy",
+    "name": "Player1",
+    "score": 100,
+    "time": "1:30"
+  },
+  "personalBest": true
 }</pre>
-                </div>
-
-                <div class="endpoint">
-                    <h3>PUT /api/leaderboard/&lt;name&gt;</h3>
-                    <p>Update an existing leaderboard entry by player name. Only send the fields you wish to change.</p>
-                    <strong>JSON Body Example:</strong>
-                    <pre>{
-  "score": 200,
-  "casesSolved": 15,
-  "time": "04:50"
-}</pre>
-                    <strong>Example Response (Status 200):</strong>
-                    <pre>{
-  "status": "success",
-  "message": "Entry updated"
-}</pre>
-                </div>
-
-                <div class="endpoint">
-                    <h3>DELETE /api/leaderboard/index/&lt;index&gt;</h3>
-                    <p>Delete a leaderboard entry by its numeric index (0-based).</p>
-                    <strong>Example Request:</strong>
-                    <pre>DELETE /api/leaderboard/index/0</pre>
-                    <strong>Example Response:</strong>
-                    <pre>{
-  "status": "success",
-  "message": "Entry removed"
-}</pre>
-                </div>
-
-                <div class="endpoint">
-                    <h3>DELETE /api/leaderboard/name/&lt;name&gt;</h3>
-                    <p>Delete a leaderboard entry by player name.</p>
-                    <strong>Example Request:</strong>
-                    <pre>DELETE /api/leaderboard/name/Alice</pre>
-                    <strong>Example Response:</strong>
-                    <pre>{
-  "status": "success",
-  "message": "Entry removed"
-}</pre>
-                </div>
-            </section>
-    </main>
-
-    <footer>
-        <div class="container">
-            &copy; 2025 The Trail Project. All Rights Reserved. Code licensed under
-            <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a>.
-        </div>
-    </footer>
-
-</body>
-</html>
+                <p><code>entry</code> is the run now stored for that name. If the new run was not better, <code>entry</code> is the earlier best run and <code>personalBest</code> is <code>false</code>.</p>
+                <strong>Errors:</strong>
+                <table>
+                    <thead>
+                        <tr><th>Status</th><th>Response</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>400</td><td><code>{"error": "send a JSON object"}</code></td></tr>
+                        <tr><td>400</td><td><code>{"error": "name must be 1 to 20 letters, numbers, spaces or . ' - _"}</code></td></tr>
+                        <tr><td>400</td><td><code>{"error": "score must be a whole number from 0 to 100000"}</code></td></tr>
+                        <tr><td>400</td><td><code>{"error": "time must look like m:ss"}</code></td></tr>
+                        <tr><td>400</td><td><code>{"error": "difficulty must be one of Easy, Medium, Hard, Expert"}</code></td></tr>
+                        <tr><td>400</td><td><code>{"error": "casesSolved must be a whole number"}</code></td></tr>
+                        <tr><td>400</td><td><code>{"error": "achievements must be a short list of short names"}</code></td></tr>
+                        <tr><td>413</td><td><code>{"error": "The request is too large."}</code> when the body is over 16 KB</td></tr>
+                        <tr><td>503</td><td><code>{"error": "The leaderboard is not available."}</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+{% endblock %}

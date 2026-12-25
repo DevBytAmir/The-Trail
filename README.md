@@ -69,6 +69,9 @@ A solved case scores the difficulty's base score, plus 150 for each clue found, 
 clock. A wrong accusation, or running out of time, scores nothing. Esc closes a puzzle, and pressing Esc twice in the
 terminal leaves the case. Keys, volumes and your name can be changed in Settings, and are kept in the browser.
 
+The game is played with a keyboard and mouse, so on a phone or tablet the game page says so and links to the
+leaderboard instead.
+
 ## Quick start
 
 You need Python 3.12 or newer. There is no database server to set up.
@@ -82,7 +85,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Then open <http://127.0.0.1:5000>. The mission briefing needs internet access for the live weather;
+Then open <http://127.0.0.1:5000> and press Play. The mission briefing needs internet access for the live weather;
 without it, cases still start and the weather is left out.
 
 ## Configuration

@@ -8,7 +8,6 @@ const GameConfig = {
         'js/game/GameUtils.js',
         'js/game/SessionManager.js',
         'js/game/CaseFile.js',
-        'js/game/scenes/IntroScene.js',
         'js/game/scenes/MenuScene.js',
         'js/game/scenes/OptionsScene.js',
         'js/game/scenes/GameScene.js',
@@ -28,7 +27,6 @@ const GameConfig = {
     ],
 
     SCENES: {
-        INTRO: 'IntroScene',
         MENU: 'MenuScene',
         OPTIONS: 'OptionsScene',
         GAME: 'GameScene',
@@ -45,16 +43,7 @@ const GameConfig = {
             P6: 'Puzzle6',
             P7: 'Puzzle7'
         },
-        START_SCENE: (() => {
-            try {
-                const path = window?.location?.pathname ?? '';
-                return path.includes('/game') ? 'MenuScene' : 'IntroScene';
-                return path.includes('/game') ? 'Puzzle5' : 'IntroScene';
-            } catch {
-                console.warn('[GameConfig] Failed to determine START_SCENE, defaulting to IntroScene', err);
-                return 'IntroScene';
-            }
-        })(),
+        START_SCENE: 'MenuScene',
         END: 'MissionEndScene',
     },
 

@@ -21,6 +21,7 @@ All notable changes to The Trail are listed here. The format follows
 - Medium, Hard and Expert open once a case on the difficulty before is solved, and locked pins are greyed out.
 - `tools/draw_map.py`, which draws the world map from Natural Earth outlines.
 - Barlow and Barlow Condensed, self-hosted, loaded before the game draws its text.
+- A notice on phones and tablets, since the game needs a keyboard.
 
 ### Changed
 
@@ -37,12 +38,15 @@ All notable changes to The Trail are listed here. The format follows
 - The clues of one case point to one passenger.
 - Help and credits describe the case, the keys and the accusation, and name the data sources.
 - The backgrounds and the fingerprint scanner are WebP files.
+- The website has a new dark design, and the home page links to the game instead of running it.
+- The About, Leaderboard and API pages are rewritten for the finished game.
 
 ### Removed
 
 - The MySQL connection, `data/airport.sql` and the database settings in `.env`.
 - The leaderboard endpoints that edited or deleted entries, and the sample players.
 - Boilerplate doc comments, step-by-step logging, trailing spaces and two unused images.
+- The intro scene on the home page and the light theme.
 
 ### Fixed
 
