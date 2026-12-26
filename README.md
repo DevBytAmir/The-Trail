@@ -17,6 +17,10 @@ behind it.
 [![Flask](https://img.shields.io/badge/Flask-3.1-8792a8?style=for-the-badge&labelColor=0a0f1c&logo=flask&logoColor=white)](requirements.txt)
 [![SQLite](https://img.shields.io/badge/SQLite-in%20memory-003b57?style=for-the-badge&labelColor=0a0f1c&logo=sqlite&logoColor=white)](#the-data)
 
+<img src="media/tour.webp" width="880" alt="One case at an airport in France: the mission map and briefing, the terminal at night, the passenger records puzzle, the case notes, the accusation and the CASE SOLVED screen with the score">
+
+<sub>One Easy case from start to finish, sped up.</sub>
+
 </div>
 
 ---
@@ -24,13 +28,16 @@ behind it.
 ## Table of Contents
 
 1. [What it does](#what-it-does)
-2. [How a case works](#how-a-case-works)
-3. [Quick start](#quick-start)
-4. [Configuration](#configuration)
-5. [The data](#the-data)
-6. [API](#api)
-7. [Testing](#testing)
-8. [Credits and licensing](#credits-and-licensing)
+2. [Screenshots](#screenshots)
+3. [How a case works](#how-a-case-works)
+4. [Quick start](#quick-start)
+5. [Configuration](#configuration)
+6. [The data](#the-data)
+7. [API](#api)
+8. [Project structure](#project-structure)
+9. [Testing](#testing)
+10. [Releases](#releases)
+11. [Credits and licensing](#credits-and-licensing)
 
 ## What it does
 
@@ -45,6 +52,47 @@ behind it.
   brings more passengers and less time.
 - **Leaderboard.** A solved case is scored, and your best run is saved to the leaderboard with your name.
 - **New every time.** The passengers, the clues and the culprit are drawn fresh for every case.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td colspan="2">
+      <img src="media/screens/terminal.webp" width="880" alt="The terminal at night with rain on the windows: the detective in the middle, the knife on the floor, passengers and a police officer nearby, and the case timer and evidence count in the corner"><br>
+      <sub>The terminal, with the case clock, the evidence count and what to do next.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="media/screens/mission-map.webp" width="430" alt="A dark world map with airport pins and the mission briefing for one airport, with its country, difficulty and current weather"><br>
+      <sub>Choosing a case: each pin is a real airport, with its weather now.</sub>
+    </td>
+    <td width="50%">
+      <img src="media/screens/passenger-records.webp" width="430" alt="The passenger records puzzle: boarding passes compared with the database records, with the changed records flagged"><br>
+      <sub>The passenger records: find the entries that were changed.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="media/screens/case-notes.webp" width="430" alt="The case notes over the terminal, listing the clues found so far"><br>
+      <sub>Case notes, open with Tab.</sub>
+    </td>
+    <td width="50%">
+      <img src="media/screens/accusation.webp" width="430" alt="The accusation screen: a passenger dragged into the accused slot next to the case notes"><br>
+      <sub>The accusation: drag the suspect into the slot.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="media/screens/case-solved.webp" width="430" alt="The CASE SOLVED screen with the score broken down and the name saved to the leaderboard"><br>
+      <sub>The result, with the score and the leaderboard save.</sub>
+    </td>
+    <td width="50%">
+      <img src="media/screens/website.webp" width="430" alt="The game's home page: a headline, a gameplay picture and the Play button, above a list of what you do in a case"><br>
+      <sub>The website around the game.</sub>
+    </td>
+  </tr>
+</table>
 
 ## How a case works
 
@@ -134,6 +182,21 @@ is on the game's API page at `/api/docs`.
 | `GET /api/leaderboard/` | Every player's best run. |
 | `POST /api/leaderboard/` | Save a run. Each player keeps only their best one. |
 
+## Project structure
+
+```
+app.py                  Development server entry point
+backend/                Flask app: pages, airport, passenger and leaderboard APIs, weather
+data/                   Airport list and passengers
+static/js/game/         The game: config, boot loader, case file, session, scenes and puzzles
+static/js/site/         Leaderboard page script
+static/css/, fonts/     Website styles and the self-hosted Barlow fonts
+static/assets/          Sprites, backgrounds, puzzle images, music and sound
+templates/              Website pages and the full-window game page
+tests/                  Server tests (pytest) and game logic tests (node:test)
+tools/draw_map.py       Draws the world map from Natural Earth data
+```
+
 ## Testing
 
 ```sh
@@ -146,6 +209,11 @@ node --test "tests/js/*.test.js"
 The server tests run against a small airport CSV and never touch the network. The game tests cover the case file:
 the clock, the clues, scoring, achievements and which difficulties are open. CI runs all of them on every push and
 pull request.
+
+## Releases
+
+Every version is tagged and listed in [CHANGELOG.md](CHANGELOG.md), and published on the
+[releases page](https://github.com/DevBytAmir/The-Trail/releases).
 
 ## Credits and licensing
 

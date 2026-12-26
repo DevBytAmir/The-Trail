@@ -22,6 +22,7 @@ All notable changes to The Trail are listed here. The format follows
 - `tools/draw_map.py`, which draws the world map from Natural Earth outlines.
 - Barlow and Barlow Condensed, self-hosted, loaded before the game draws its text.
 - A notice on phones and tablets, since the game needs a keyboard.
+- README screenshots, a recorded tour of one case, and the project layout.
 
 ### Changed
 
