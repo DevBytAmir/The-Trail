@@ -6,6 +6,8 @@ All notable changes to The Trail are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-26
+
 ### Added
 
 - `pyproject.toml` with the ruff and pytest settings, and `requirements-dev.txt` for the tools.
@@ -147,7 +149,8 @@ All notable changes to The Trail are listed here. The format follows
 - Light and dark theme switch that remembers the choice.
 - Phaser 3 on the home page, with a first placeholder scene.
 
-[Unreleased]: https://github.com/DevBytAmir/The-Trail/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/DevBytAmir/The-Trail/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/DevBytAmir/The-Trail/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/DevBytAmir/The-Trail/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/DevBytAmir/The-Trail/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/DevBytAmir/The-Trail/compare/v0.2.0...v0.3.0

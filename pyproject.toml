@@ -1,6 +1,6 @@
 [project]
 name = "the-trail"
-version = "0.5.0"
+version = "1.0.0"
 description = "A detective game in the browser where you pick an airport on a world map, solve the puzzles in its terminal and accuse the right passenger"
 requires-python = ">=3.12"
 license = "MIT"
